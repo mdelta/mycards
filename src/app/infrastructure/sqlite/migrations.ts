@@ -92,13 +92,10 @@ export async function migrate(db: SqlDatabase, migrations: Migration[] = MIGRATI
  */
 async function initialSortOrder(tx: SqlDatabase): Promise<void> {
   const cards = await tx.query<{ id: string; store_name: string; favorite: number }>(
-    'SELECT id, store_name, favorite FROM card',
+    'SELECT id, store_name, favorite FROM card ORDER BY rowid',
   );
-  cards.sort(
-    (a, b) =>
-      a.store_name.localeCompare(b.store_name, undefined, { sensitivity: 'base' }) ||
-      (a.id < b.id ? -1 : a.id > b.id ? 1 : 0),
-  );
+  // Stable sort: equal names keep the table order, as the unordered list query returned them before.
+  cards.sort((a, b) => a.store_name.localeCompare(b.store_name, undefined, { sensitivity: 'base' }));
   const next = [0, 0];
   for (const card of cards) {
     const group = card.favorite ? 1 : 0;

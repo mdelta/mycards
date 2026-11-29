@@ -59,6 +59,8 @@ describe('migrate', () => {
       ['5', 'alpha', 0],
       ['6', 'Äpfel', 0],
       ['7', 'Bäcker', 0],
+      ['9', 'Cafe', 1],
+      ['8', 'Café', 1],
     ] as const) {
       await db.run(insert, [id, name, '1', favorite, 'now', 'now']);
     }
@@ -68,11 +70,13 @@ describe('migrate', () => {
     expect(await db.query('SELECT id, sort_order FROM card ORDER BY id')).toEqual([
       { id: '1', sort_order: 4 },
       { id: '2', sort_order: 0 },
-      { id: '3', sort_order: 1 },
-      { id: '4', sort_order: 0 },
+      { id: '3', sort_order: 3 },
+      { id: '4', sort_order: 2 },
       { id: '5', sort_order: 1 },
       { id: '6', sort_order: 2 },
       { id: '7', sort_order: 3 },
+      { id: '8', sort_order: 1 },
+      { id: '9', sort_order: 0 },
     ]);
   });
 });
