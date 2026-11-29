@@ -3,6 +3,8 @@ import type { SqlDatabase } from './sql-database';
 export interface Migration {
   version: number;
   sql: string;
+  /** Data step after `sql`, in the same transaction, for logic SQLite can't express. */
+  data?: (tx: SqlDatabase) => Promise<void>;
 }
 
 /** Schema history (ADR-0003, ADR-0016). Never edit a released migration; append a new one. */
@@ -61,17 +63,10 @@ export const MIGRATIONS: Migration[] = [
     sql: `ALTER TABLE photo ADD COLUMN position INTEGER NOT NULL DEFAULT 0;`,
   },
   {
-    // Manual card order (ADR-0021); existing cards keep the previous order: by store name per group.
+    // Manual card order (ADR-0021); existing cards keep the previous order.
     version: 3,
-    sql: `
-      ALTER TABLE card ADD COLUMN sort_order INTEGER NOT NULL DEFAULT 0;
-      UPDATE card SET sort_order = (
-        SELECT COUNT(*) FROM card AS other
-        WHERE other.favorite = card.favorite
-          AND (other.store_name < card.store_name COLLATE NOCASE
-            OR (other.store_name = card.store_name COLLATE NOCASE AND other.id < card.id))
-      );
-    `,
+    sql: `ALTER TABLE card ADD COLUMN sort_order INTEGER NOT NULL DEFAULT 0;`,
+    data: initialSortOrder,
   },
 ];
 
@@ -85,7 +80,28 @@ export async function migrate(db: SqlDatabase, migrations: Migration[] = MIGRATI
   for (const migration of pending) {
     await db.transaction(async (tx) => {
       await tx.execute(migration.sql);
+      await migration.data?.(tx);
       await tx.run('INSERT INTO schema_migration (version) VALUES (?)', [migration.version]);
     });
+  }
+}
+
+/**
+ * Numbers each group (favorites, other cards) in the order the list used before ADR-0021: by store
+ * name with the app's locale-aware comparison. SQLite's `NOCASE` only folds ASCII, so it can't do this.
+ */
+async function initialSortOrder(tx: SqlDatabase): Promise<void> {
+  const cards = await tx.query<{ id: string; store_name: string; favorite: number }>(
+    'SELECT id, store_name, favorite FROM card',
+  );
+  cards.sort(
+    (a, b) =>
+      a.store_name.localeCompare(b.store_name, undefined, { sensitivity: 'base' }) ||
+      (a.id < b.id ? -1 : a.id > b.id ? 1 : 0),
+  );
+  const next = [0, 0];
+  for (const card of cards) {
+    const group = card.favorite ? 1 : 0;
+    await tx.run('UPDATE card SET sort_order = ? WHERE id = ?', [next[group]++, card.id]);
   }
 }
