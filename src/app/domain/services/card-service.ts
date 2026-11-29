@@ -6,11 +6,17 @@ import type { IdGenerator } from '../ports/id-generator';
 import type { CardDraft, CardValidationError } from './card-draft';
 import { normalizeCardDraft, validateCardDraft } from './card-draft';
 import { filterCards } from './card-filter';
-import { compareCards } from './card-order';
+import { compareCards, nextSortOrder } from './card-order';
 
 export class InvalidCardError extends Error {
   constructor(readonly errors: CardValidationError[]) {
     super(`Invalid card: ${errors.join(', ')}`);
+  }
+}
+
+export class InvalidCardOrderError extends Error {
+  constructor() {
+    super('Invalid card order');
   }
 }
 
@@ -60,16 +66,19 @@ export class CardService {
 
   async create(draft: CardDraft): Promise<Card> {
     const now = this.clock.now();
+    const normalized = normalizeCardDraft(draft);
+    const favorite = normalized.favorite ?? false;
     const card: Card = {
       storeName: '',
       cardId: '',
-      favorite: false,
+      favorite,
       archived: false,
       showOnLockScreen: false,
       tagIds: [],
       websites: [],
       photos: [],
-      ...normalizeCardDraft(draft),
+      ...normalized,
+      sortOrder: nextSortOrder(await this.repository.findAll(), favorite),
       id: this.ids.newId(),
       createdAt: now,
       updatedAt: now,
@@ -82,7 +91,39 @@ export class CardService {
     if (!existing) {
       throw new CardNotFoundError(id);
     }
-    return this.store({ ...existing, ...normalizeCardDraft(draft), updatedAt: this.clock.now() });
+    const card = { ...existing, ...normalizeCardDraft(draft), updatedAt: this.clock.now() };
+    if (card.favorite !== existing.favorite) {
+      // A card that becomes or stops being a favorite goes to the end of its new group (ADR-0021).
+      card.sortOrder = nextSortOrder(await this.repository.findAll(), card.favorite);
+    }
+    return this.store(card);
+  }
+
+  /**
+   * Stores a new manual order for one group (F-14, ADR-0021): `ids` must list every card of the
+   * favorites or of the other cards exactly once. Not an edit, so `updatedAt` stays unchanged.
+   */
+  async reorder(ids: readonly string[]): Promise<void> {
+    const cards = await this.repository.findAll();
+    const first = cards.find((card) => card.id === ids[0]);
+    const group = cards.filter((card) => card.favorite === first?.favorite);
+    if (!first || new Set(ids).size !== ids.length || ids.length !== group.length) {
+      throw new InvalidCardOrderError();
+    }
+    const byId = new Map(group.map((card) => [card.id, card]));
+    const changed: Card[] = [];
+    for (const [sortOrder, id] of ids.entries()) {
+      const card = byId.get(id);
+      if (!card) {
+        throw new InvalidCardOrderError();
+      }
+      if (card.sortOrder !== sortOrder) {
+        changed.push({ ...card, sortOrder });
+      }
+    }
+    if (changed.length) {
+      await this.repository.saveAll(changed);
+    }
   }
 
   /** Records that the card was shown (`lastUsedAt`); not an edit, so no validation and no `updatedAt`. */

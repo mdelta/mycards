@@ -63,6 +63,7 @@ Implementation: `src/app/domain/services/catima-format.ts`.
 
 - Every Catima card becomes a **new** card with a new id; a Catima import never replaces existing
   cards (ADR-0004). A clean import deletes all existing cards first.
+- The cards go to the end of their group (favorites, other cards), in file order (ADR-0021).
 - Groups become tags; a group whose name matches an existing tag (ignoring case) uses that tag.
 - Text is trimmed like manual input; `0` balance without `balancetype` means no balance; dates become
   `YYYY-MM-DD`; `headercolor` becomes `#RRGGBB` (alpha dropped); `lastused` `0` means never used.
@@ -74,7 +75,7 @@ Implementation: `src/app/domain/services/catima-format.ts`.
 
 **Export**
 
-- Cards get Catima ids `1`, `2`, … in list order; all tags become groups.
+- Cards are written in list order (manual order, ADR-0021) and get Catima ids `1`, `2`, … in that order; all tags become groups.
 - `headercolor` is the card color with full alpha; `lastused` falls back to the last change;
   `barcodeencoding` is `ISO-8859-1` if the barcode value fits Latin-1, else `UTF-8`.
 - Front, back and icon photos are written as PNG; `other` photos are not exported.

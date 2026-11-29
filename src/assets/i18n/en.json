@@ -14,7 +14,15 @@
     "scanFailed": "Scanning failed. Try again or add the card manually.",
     "backup": "Export and import",
     "tagFilter": "Filter by tag",
-    "settings": "Settings"
+    "settings": "Settings",
+    "sort": "Sort cards",
+    "sortDone": "Done",
+    "sortTitle": "Sort cards",
+    "sortHint": "Drag a card by its handle. Favorites always stay above the other cards.",
+    "favorites": "Favorites",
+    "otherCards": "Other cards",
+    "moveCard": "Move {{ storeName }}",
+    "sortFailed": "The new order could not be saved."
   },
   "cardEditor": {
     "newTitle": "New card",
@@ -143,7 +151,8 @@
       "front": "Front of the card",
       "back": "Back of the card",
       "other": "Photo of the card"
-    }
+    },
+    "position": "Card {{ index }} of {{ total }}. Swipe left or right for the next card."
   },
   "backup": {
     "title": "Export and import",
@@ -204,6 +213,11 @@
       "system": "System default",
       "light": "Light",
       "dark": "Dark"
+    },
+    "cardScreen": {
+      "header": "Card screen",
+      "swipe": "Swipe between cards",
+      "swipeHint": "Swipe left or right on a card to show the next or previous card in the list."
     },
     "lockScreen": {
       "header": "Lock screen",

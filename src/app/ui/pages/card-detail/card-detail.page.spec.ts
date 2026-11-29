@@ -1,7 +1,7 @@
 import type { ComponentFixture } from '@angular/core/testing';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
-import { ToastController } from '@ionic/angular';
+import { NavController, ToastController } from '@ionic/angular';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 
 import en from '../../../../assets/i18n/en.json';
@@ -16,8 +16,10 @@ import {
   EXTERNAL_LAUNCHER,
   PHOTO_STORE,
   PRESENTATION_MODE,
+  SETTINGS_STORE,
   cardServiceProvider,
 } from '../../../infrastructure/providers';
+import { CardListFilter } from '../../state/card-list-filter';
 
 import { CardDetailPage } from './card-detail.page';
 
@@ -29,8 +31,14 @@ describe('CardDetailPage', () => {
   const launcher = { open: vi.fn(async () => launcherResult) };
   const toast = { present: vi.fn() };
   const toasts = { create: vi.fn(async () => toast) };
+  const nav = { navigateForward: vi.fn(async () => true) };
+  let swipeSetting: boolean;
 
-  async function show(id: string, renderer: BarcodeRenderer = new BwipBarcodeRenderer()): Promise<HTMLElement> {
+  async function show(
+    id: string,
+    renderer: BarcodeRenderer = new BwipBarcodeRenderer(),
+    filterQuery = '',
+  ): Promise<HTMLElement> {
     await TestBed.configureTestingModule({
       imports: [
         CardDetailPage,
@@ -48,12 +56,15 @@ describe('CardDetailPage', () => {
         { provide: PRESENTATION_MODE, useValue: presentation },
         { provide: EXTERNAL_LAUNCHER, useValue: launcher },
         { provide: ToastController, useValue: toasts },
+        { provide: NavController, useValue: nav },
+        { provide: SETTINGS_STORE, useValue: { swipeBetweenCards: async () => swipeSetting } },
         {
           provide: PHOTO_STORE,
           useValue: new InMemoryPhotoStore({ f: new Uint8Array([1]), b: new Uint8Array([2]), i: new Uint8Array([3]) }),
         },
       ],
     }).compileComponents();
+    TestBed.inject(CardListFilter).query.set(filterQuery);
     fixture = TestBed.createComponent(CardDetailPage);
     fixture.componentRef.setInput('id', id);
     await fixture.componentInstance.ionViewWillEnter();
@@ -64,6 +75,7 @@ describe('CardDetailPage', () => {
   beforeEach(() => {
     vi.clearAllMocks();
     launcherResult = true;
+    swipeSetting = true;
     repository = new InMemoryCardRepository([
       aCard({ id: 'ean', storeName: 'Bakery', cardId: '5901234123457', barcodeType: 'EAN_13' }),
       aCard({ id: 'plain', storeName: 'Pharmacy', cardId: '42', balance: 0, balanceType: 'points', note: 'Hi' }),
@@ -208,5 +220,84 @@ describe('CardDetailPage', () => {
       'data:image/jpeg;base64,AQ==',
       'data:image/jpeg;base64,Ag==',
     ]);
+  });
+
+  describe('swiping between cards', () => {
+    const swipe = (deltaX: number, deltaY = 0, velocityX = 0): Promise<void> =>
+      fixture.componentInstance.onSwipe({ deltaX, deltaY, velocityX });
+    const position = (element: HTMLElement): string | null | undefined =>
+      element.querySelector('[data-testid="position"]')?.textContent;
+
+    beforeEach(() => {
+      repository = new InMemoryCardRepository([
+        aCard({ id: 'a', storeName: 'A', sortOrder: 0 }),
+        aCard({ id: 'b', storeName: 'B', sortOrder: 1 }),
+        aCard({ id: 'c', storeName: 'C', sortOrder: 2 }),
+        aCard({ id: 'f', storeName: 'F', sortOrder: 0, favorite: true }),
+      ]);
+    });
+
+    it('shows the next card on a left swipe and the previous one on a right swipe, replacing the page', async () => {
+      const element = await show('a');
+      expect(position(element)).toBe('Card 2 of 4. Swipe left or right for the next card.');
+
+      await swipe(-80);
+      expect(nav.navigateForward).toHaveBeenLastCalledWith(['/cards', 'b'], {
+        replaceUrl: true,
+        animationDirection: 'forward',
+      });
+
+      await swipe(80);
+      expect(nav.navigateForward).toHaveBeenLastCalledWith(['/cards', 'f'], {
+        replaceUrl: true,
+        animationDirection: 'back',
+      });
+    });
+
+    it('stops at the first and the last card', async () => {
+      await show('f');
+      await swipe(80);
+      TestBed.resetTestingModule();
+      await show('c');
+      await swipe(-80);
+
+      expect(nav.navigateForward).not.toHaveBeenCalled();
+    });
+
+    it('accepts a short fast swipe, but ignores short slow and mainly vertical moves', async () => {
+      await show('a');
+      await swipe(-30, 0, 0.1);
+      await swipe(-80, 120);
+      expect(nav.navigateForward).not.toHaveBeenCalled();
+
+      await swipe(-30, 0, -0.5);
+      expect(nav.navigateForward).toHaveBeenCalledWith(['/cards', 'b'], expect.anything());
+    });
+
+    it('follows the list as shown, with search and tag filter', async () => {
+      const element = await show('c', undefined, 'c');
+
+      expect(position(element)).toBeUndefined();
+      await swipe(-80);
+      await swipe(80);
+      expect(nav.navigateForward).not.toHaveBeenCalled();
+    });
+
+    it('uses all cards when the card no longer matches the filter', async () => {
+      const element = await show('b', undefined, 'zzz');
+
+      expect(position(element)).toContain('Card 3 of 4');
+    });
+  });
+
+  it('does not swipe and shows no position when swiping is turned off in the settings', async () => {
+    repository = new InMemoryCardRepository([aCard({ id: 'a', sortOrder: 0 }), aCard({ id: 'b', sortOrder: 1 })]);
+    swipeSetting = false;
+    const element = await show('a');
+
+    await fixture.componentInstance.onSwipe({ deltaX: -80, deltaY: 0, velocityX: 0 });
+
+    expect(element.querySelector('[data-testid="position"]')).toBeNull();
+    expect(nav.navigateForward).not.toHaveBeenCalled();
   });
 });

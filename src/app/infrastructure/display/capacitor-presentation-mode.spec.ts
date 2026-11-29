@@ -29,4 +29,18 @@ describe('CapacitorPresentationMode', () => {
     await expect(mode.exit()).resolves.toBeUndefined();
     expect(keepAwake.keepAwake).toHaveBeenCalled();
   });
+
+  it('keeps full brightness until every enter() has its exit()', async () => {
+    const counted = new CapacitorPresentationMode(brightness, keepAwake);
+    await counted.enter();
+    await counted.enter();
+    await counted.exit();
+
+    expect(brightness.setBrightness).toHaveBeenCalledTimes(1);
+
+    await counted.exit();
+    await counted.exit();
+    expect(brightness.setBrightness).toHaveBeenLastCalledWith({ brightness: -1 });
+    expect(brightness.setBrightness).toHaveBeenCalledTimes(2);
+  });
 });

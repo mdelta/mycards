@@ -24,7 +24,7 @@ import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import type { Theme } from '../../../domain/model/settings';
 import { THEMES } from '../../../domain/model/settings';
 import type { TelemetryConsent } from '../../../domain/model/telemetry';
-import { APP_INFO, EXTERNAL_LAUNCHER, LOCK_SCREEN, TELEMETRY } from '../../../infrastructure/providers';
+import { APP_INFO, EXTERNAL_LAUNCHER, LOCK_SCREEN, SETTINGS_STORE, TELEMETRY } from '../../../infrastructure/providers';
 import { ThemeService } from '../../theme.service';
 
 export const SOURCE_CODE_URL = 'https://github.com/mdelta/mycards';
@@ -64,8 +64,11 @@ export class SettingsPage {
   readonly themes = THEMES;
   readonly themeService = inject(ThemeService);
   readonly version = signal<string | undefined>(undefined);
+  private readonly settings = inject(SETTINGS_STORE);
+  readonly swipeBetweenCards = signal(true);
 
   constructor() {
+    void this.settings.swipeBetweenCards().then((enabled) => this.swipeBetweenCards.set(enabled));
     void inject(APP_INFO)
       .version()
       .then((version) => this.version.set(version));
@@ -76,6 +79,11 @@ export class SettingsPage {
 
   onTheme(event: CustomEvent<{ value: Theme }>): void {
     void this.themeService.set(event.detail.value);
+  }
+
+  async onSwipeBetweenCards(event: CustomEvent<{ checked: boolean }>): Promise<void> {
+    this.swipeBetweenCards.set(event.detail.checked);
+    await this.settings.setSwipeBetweenCards(event.detail.checked);
   }
 
   /** Turning a switch on first shows which data is sent (ADR-0018). */

@@ -6,6 +6,7 @@ import { isCardColor } from '../model/card-appearance';
 import { arePhotosValid } from '../model/photo';
 
 import { validateCardDraft } from './card-draft';
+import { withDenseOrder } from './card-order';
 import { isWebUrl } from './links';
 
 /** Own export format (ADR-0004), specified in docs/formats/mycards-backup.md. */
@@ -71,7 +72,7 @@ export function parseBackupDocument(json: string): BackupContent {
   if (tagIds.size !== tags.length || new Set(tags.map((tag) => tag.name.toLocaleLowerCase())).size !== tags.length) {
     throw new BackupError('invalidContent');
   }
-  const cards = arrayOf(document['cards']).map((raw) => parseCard(raw, version, tagIds));
+  const cards = withDenseOrder(arrayOf(document['cards']).map((raw) => parseCard(raw, version, tagIds)));
   const photoIds = cards.flatMap((card) => card.photos.map((photo) => photo.id));
   if (new Set(cards.map((card) => card.id)).size !== cards.length || new Set(photoIds).size !== photoIds.length) {
     throw new BackupError('invalidContent');
@@ -145,6 +146,15 @@ function parseCard(raw: unknown, version: number, tagIds: ReadonlySet<string>): 
     if (raw[field] !== undefined) {
       card[field] = ofType(raw[field], 'string');
     }
+  }
+  // Files without `sortOrder` (before ADR-0021) keep the old order: by store name within each group.
+  card['sortOrder'] = Number.MAX_SAFE_INTEGER;
+  if (raw['sortOrder'] !== undefined) {
+    const sortOrder = ofType(raw['sortOrder'], 'number') as number;
+    if (!Number.isSafeInteger(sortOrder) || sortOrder < 0) {
+      throw new BackupError('invalidContent');
+    }
+    card['sortOrder'] = sortOrder;
   }
   if (raw['balance'] !== undefined) {
     card['balance'] = ofType(raw['balance'], 'number');

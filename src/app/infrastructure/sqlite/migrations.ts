@@ -60,6 +60,19 @@ export const MIGRATIONS: Migration[] = [
     version: 2,
     sql: `ALTER TABLE photo ADD COLUMN position INTEGER NOT NULL DEFAULT 0;`,
   },
+  {
+    // Manual card order (ADR-0021); existing cards keep the previous order: by store name per group.
+    version: 3,
+    sql: `
+      ALTER TABLE card ADD COLUMN sort_order INTEGER NOT NULL DEFAULT 0;
+      UPDATE card SET sort_order = (
+        SELECT COUNT(*) FROM card AS other
+        WHERE other.favorite = card.favorite
+          AND (other.store_name < card.store_name COLLATE NOCASE
+            OR (other.store_name = card.store_name COLLATE NOCASE AND other.id < card.id))
+      );
+    `,
+  },
 ];
 
 /** Applies all migrations newer than the stored schema version, each in its own transaction. */

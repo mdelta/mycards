@@ -67,6 +67,79 @@ test('creates, lists, searches, edits and deletes cards', async ({ page }) => {
   await expect(page.locator('#container')).toContainText('No cards yet.');
 });
 
+async function drag(page: Page, from: { x: number; y: number }, to: { x: number; y: number }): Promise<void> {
+  await page.mouse.move(from.x, from.y);
+  await page.mouse.down();
+  for (let step = 1; step <= 10; step++) {
+    await page.mouse.move(from.x + ((to.x - from.x) * step) / 10, from.y + ((to.y - from.y) * step) / 10);
+  }
+  await page.mouse.up();
+}
+
+const centerOf = async (page: Page, selector: ReturnType<Page['locator']>) => {
+  const box = await selector.boundingBox();
+  if (!box) {
+    throw new Error('not visible');
+  }
+  return { x: box.x + box.width / 2, y: box.y + box.height / 2 };
+};
+
+const position = (page: Page) => detail(page).getByTestId('position');
+
+/**
+ * Swipes on the barcode and waits until the card page changed. Retried, as Ionic ignores gestures
+ * while a page transition still runs; the URL check prevents a second swipe after a successful one.
+ */
+async function swipe(page: Page, deltaX: number): Promise<void> {
+  const before = page.url();
+  await expect(async () => {
+    if (page.url() === before) {
+      const from = await centerOf(page, detail(page).getByTestId('presentation'));
+      await drag(page, from, { x: from.x + deltaX, y: from.y });
+    }
+    await expect(page).not.toHaveURL(before, { timeout: 1000 });
+  }).toPass({ timeout: 10_000 });
+  await expect(page.locator('app-card-detail')).toHaveCount(1);
+}
+
+test('sorts cards by hand within their group and swipes between them', async ({ page }) => {
+  await page.goto('/');
+  await addCard(page, 'Alpha', '1');
+  await addCard(page, 'Beta', '2');
+  await addCard(page, 'Gamma', '3');
+  await addCard(page, 'Star', '4', true);
+  await expect(cardNames(page)).toHaveText(['Star', 'Alpha', 'Beta', 'Gamma']);
+
+  await page.getByRole('button', { name: 'Sort cards' }).click();
+  const handles = page.getByTestId('sort-item').locator('ion-reorder');
+  await drag(page, await centerOf(page, handles.nth(3)), await centerOf(page, handles.nth(1)));
+  await expect(page.getByTestId('sort-item').locator('h2')).toHaveText(['Star', 'Gamma', 'Alpha', 'Beta']);
+  // A normal card cannot move above the favorites.
+  await drag(page, await centerOf(page, handles.nth(1)), await centerOf(page, handles.nth(0)));
+  await expect(page.getByTestId('sort-item').locator('h2')).toHaveText(['Star', 'Gamma', 'Alpha', 'Beta']);
+  await page.getByTestId('sort-done').click();
+
+  await page.reload();
+  await expect(cardNames(page)).toHaveText(['Star', 'Gamma', 'Alpha', 'Beta'], { timeout: 15000 });
+
+  await cardNames(page).filter({ hasText: 'Gamma' }).click();
+  await expect(position(page)).toHaveText('Card 2 of 4. Swipe left or right for the next card.');
+  await swipe(page, -200);
+  await expect(detail(page).locator('ion-title')).toHaveText('Alpha');
+  await expect(detail(page).getByTestId('card-id')).toHaveText('1');
+  await swipe(page, -200);
+  await expect(detail(page).locator('ion-title')).toHaveText('Beta');
+  await expect(position(page)).toContainText('Card 4 of 4');
+  // The last card: swiping further keeps it.
+  await expect(swipe(page, -200)).rejects.toThrow();
+  await expect(detail(page).locator('ion-title')).toHaveText('Beta');
+  await swipe(page, 200);
+  await expect(detail(page).locator('ion-title')).toHaveText('Alpha');
+
+  await detail(page).locator('ion-back-button').click();
+  await expect(cardNames(page)).toHaveText(['Star', 'Gamma', 'Alpha', 'Beta']);
+});
+
 test('validates the barcode value and shows the barcode', async ({ page }) => {
   await page.goto('/');
   await page.getByRole('link', { name: 'Add card' }).click();
@@ -122,7 +195,7 @@ test('exports with a password and restores it with a clean import', async ({ pag
   await openEditor(page, 'Bakery');
   await page.getByRole('button', { name: 'Delete' }).click();
   await page.getByRole('alertdialog').getByRole('button', { name: 'Delete' }).click();
-  await expect(cardNames(page)).toHaveText(['Grocer', 'Pharmacy']);
+  await expect(cardNames(page)).toHaveText(['Pharmacy', 'Grocer']);
 
   await page.getByRole('link', { name: 'Export and import' }).click();
   await page.getByRole('switch', { name: /Clean import/ }).click();
@@ -169,11 +242,11 @@ test('adds tags, color, icon and links, filters by tag and opens links', async (
   await field(page, 'Homepage (https://…)').fill('https://bakery.example.com/');
   await page.getByRole('button', { name: 'Save' }).click();
 
-  await expect(cardNames(page)).toHaveText(['Bakery', 'Pharmacy']);
+  await expect(cardNames(page)).toHaveText(['Pharmacy', 'Bakery']);
   await page.getByTestId('tag-filter').filter({ hasText: 'Food' }).click();
   await expect(cardNames(page)).toHaveText(['Bakery']);
   await page.reload();
-  await expect(cardNames(page)).toHaveText(['Bakery', 'Pharmacy']);
+  await expect(cardNames(page)).toHaveText(['Pharmacy', 'Bakery']);
 
   await cardNames(page).filter({ hasText: 'Bakery' }).click();
   await expect(detail(page)).toContainText('Food');

@@ -27,6 +27,9 @@
       } }
       <p class="card-id" data-testid="card-id">{{ card.cardId }}</p>
     </div>
+    @if (position(); as position) { @if (position.total > 1) {
+    <p class="position" data-testid="position">{{ t('position', position) }}</p>
+    } }
 
     <ion-list>
       @if (card.balance !== undefined) {

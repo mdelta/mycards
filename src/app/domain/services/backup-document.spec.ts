@@ -83,7 +83,7 @@ describe('backup document', () => {
     const kept = { ...aCard({ id: 'kept' }), color: '#C62828', homepageUrl: 'https://a.de' };
     const json = documentWith({ version: 1, tags: undefined, cards: [legacy, kept] });
 
-    expect(parseBackupDocument(json).cards).toEqual([aCard(), { ...kept, tagIds: [], websites: [] }]);
+    expect(parseBackupDocument(json).cards).toEqual([aCard(), { ...kept, sortOrder: 1, tagIds: [], websites: [] }]);
   });
 
   it('defaults missing tag ids and websites to empty lists', () => {
@@ -229,5 +229,39 @@ describe('backup document', () => {
 
       expect(() => parseBackupDocument(json)).toThrow(BackupError);
     });
+  });
+
+  it('keeps the manual order and numbers each group from 0', () => {
+    const cards = [
+      aCard({ id: 'a', storeName: 'A', sortOrder: 9 }),
+      aCard({ id: 'b', storeName: 'B', sortOrder: 4 }),
+      aCard({ id: 'f', storeName: 'F', sortOrder: 2, favorite: true }),
+    ];
+
+    const parsed = parseBackupDocument(documentWith({ cards }));
+
+    expect(parsed.cards.map((c) => [c.id, c.sortOrder])).toEqual([
+      ['f', 0],
+      ['b', 0],
+      ['a', 1],
+    ]);
+  });
+
+  it('orders cards without a position by store name, after cards with one', () => {
+    const { sortOrder: _, ...zeta } = aCard({ id: 'z', storeName: 'zeta' });
+    const { sortOrder: __, ...alpha } = aCard({ id: 'a', storeName: 'Alpha' });
+    const placed = aCard({ id: 'p', storeName: 'Placed', sortOrder: 3 });
+
+    const parsed = parseBackupDocument(documentWith({ cards: [zeta, alpha, placed] }));
+
+    expect(parsed.cards.map((c) => [c.id, c.sortOrder])).toEqual([
+      ['p', 0],
+      ['a', 1],
+      ['z', 2],
+    ]);
+  });
+
+  it.each([-1, 1.5, '1'])('rejects the sort order %s', (sortOrder) => {
+    expect(() => parseBackupDocument(documentWith({ cards: [{ ...aCard(), sortOrder }] }))).toThrow(BackupError);
   });
 });
