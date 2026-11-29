@@ -43,4 +43,17 @@ describe('CapacitorPresentationMode', () => {
     expect(brightness.setBrightness).toHaveBeenLastCalledWith({ brightness: -1 });
     expect(brightness.setBrightness).toHaveBeenCalledTimes(2);
   });
+
+  it('keeps full brightness when the next card page enters right after the old one leaves', async () => {
+    const swiping = new CapacitorPresentationMode(brightness, keepAwake);
+    await swiping.enter();
+    vi.clearAllMocks();
+
+    const leaving = swiping.exit();
+    await swiping.enter();
+    await leaving;
+
+    expect(brightness.setBrightness).not.toHaveBeenCalledWith({ brightness: -1 });
+    expect(keepAwake.allowSleep).not.toHaveBeenCalled();
+  });
 });
