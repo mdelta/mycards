@@ -20,6 +20,7 @@ interface CardRow {
   favorite: number;
   archived: number;
   show_on_lock_screen: number;
+  sort_order: number;
   homepage_url: string | null;
   shop_search_term: string | null;
   created_at: string;
@@ -43,6 +44,7 @@ const COLUMNS = [
   'favorite',
   'archived',
   'show_on_lock_screen',
+  'sort_order',
   'homepage_url',
   'shop_search_term',
   'created_at',
@@ -224,6 +226,7 @@ function toRow(card: Card): Record<(typeof COLUMNS)[number], SqlValue> {
     favorite: card.favorite ? 1 : 0,
     archived: card.archived ? 1 : 0,
     show_on_lock_screen: card.showOnLockScreen ? 1 : 0,
+    sort_order: card.sortOrder,
     homepage_url: card.homepageUrl ?? null,
     shop_search_term: card.shopSearchTerm ?? null,
     created_at: card.createdAt,
@@ -249,6 +252,7 @@ function toCard(row: CardRow, tagIds: string[], websites: WebsiteLink[], photos:
     favorite: row.favorite === 1,
     archived: row.archived === 1,
     showOnLockScreen: row.show_on_lock_screen === 1,
+    sortOrder: row.sort_order,
     homepageUrl: row.homepage_url ?? undefined,
     shopSearchTerm: row.shop_search_term ?? undefined,
     tagIds,

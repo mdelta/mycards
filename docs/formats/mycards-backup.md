@@ -65,31 +65,32 @@ Implementation: `src/app/domain/services/backup-document.ts` and
 
 The fields of the domain model (ADR-0016). Optional fields are omitted when empty.
 
-| Field              | Type    | Required | Notes                                                                                          |
-| ------------------ | ------- | -------- | ---------------------------------------------------------------------------------------------- |
-| `id`               | string  | yes      | 1–64 of `A–Z a–z 0–9 _ -`, not `new`; unique within the file; the matching key for import.     |
-| `storeName`        | string  | yes      | Not blank.                                                                                     |
-| `cardId`           | string  | yes      | Not blank.                                                                                     |
-| `barcodeValue`     | string  | no       | Only if it differs from `cardId`.                                                              |
-| `barcodeType`      | string  | no       | One of the 13 types of ADR-0017, e.g. `QR_CODE`, `EAN_13`.                                     |
-| `note`             | string  | no       |                                                                                                |
-| `validFrom`        | string  | no       | Date `YYYY-MM-DD`.                                                                             |
-| `expiry`           | string  | no       | Date `YYYY-MM-DD`, not before `validFrom`.                                                     |
-| `balance`          | number  | no       | Not negative.                                                                                  |
-| `balanceType`      | string  | no       | E.g. `EUR`, `points`.                                                                          |
-| `color`            | string  | no       | `#RRGGBB`. Omitted: derived from the store name (ADR-0016).                                    |
-| `icon`             | string  | no       | Key from the app's icon list, e.g. `cafe`. Omitted or unknown: first letter.                   |
-| `favorite`         | boolean | yes      |                                                                                                |
-| `archived`         | boolean | yes      |                                                                                                |
-| `showOnLockScreen` | boolean | yes      |                                                                                                |
-| `homepageUrl`      | string  | no       | `http` or `https` URL.                                                                         |
-| `shopSearchTerm`   | string  | no       | Omitted: the store name is searched (ADR-0005).                                                |
-| `tagIds`           | array   | no       | Ids from `tags`, no duplicates. Omitted: no tags.                                              |
-| `websites`         | array   | no       | Ordered list of `{ "label"?: string, "url": string }`; `url` is `http` or `https`.             |
-| `photos`           | array   | no       | Ordered list of `{ "id": string, "role": "front" \| "back" \| "icon" \| "other" }`, see below. |
-| `createdAt`        | string  | yes      | ISO 8601 UTC.                                                                                  |
-| `updatedAt`        | string  | yes      | ISO 8601 UTC.                                                                                  |
-| `lastUsedAt`       | string  | no       | ISO 8601 UTC.                                                                                  |
+| Field              | Type    | Required | Notes                                                                                                                               |
+| ------------------ | ------- | -------- | ----------------------------------------------------------------------------------------------------------------------------------- |
+| `id`               | string  | yes      | 1–64 of `A–Z a–z 0–9 _ -`, not `new`; unique within the file; the matching key for import.                                          |
+| `storeName`        | string  | yes      | Not blank.                                                                                                                          |
+| `cardId`           | string  | yes      | Not blank.                                                                                                                          |
+| `barcodeValue`     | string  | no       | Only if it differs from `cardId`.                                                                                                   |
+| `barcodeType`      | string  | no       | One of the 13 types of ADR-0017, e.g. `QR_CODE`, `EAN_13`.                                                                          |
+| `note`             | string  | no       |                                                                                                                                     |
+| `validFrom`        | string  | no       | Date `YYYY-MM-DD`.                                                                                                                  |
+| `expiry`           | string  | no       | Date `YYYY-MM-DD`, not before `validFrom`.                                                                                          |
+| `balance`          | number  | no       | Not negative.                                                                                                                       |
+| `balanceType`      | string  | no       | E.g. `EUR`, `points`.                                                                                                               |
+| `color`            | string  | no       | `#RRGGBB`. Omitted: derived from the store name (ADR-0016).                                                                         |
+| `icon`             | string  | no       | Key from the app's icon list, e.g. `cafe`. Omitted or unknown: first letter.                                                        |
+| `favorite`         | boolean | yes      |                                                                                                                                     |
+| `archived`         | boolean | yes      |                                                                                                                                     |
+| `showOnLockScreen` | boolean | yes      |                                                                                                                                     |
+| `sortOrder`        | number  | no       | Integer ≥ 0, position within its group (favorites, other cards), ADR-0021. Omitted: after the cards with a position, by store name. |
+| `homepageUrl`      | string  | no       | `http` or `https` URL.                                                                                                              |
+| `shopSearchTerm`   | string  | no       | Omitted: the store name is searched (ADR-0005).                                                                                     |
+| `tagIds`           | array   | no       | Ids from `tags`, no duplicates. Omitted: no tags.                                                                                   |
+| `websites`         | array   | no       | Ordered list of `{ "label"?: string, "url": string }`; `url` is `http` or `https`.                                                  |
+| `photos`           | array   | no       | Ordered list of `{ "id": string, "role": "front" \| "back" \| "icon" \| "other" }`, see below.                                      |
+| `createdAt`        | string  | yes      | ISO 8601 UTC.                                                                                                                       |
+| `updatedAt`        | string  | yes      | ISO 8601 UTC.                                                                                                                       |
+| `lastUsedAt`       | string  | no       | ISO 8601 UTC.                                                                                                                       |
 
 Adding optional fields does not change the version.
 
@@ -103,6 +104,8 @@ Adding optional fields does not change the version.
 
 ### Version history
 
+- **Version 2, extended** (manual order, ADR-0021): optional card `sortOrder`; cards are written in
+  list order.
 - **Version 2, extended** (step 7): optional card `photos` with `photos/<id>.jpg` entries.
 - **Version 2** (step 6): top-level `tags`, card `tagIds` and `websites`. Version 1 files still
   import; their cards get no tags and no websites (fields of that name in a version 1 file are
@@ -126,5 +129,9 @@ Adding optional fields does not change the version.
   new `id`.
 - **Clean import** (switch on the export/import screen): all stored cards and tags are deleted and
   replaced by those from the file.
+- **Order** (ADR-0021): a clean import restores the order of the file. A normal import keeps the
+  position of a replaced card if it stays in the same group (favorites, other cards); all other
+  cards from the file go to the end of their group, in the file's order. Positions are renumbered
+  from 0 per group.
 - Tags that no card uses any more are deleted.
 - Both run in one database transaction: on error, the stored cards are unchanged.

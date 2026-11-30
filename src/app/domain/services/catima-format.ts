@@ -108,7 +108,7 @@ export function fromCatima(
   }
   const photoEntries = new Map<string, { entry: string; role: PhotoRole }>();
   const unsupportedBarcodes: UnsupportedBarcode[] = [];
-  const cards = data.cards.map((row): Card => {
+  const cards = data.cards.map((row, index): Card => {
     const tagIds = data.links
       .filter((link) => link.cardId === row._id)
       .map((link) => tagIdByName.get(link.groupId.trim().toLocaleLowerCase()))
@@ -149,6 +149,8 @@ export function fromCatima(
       tagIds: [],
       ...(draft as Required<Pick<CardDraft, 'storeName' | 'cardId' | 'favorite'>> & CardDraft),
       id: newId(),
+      // File order; the import moves the cards behind the stored ones (ADR-0021).
+      sortOrder: index,
       archived: row.archive === '1',
       photos,
       createdAt: now,

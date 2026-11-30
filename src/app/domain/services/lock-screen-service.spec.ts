@@ -34,6 +34,18 @@ describe('LockScreenService', () => {
     service = new LockScreenService(lockScreen, () => repository, renderer);
   });
 
+  it('writes the marked cards in the manual list order', async () => {
+    repository = new InMemoryCardRepository([
+      aCard({ id: 'a', storeName: 'A', showOnLockScreen: true, sortOrder: 1 }),
+      aCard({ id: 'b', storeName: 'B', showOnLockScreen: true, sortOrder: 0 }),
+      aCard({ id: 'f', storeName: 'F', showOnLockScreen: true, sortOrder: 3, favorite: true }),
+    ]);
+
+    await service.sync();
+
+    expect(written.at(-1)?.map((card) => card.storeName)).toEqual(['F', 'B', 'A']);
+  });
+
   it('writes marked, non-archived cards, favorites first, with barcode images', async () => {
     repository = new InMemoryCardRepository([
       aCard({ id: 'a', storeName: 'Beta', cardId: '1', showOnLockScreen: true, barcodeType: 'QR_CODE' }),

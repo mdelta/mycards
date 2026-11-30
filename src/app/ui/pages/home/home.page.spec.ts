@@ -11,6 +11,7 @@ import { InMemoryCardRepository } from '../../../../testing/in-memory-card-repos
 import type { BarcodeScanner } from '../../../domain/ports/barcode-scanner';
 import { ScannerNotReadyError } from '../../../domain/ports/barcode-scanner';
 import { BARCODE_SCANNER, CARD_REPOSITORY, cardServiceProvider } from '../../../infrastructure/providers';
+import { CardListFilter } from '../../state/card-list-filter';
 
 import { HomePage } from './home.page';
 
@@ -186,6 +187,100 @@ describe('HomePage', () => {
 
       expect(avatars[0].textContent?.trim()).toBe('B');
       expect(avatars[1].querySelector('ion-icon')).not.toBeNull();
+    });
+  });
+
+  describe('manual order', () => {
+    const cards = (): InMemoryCardRepository =>
+      new InMemoryCardRepository([
+        aCard({ id: 'a', storeName: 'A', sortOrder: 0 }),
+        aCard({ id: 'b', storeName: 'B', sortOrder: 1 }),
+        aCard({ id: 'c', storeName: 'C', sortOrder: 2 }),
+        aCard({ id: 'f', storeName: 'F', sortOrder: 0, favorite: true }),
+      ]);
+    const sortNames = (element: HTMLElement): string[] =>
+      [...element.querySelectorAll('[data-testid="sort-item"] h2')].map((h) => h.textContent ?? '');
+    const reorderEvent = (move: (list: unknown[]) => unknown[]) =>
+      ({ detail: { complete: (list: unknown[]) => move(list) } }) as never;
+
+    it('shows the cards in manual order', async () => {
+      expect(storeNames(await render(cards()))).toEqual(['F', 'A', 'B', 'C']);
+    });
+
+    it('sort mode clears the filters and shows favorites and other cards as separate groups', async () => {
+      const element = await render(cards());
+      const filter = TestBed.inject(CardListFilter);
+      filter.query.set('b');
+      fixture.detectChanges();
+
+      (element.querySelector('[data-testid="sort"]') as HTMLElement).click();
+      fixture.detectChanges();
+
+      expect(filter.active).toBe(false);
+      expect(element.querySelector('ion-searchbar')).toBeNull();
+      expect(element.querySelector('ion-fab')).toBeNull();
+      expect([...element.querySelectorAll('ion-list-header')].map((h) => h.textContent)).toEqual([
+        'Favorites',
+        'Other cards',
+      ]);
+      expect(element.querySelectorAll('ion-reorder-group')).toHaveLength(2);
+      expect(sortNames(element)).toEqual(['F', 'A', 'B', 'C']);
+
+      (element.querySelector('[data-testid="sort-done"]') as HTMLElement).click();
+      fixture.detectChanges();
+      expect(storeNames(element)).toEqual(['F', 'A', 'B', 'C']);
+    });
+
+    it('stores the new order of a group after a drag', async () => {
+      const repository = cards();
+      const element = await render(repository);
+      fixture.componentInstance.startSorting();
+      const others = fixture.componentInstance.otherCards();
+
+      await fixture.componentInstance.reorder(
+        others,
+        reorderEvent(([a, b, c]) => [c, a, b]),
+      );
+      fixture.detectChanges();
+
+      expect(sortNames(element)).toEqual(['F', 'C', 'A', 'B']);
+      const stored = (await repository.findAll()).sort((x, y) => x.sortOrder - y.sortOrder);
+      expect(stored.filter((card) => !card.favorite).map((card) => card.id)).toEqual(['c', 'a', 'b']);
+    });
+
+    it('ignores a drop at the same place', async () => {
+      const repository = cards();
+      const saveAll = vi.spyOn(repository, 'saveAll');
+      await render(repository);
+
+      await fixture.componentInstance.reorder(
+        fixture.componentInstance.otherCards(),
+        reorderEvent((list) => list),
+      );
+
+      expect(saveAll).not.toHaveBeenCalled();
+    });
+
+    it('reloads the list and tells the user when the order cannot be saved', async () => {
+      const repository = cards();
+      vi.spyOn(repository, 'saveAll').mockRejectedValueOnce(new Error('disk full'));
+      await render(repository);
+
+      await fixture.componentInstance.reorder(
+        fixture.componentInstance.otherCards(),
+        reorderEvent(([a, b, c]) => [c, a, b]),
+      );
+
+      expect(fixture.componentInstance.otherCards().map((card) => card.id)).toEqual(['a', 'b', 'c']);
+      expect(toasts.create).toHaveBeenCalledWith(
+        expect.objectContaining({ message: 'The new order could not be saved.' }),
+      );
+    });
+
+    it('hides the sort button with fewer than two cards', async () => {
+      const element = await render(new InMemoryCardRepository([aCard()]));
+
+      expect(element.querySelector('[data-testid="sort"]')).toBeNull();
     });
   });
 });

@@ -58,6 +58,7 @@ describe('Catima format', () => {
       favorite: true,
       archived: true,
       showOnLockScreen: false,
+      sortOrder: 0,
       tagIds: ['id1'],
       websites: [],
       photos: [{ id: 'id2', role: 'front' }],

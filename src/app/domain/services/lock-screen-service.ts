@@ -7,7 +7,7 @@ import { compareCards } from './card-order';
 
 /**
  * Keeps the cards of the lock-screen tile up to date (F-08, ADR-0006): non-archived cards marked
- * "show on lock screen", favorites first, each with a pre-drawn barcode image.
+ * "show on lock screen", in list order (favorites first, then the manual order, ADR-0021), each with a pre-drawn barcode image.
  */
 export class LockScreenService {
   private last: Promise<void> = Promise.resolve();

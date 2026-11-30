@@ -42,4 +42,41 @@ describe('migrate', () => {
       MIGRATIONS.map((m) => ({ version: m.version })),
     );
   });
+
+  it('version 3 keeps the previous card order: favorites first, then by store name', async () => {
+    const db = await createTestDatabase({ migrated: false });
+    await migrate(
+      db,
+      MIGRATIONS.filter((m) => m.version < 3),
+    );
+    const insert =
+      'INSERT INTO card (id, store_name, card_id, favorite, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?)';
+    for (const [id, name, favorite] of [
+      ['1', 'beta', 0],
+      ['2', 'Alpha', 0],
+      ['3', 'Zeta', 1],
+      ['4', 'gamma', 1],
+      ['5', 'alpha', 0],
+      ['6', 'Äpfel', 0],
+      ['7', 'Bäcker', 0],
+      ['9', 'Cafe', 1],
+      ['8', 'Café', 1],
+    ] as const) {
+      await db.run(insert, [id, name, '1', favorite, 'now', 'now']);
+    }
+
+    await migrate(db);
+
+    expect(await db.query('SELECT id, sort_order FROM card ORDER BY id')).toEqual([
+      { id: '1', sort_order: 4 },
+      { id: '2', sort_order: 0 },
+      { id: '3', sort_order: 3 },
+      { id: '4', sort_order: 2 },
+      { id: '5', sort_order: 1 },
+      { id: '6', sort_order: 2 },
+      { id: '7', sort_order: 3 },
+      { id: '8', sort_order: 1 },
+      { id: '9', sort_order: 0 },
+    ]);
+  });
 });

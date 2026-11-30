@@ -26,7 +26,9 @@ Source: initial request by the product owner (2026-11-08).
 | F-12 | Card fields: tags, icon, color, all fields Catima supports, homepage URL (ADR-0016)                   | Must      |
 | F-13 | Support all barcode types that can be scanned (ML Kit) and rendered (ADR-0017)                        | Must      |
 | F-07 | Search for the card's shop near the current location and show it in Google Maps or OpenStreetMap     | Must      |
-| F-08 | Show barcodes of cards marked "show on lock screen" without unlocking; swipe between them, favorites first | Optional  |
+| F-14 | Sort cards by hand (drag and drop); favorites always stay above the other cards (ADR-0021)       | Must      |
+| F-15 | Swipe left/right on the card screen to show the next/previous card in list order; can be turned off in Settings, on by default (ADR-0021) | Must      |
+| F-08 | Show barcodes of cards marked "show on lock screen" without unlocking; swipe between them, in list order (favorites first) | Optional  |
 | N-01 | Android app, distributed via Google Play Store                                                        | Must      |
 | N-02 | Prefer TypeScript / web technology, avoid Java/Kotlin where possible                                  | Should    |
 | N-03 | Create one combined SBOM (CycloneDX JSON, npm and Android dependencies) for every build and release (ADR-0020) | Must      |
@@ -178,7 +180,7 @@ device and independent of the chosen framework.
 
 | Entity   | Attributes |
 |----------|------------|
-| Card     | id, store name, card ID (number shown to humans), barcode value (if different from card ID), barcode type, note, valid from, expiry date, balance + balance type/currency, color, icon, favorite, archived, showOnLockScreen, homepage URL, shop search term (default = store name), created/updated, last used |
+| Card     | id, store name, card ID (number shown to humans), barcode value (if different from card ID), barcode type, note, valid from, expiry date, balance + balance type/currency, color, icon, favorite, archived, showOnLockScreen, sort position within its group (ADR-0021), homepage URL, shop search term (default = store name), created/updated, last used |
 | Tag      | id, name (n:m with Card; corresponds to Catima groups) |
 | Website  | id, cardId, label, URL (further links besides the homepage) |
 | Photo    | id, cardId, role (front/back/icon/other), position; file `photos/<id>.jpg` (ADR-0003) |
@@ -335,6 +337,7 @@ Decisions are recorded as ADRs in [`adr/`](adr/) (template: [`0000-template.md`]
 | [0018](adr/0018-opt-in-crash-reports-and-usage-data.md) | Opt-in crash reports and usage data via Sentry | accepted |
 | [0019](adr/0019-settings-privacy-policy-and-licenses.md) | Settings, privacy policy and licenses | accepted |
 | [0020](adr/0020-sbom-cyclonedx.md) | SBOM in CycloneDX format | accepted |
+| [0021](adr/0021-manual-card-order-and-swipe.md) | Manual card order and swiping between cards | accepted |
 
 ---
 

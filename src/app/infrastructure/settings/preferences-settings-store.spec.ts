@@ -27,4 +27,14 @@ describe('PreferencesSettingsStore', () => {
 
     expect(await store.theme()).toBe('system');
   });
+
+  it('swipes between cards by default and keeps the choice', async () => {
+    expect(await store.swipeBetweenCards()).toBe(true);
+
+    await store.setSwipeBetweenCards(false);
+    expect(await store.swipeBetweenCards()).toBe(false);
+
+    await store.setSwipeBetweenCards(true);
+    expect(await store.swipeBetweenCards()).toBe(true);
+  });
 });
