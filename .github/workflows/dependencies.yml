@@ -1,0 +1,70 @@
+# Known vulnerabilities in dependencies (N-04, ADR-0022).
+# - Sends the Android (Gradle) runtime dependencies to GitHub's dependency graph, so Dependabot
+#   alerts cover them like npm packages (which GitHub reads from package-lock.json itself).
+# - On PRs, lists added and removed dependencies (runtime and build) with the vulnerabilities of
+#   the added ones, and fails on new high or critical ones.
+name: Dependencies
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  schedule:
+    - cron: '47 3 * * *'
+
+permissions:
+  contents: read
+
+jobs:
+  gradle:
+    name: Submit Gradle dependencies
+    # Fork PRs get a read-only token and can't submit.
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          # Keeps the write token away from npm/Gradle scripts; the submission step gets it as input.
+          persist-credentials: false
+      - uses: actions/setup-node@v5
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '21'
+      - run: npm ci
+      - run: npm run android:sync
+      - uses: gradle/actions/dependency-submission@v6
+        with:
+          build-root-directory: android
+          # Only what ships in the app (as the SBOM, ADR-0020), not build tooling.
+          dependency-graph-include-configurations: releaseRuntimeClasspath
+
+  review:
+    name: Dependency review
+    needs: gradle
+    if: ${{ !cancelled() && github.event_name == 'pull_request' }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: write
+    steps:
+      - name: Report all vulnerabilities in a PR comment
+        uses: actions/dependency-review-action@v5.0.1
+        with:
+          fail-on-severity: low
+          fail-on-scopes: runtime, development, unknown
+          warn-only: true
+          comment-summary-in-pr: always
+          retry-on-snapshot-warnings: true
+      - name: Fail on new high or critical vulnerabilities
+        uses: actions/dependency-review-action@v5.0.1
+        with:
+          fail-on-severity: high
+          fail-on-scopes: runtime, development, unknown
+          comment-summary-in-pr: never
+          retry-on-snapshot-warnings: true

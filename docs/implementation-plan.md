@@ -168,6 +168,16 @@ Requested by the product owner and clarified before the release step.
 - Logo concepts → chosen logo → all Android and Play sizes.
 - Store listing draft for step 10.
 
+### Step R-D – Vulnerability management (N-04; ADR-0022)
+
+- `.github/dependabot.yml`: security updates as needed, weekly grouped version updates for npm,
+  Gradle and GitHub Actions.
+- Workflow `codeql.yml` (TypeScript, Kotlin/Java, workflows; PRs, `main`, daily) and workflow
+  `dependencies.yml` (Gradle dependency submission; dependency review on PRs, failing on new
+  high/critical vulnerabilities).
+- `SECURITY.md` with private vulnerability reporting. The repository owner enables the security
+  settings and makes the new checks required (ADR-0022, Consequences).
+
 ### Step 10 – Release (N-01, N-03; ADR-0008, ADR-0020)
 
 - Answer Q-14 (tooling, tracks, trigger), signing with the upload key from GitHub Secrets,
