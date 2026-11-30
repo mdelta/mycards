@@ -30,6 +30,7 @@ Source: initial request by the product owner (2026-11-08).
 | N-01 | Android app, distributed via Google Play Store                                                        | Must      |
 | N-02 | Prefer TypeScript / web technology, avoid Java/Kotlin where possible                                  | Should    |
 | N-03 | Create one combined SBOM (CycloneDX JSON, npm and Android dependencies) for every build and release (ADR-0020) | Must      |
+| N-04 | Vulnerability management: daily scans of dependencies and own code, PRs show added and fixed vulnerabilities (ADR-0022) | Must      |
 
 Remaining scope questions: see section 11.2.
 
@@ -292,7 +293,8 @@ In the browser the scan action is hidden; manual entry (F-10) is always availabl
 - Source hosting: GitHub repository `mycards`.
 - CI/CD: GitHub Actions – build, test, sign (upload key from GitHub Secrets), upload AAB to a Play
   track (ADR-0008). Every build also creates a CycloneDX SBOM as artifact; releases attach it to
-  the GitHub release (N-03, ADR-0020). Note: the very first upload of a new app is usually done manually in the Play
+  the GitHub release (N-03, ADR-0020). Dependabot, CodeQL and dependency review find known
+  vulnerabilities daily and on every PR (N-04, ADR-0022). Note: the very first upload of a new app is usually done manually in the Play
   Console – verify when the developer account exists.
 
 ---
@@ -305,6 +307,7 @@ In the browser the scan action is hidden; manual entry (F-10) is always availabl
 - Internationalization: English only at first, all UI texts externalized for later translation (ADR-0012)
 - Accessibility, dark mode
 - Testing strategy and development practices (TDD, SOLID, ≥ 80 % unit line coverage as soft goal): see [implementation plan](../implementation-plan.md) §1
+- Security: vulnerability management with Dependabot alerts (npm and submitted Gradle dependencies), CodeQL, dependency review on PRs and secret scanning; reports via `SECURITY.md` (ADR-0022)
 - Android Auto Backup enabled (ADR-0014); regenerable files (lock-screen folder `files/lockscreen/`, ADR-0006) excluded
 
 ---
@@ -335,6 +338,7 @@ Decisions are recorded as ADRs in [`adr/`](adr/) (template: [`0000-template.md`]
 | [0018](adr/0018-opt-in-crash-reports-and-usage-data.md) | Opt-in crash reports and usage data via Sentry | accepted |
 | [0019](adr/0019-settings-privacy-policy-and-licenses.md) | Settings, privacy policy and licenses | accepted |
 | [0020](adr/0020-sbom-cyclonedx.md) | SBOM in CycloneDX format | accepted |
+| [0022](adr/0022-vulnerability-management.md) | Vulnerability management with GitHub's security features | accepted |
 
 ---
 
@@ -364,6 +368,7 @@ Scenarios derived from the prioritized quality goals in section 1.2.
 | Accidental GPL/copyright issues from copying Catima code | Clean-room rule (ADR-0007), PR review |
 | ML Kit barcode scanning depends on Google Play services; the scanner module may need a download on first use | Decided: Play-services scanner UI, no bundled model (ADR-0010); "try again" message while downloading; manual entry as fallback |
 | Data loss on uninstall (local only) | Prominent export, reminders? |
+| A dependency gets a known vulnerability after release | Daily Dependabot and CodeQL scans, Dependabot security update PRs, new release (ADR-0022) |
 | Play policy changes (target API level yearly) | CI keeps SDK versions up to date |
 
 ### 11.2 Open Questions
