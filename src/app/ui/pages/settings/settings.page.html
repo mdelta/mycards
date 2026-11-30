@@ -19,6 +19,20 @@
         }
       </ion-radio-group>
 
+      <ion-list-header>{{ t('cardScreen.header') }}</ion-list-header>
+      <ion-item>
+        <ion-toggle
+          [checked]="swipeBetweenCards()"
+          (ionChange)="onSwipeBetweenCards($event)"
+          data-testid="swipe-between-cards"
+        >
+          <ion-label>
+            {{ t('cardScreen.swipe') }}
+            <p>{{ t('cardScreen.swipeHint') }}</p>
+          </ion-label>
+        </ion-toggle>
+      </ion-item>
+
       @if (telemetry.available) {
       <ion-list-header>{{ t('reports.header') }}</ion-list-header>
       <ion-item>

@@ -10,6 +10,7 @@ import type { PhotoStore } from '../ports/photo-store';
 
 import type { BackupContent } from './backup-document';
 import { BACKUP_DOCUMENT_NAME, parseBackupDocument, photoEntryName, serializeBackupDocument } from './backup-document';
+import { compareCards, placeImportedCards, withDenseOrder } from './card-order';
 import type { CatimaLoss } from './catima-format';
 import { CATIMA_DOCUMENT_NAME, catimaLosses, fromCatima, parseCatimaCsv, toCatima } from './catima-format';
 import { pruneUnusedPhotos } from './photo-service';
@@ -36,7 +37,7 @@ export class BackupService {
     const now = this.clock.now();
     const files: BinaryFile[] = [];
     const cards = [];
-    for (const card of await this.repository.findAll()) {
+    for (const card of (await this.repository.findAll()).sort(compareCards)) {
       const photos = [];
       for (const photo of card.photos) {
         const data = await this.photos.read(photo.id);
@@ -82,7 +83,8 @@ export class BackupService {
   }
 
   private async createCatimaExport(password?: string): Promise<BinaryFile> {
-    const { csv, photos } = toCatima(await this.repository.findAll(), await this.repository.findAllTags());
+    const cards = (await this.repository.findAll()).sort(compareCards);
+    const { csv, photos } = toCatima(cards, await this.repository.findAllTags());
     const files: BinaryFile[] = [{ name: CATIMA_DOCUMENT_NAME, data: new TextEncoder().encode(csv) }];
     for (const photo of photos) {
       const data = await this.photos.read(photo.id);
@@ -134,14 +136,23 @@ export class BackupService {
     };
   }
 
-  /** Overwrites cards with the same id; a clean import also deletes all other cards, tags and photos. */
+  /**
+   * Overwrites cards with the same id; a clean import also deletes all other cards, tags and photos.
+   * A clean import keeps the file's card order; a normal import adds new cards at the end of their
+   * group (ADR-0021).
+   */
   async restoreBackup(content: BackupContent, options: { clean: boolean }): Promise<void> {
     const imported = await this.writeImportedPhotos(content);
     const { cards, tags } = options.clean
-      ? imported
-      : mergeImportedTags(imported, await this.repository.findAllTags(), () => this.ids.newId());
+      ? { ...imported, cards: withDenseOrder(imported.cards) }
+      : await this.mergeImported(imported);
     await this.repository.saveAll(cards, { deleteOthers: options.clean, tags });
     await pruneUnusedPhotos(this.repository, this.photos);
+  }
+
+  private async mergeImported(content: BackupContent): Promise<BackupContent> {
+    const merged = mergeImportedTags(content, await this.repository.findAllTags(), () => this.ids.newId());
+    return { ...merged, cards: placeImportedCards(await this.repository.findAll(), merged.cards) };
   }
 
   /**

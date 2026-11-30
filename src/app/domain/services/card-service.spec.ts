@@ -3,7 +3,7 @@ import { InMemoryCardRepository } from '../../../testing/in-memory-card-reposito
 import type { Clock } from '../ports/clock';
 import type { IdGenerator } from '../ports/id-generator';
 
-import { CardNotFoundError, CardService, InvalidCardError } from './card-service';
+import { CardNotFoundError, CardService, InvalidCardError, InvalidCardOrderError } from './card-service';
 
 describe('CardService', () => {
   const NOW = '2026-03-01T10:00:00.000Z';
@@ -45,6 +45,7 @@ describe('CardService', () => {
         favorite: false,
         archived: false,
         showOnLockScreen: false,
+        sortOrder: 0,
         tagIds: [],
         websites: [],
         photos: [],
@@ -143,6 +144,60 @@ describe('CardService', () => {
       });
 
       expect((await service.list('', 't1')).map((card) => card.id)).toEqual(['a']);
+    });
+  });
+
+  describe('manual order', () => {
+    beforeEach(() => {
+      repository = new InMemoryCardRepository([
+        aCard({ id: 'a', storeName: 'A', sortOrder: 0 }),
+        aCard({ id: 'b', storeName: 'B', sortOrder: 1 }),
+        aCard({ id: 'f', storeName: 'F', sortOrder: 0, favorite: true }),
+      ]);
+      service = new CardService(repository, clock, ids);
+    });
+
+    const order = async (): Promise<string[]> => (await service.list()).map((c) => c.id);
+
+    it('adds a new card at the end of its group', async () => {
+      await service.create({ storeName: 'Aardvark', cardId: '1' });
+      await service.create({ storeName: 'Aardvark', cardId: '2', favorite: true });
+
+      expect(await order()).toEqual(['f', 'id-2', 'a', 'b', 'id-1']);
+    });
+
+    it('moves a card to the end of its new group when it becomes or stops being a favorite', async () => {
+      await service.update('a', { favorite: true });
+      expect(await order()).toEqual(['f', 'a', 'b']);
+
+      await service.update('f', { favorite: false });
+      expect(await order()).toEqual(['a', 'b', 'f']);
+    });
+
+    it('keeps the position when other fields change', async () => {
+      await service.update('a', { storeName: 'Zeta' });
+
+      expect(await order()).toEqual(['f', 'a', 'b']);
+    });
+
+    it('stores a new order for one group without touching updatedAt', async () => {
+      await service.create({ storeName: 'C', cardId: '1' });
+
+      await service.reorder(['id-1', 'b', 'a']);
+
+      expect(await order()).toEqual(['f', 'id-1', 'b', 'a']);
+      expect((await repository.findById('a'))?.updatedAt).toBe(aCard().updatedAt);
+    });
+
+    it.each([
+      ['mixed groups', ['a', 'f']],
+      ['an incomplete group', ['a']],
+      ['duplicates', ['a', 'a']],
+      ['an unknown card', ['x', 'a']],
+      ['no cards', []],
+    ])('rejects an order with %s', async (_, value) => {
+      await expect(service.reorder(value)).rejects.toBeInstanceOf(InvalidCardOrderError);
+      expect(await order()).toEqual(['f', 'a', 'b']);
     });
   });
 });

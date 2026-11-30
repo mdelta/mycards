@@ -1,7 +1,7 @@
 import { AsyncPipe } from '@angular/common';
 import { Component, computed, inject, signal } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
-import type { ViewWillEnter } from '@ionic/angular';
+import type { ReorderEndCustomEvent, ViewWillEnter } from '@ionic/angular';
 import {
   IonButton,
   IonButtons,
@@ -14,6 +14,10 @@ import {
   IonItem,
   IonLabel,
   IonList,
+  IonListHeader,
+  IonNote,
+  IonReorder,
+  IonReorderGroup,
   IonRouterLink,
   IonSearchbar,
   IonTitle,
@@ -22,7 +26,7 @@ import {
 } from '@ionic/angular';
 import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import { addIcons } from 'ionicons';
-import { add, scanOutline, settingsOutline, star, swapVerticalOutline } from 'ionicons/icons';
+import { add, reorderThreeOutline, scanOutline, settingsOutline, star, swapVerticalOutline } from 'ionicons/icons';
 
 import type { Card, Tag } from '../../../domain/model/card';
 import { photoOf } from '../../../domain/model/photo';
@@ -32,8 +36,12 @@ import { CardService } from '../../../domain/services/card-service';
 import { BARCODE_SCANNER, TELEMETRY } from '../../../infrastructure/providers';
 import { CardAvatarComponent } from '../../components/card-avatar/card-avatar.component';
 import { PhotoUrlPipe } from '../../photo-url.pipe';
+import { CardListFilter } from '../../state/card-list-filter';
 
-/** Card list: favorites first, search, tag filter (F-04, F-07, F-12); entry point for scanning (F-02). */
+/**
+ * Card list: favorites first in manual order, search, tag filter (F-04, F-07, F-12, F-14); entry
+ * point for scanning (F-02). In sort mode, cards are dragged within their group (ADR-0021).
+ */
 @Component({
   selector: 'app-home',
   templateUrl: 'home.page.html',
@@ -53,6 +61,10 @@ import { PhotoUrlPipe } from '../../photo-url.pipe';
     IonItem,
     IonLabel,
     IonList,
+    IonListHeader,
+    IonNote,
+    IonReorder,
+    IonReorderGroup,
     IonRouterLink,
     IonSearchbar,
     IonTitle,
@@ -69,16 +81,20 @@ export class HomePage implements ViewWillEnter {
   private readonly transloco = inject(TranslocoService);
   readonly scanner = inject(BARCODE_SCANNER);
   private readonly telemetry = inject(TELEMETRY);
+  private readonly filter = inject(CardListFilter);
 
   readonly cards = signal<Card[]>([]);
   readonly loaded = signal(false);
   readonly tags = signal<Tag[]>([]);
-  readonly query = signal('');
-  readonly selectedTag = signal<string | undefined>(undefined);
+  readonly query = this.filter.query;
+  readonly selectedTag = this.filter.tagId;
   readonly visibleCards = computed(() => filterCards(this.cards(), this.query(), this.selectedTag()));
+  readonly sorting = signal(false);
+  readonly favorites = computed(() => this.cards().filter((card) => card.favorite));
+  readonly otherCards = computed(() => this.cards().filter((card) => !card.favorite));
 
   constructor() {
-    addIcons({ add, scanOutline, settingsOutline, star, swapVerticalOutline });
+    addIcons({ add, reorderThreeOutline, scanOutline, settingsOutline, star, swapVerticalOutline });
   }
 
   async ionViewWillEnter(): Promise<void> {
@@ -89,6 +105,33 @@ export class HomePage implements ViewWillEnter {
       this.selectedTag.set(undefined);
     }
     this.loaded.set(true);
+  }
+
+  /** Sorting always applies to the whole list, so search and tag filter are cleared first. */
+  startSorting(): void {
+    this.filter.clear();
+    this.sorting.set(true);
+  }
+
+  stopSorting(): void {
+    this.sorting.set(false);
+  }
+
+  /** Moves a card within its group and stores the new order of that group right away. */
+  async reorder(group: readonly Card[], event: ReorderEndCustomEvent): Promise<void> {
+    const ordered: Card[] = event.detail.complete([...group]);
+    if (ordered.every((card, index) => card === group[index])) {
+      return;
+    }
+    const others = this.cards().filter((card) => !group.includes(card));
+    this.cards.set(ordered[0]?.favorite ? [...ordered, ...others] : [...others, ...ordered]);
+    try {
+      await this.cardService.reorder(ordered.map((card) => card.id));
+    } catch {
+      this.cards.set(await this.cardService.list());
+      const message = this.transloco.translate('cardList.sortFailed');
+      await (await this.toasts.create({ message, duration: 4000 })).present();
+    }
   }
 
   toggleTag(id: string): void {

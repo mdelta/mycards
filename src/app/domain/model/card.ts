@@ -20,6 +20,8 @@ export interface Card {
   favorite: boolean;
   archived: boolean;
   showOnLockScreen: boolean;
+  /** Manual position within its group (favorites, other cards), ascending (F-14, ADR-0021). */
+  sortOrder: number;
   homepageUrl?: string;
   /** Search term for the shop search (ADR-0005); defaults to `storeName`. */
   shopSearchTerm?: string;

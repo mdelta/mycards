@@ -7,6 +7,7 @@ import type { BinaryFile } from '../ports/backup-files';
 
 import { BACKUP_DOCUMENT_NAME, serializeBackupDocument } from './backup-document';
 import { BackupService } from './backup-service';
+import { compareCards } from './card-order';
 
 /** Keeps entries unencrypted in memory and records the password used. */
 class FakeArchiveCodec implements ArchiveCodec {
@@ -55,7 +56,7 @@ describe('BackupService', () => {
     }
   }
 
-  it('exports all cards as a dated ZIP file', async () => {
+  it('exports all cards in list order as a dated ZIP file', async () => {
     const file = await service.createBackup();
 
     expect(file).toEqual({ name: 'mycards-2026-11-14.zip', data: new Uint8Array([1, 2, 3]) });
@@ -63,7 +64,7 @@ describe('BackupService', () => {
     expect(archive.packed?.entries.map((entry) => entry.name)).toEqual([BACKUP_DOCUMENT_NAME]);
     const document = JSON.parse(new TextDecoder().decode(archive.packed?.entries[0].data));
     expect(document.exportedAt).toBe(now);
-    expect(document.cards.map((card: { id: string }) => card.id)).toEqual(['a', 'b']);
+    expect(document.cards.map((card: { id: string }) => card.id)).toEqual(['b', 'a']);
   });
 
   it('passes a password to the archive, but not an empty one', async () => {
@@ -353,6 +354,40 @@ describe('BackupService', () => {
       service = new BackupService(repository, archive, { now: () => now }, { newId: () => 'x' }, photos, images);
 
       expect(await service.catimaLosses()).toEqual(['homepage', 'lockScreen']);
+    });
+  });
+
+  describe('card order', () => {
+    const restore = async (cards: ReturnType<typeof aCard>[], clean: boolean): Promise<string[]> => {
+      await service.restoreBackup({ cards, tags: [] }, { clean });
+      return (await repository.findAll()).sort(compareCards).map((card) => card.id);
+    };
+
+    beforeEach(() => {
+      repository = new InMemoryCardRepository([
+        aCard({ id: 'a', storeName: 'A', sortOrder: 0 }),
+        aCard({ id: 'b', storeName: 'B', sortOrder: 1 }),
+      ]);
+      service = new BackupService(repository, archive, { now: () => now }, { newId: () => 'new-id' }, photos, images);
+    });
+
+    it('normal import keeps replaced cards in place and adds new cards at the end of their group', async () => {
+      const imported = [
+        aCard({ id: 'n2', storeName: 'N2', sortOrder: 2 }),
+        aCard({ id: 'a', storeName: 'A', sortOrder: 0 }),
+        aCard({ id: 'n1', storeName: 'N1', sortOrder: 1 }),
+      ];
+
+      expect(await restore(imported, false)).toEqual(['a', 'b', 'n1', 'n2']);
+    });
+
+    it("clean import restores the file's order", async () => {
+      const imported = [
+        aCard({ id: 'y', storeName: 'Y', sortOrder: 0 }),
+        aCard({ id: 'x', storeName: 'X', sortOrder: 1 }),
+      ];
+
+      expect(await restore(imported, true)).toEqual(['y', 'x']);
     });
   });
 });

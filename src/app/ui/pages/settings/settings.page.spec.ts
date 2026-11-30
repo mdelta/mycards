@@ -14,6 +14,7 @@ import { SOURCE_CODE_URL, SettingsPage } from './settings.page';
 describe('SettingsPage', () => {
   let fixture: ComponentFixture<SettingsPage>;
   let stored: Theme;
+  let swipe: boolean;
   let version: string | undefined;
   const launcher = { open: vi.fn(async () => true) };
   const toastController = { create: vi.fn(async () => ({ present: vi.fn() })) };
@@ -41,7 +42,12 @@ describe('SettingsPage', () => {
         provideRouter([]),
         {
           provide: SETTINGS_STORE,
-          useValue: { theme: async () => stored, setTheme: async (t: Theme) => (stored = t) },
+          useValue: {
+            theme: async () => stored,
+            setTheme: async (t: Theme) => (stored = t),
+            swipeBetweenCards: async () => swipe,
+            setSwipeBetweenCards: async (enabled: boolean) => (swipe = enabled),
+          },
         },
         { provide: APP_INFO, useValue: { version: async () => version } },
         { provide: EXTERNAL_LAUNCHER, useValue: launcher },
@@ -64,6 +70,7 @@ describe('SettingsPage', () => {
   beforeEach(() => {
     vi.clearAllMocks();
     stored = 'system';
+    swipe = true;
     version = '1.0 (1)';
     alertRole = 'confirm';
     telemetry = {
@@ -94,7 +101,7 @@ describe('SettingsPage', () => {
     expect(text()).toContain('Send crash reports');
     expect(text()).toContain('Send usage data');
     expect(text()).toContain('Sent data');
-    const toggles = fixture.nativeElement.querySelectorAll('ion-toggle');
+    const toggles = fixture.nativeElement.querySelectorAll('ion-toggle:not([data-testid="swipe-between-cards"])');
     expect([...toggles].map((t: HTMLIonToggleElement) => t.checked)).toEqual([false, true]);
   });
 
@@ -197,5 +204,19 @@ describe('SettingsPage', () => {
 
     expect(lockScreen.requestAddTile).toHaveBeenCalled();
     expect(toastController.create).toHaveBeenCalledWith(expect.objectContaining({ message }));
+  });
+
+  it('switches swiping between cards, on by default', async () => {
+    await create();
+    const toggle = (): HTMLIonToggleElement =>
+      fixture.nativeElement.querySelector('[data-testid="swipe-between-cards"]');
+    expect(toggle().checked).toBe(true);
+    expect(text()).toContain('Swipe between cards');
+
+    await fixture.componentInstance.onSwipeBetweenCards(toggleEvent(false));
+    fixture.detectChanges();
+
+    expect(swipe).toBe(false);
+    expect(toggle().checked).toBe(false);
   });
 });

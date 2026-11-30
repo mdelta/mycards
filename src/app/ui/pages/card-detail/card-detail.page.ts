@@ -1,10 +1,12 @@
 import { AsyncPipe } from '@angular/common';
-import { Component, inject, input, signal } from '@angular/core';
+import type { AfterViewInit, OnDestroy } from '@angular/core';
+import { Component, ElementRef, inject, input, signal } from '@angular/core';
 import type { SafeUrl } from '@angular/platform-browser';
 import { DomSanitizer } from '@angular/platform-browser';
 import { RouterLink } from '@angular/router';
-import type { ViewWillEnter, ViewWillLeave } from '@ionic/angular';
+import type { Gesture, GestureDetail, ViewWillEnter, ViewWillLeave } from '@ionic/angular';
 import {
+  GestureController,
   IonBackButton,
   IonButton,
   IonButtons,
@@ -18,6 +20,7 @@ import {
   IonText,
   IonTitle,
   IonToolbar,
+  NavController,
   ToastController,
 } from '@ionic/angular';
 import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
@@ -28,14 +31,34 @@ import type { Card } from '../../../domain/model/card';
 import { barcodeValueOf } from '../../../domain/services/barcode-value';
 import { CardService } from '../../../domain/services/card-service';
 import { isWebUrl, openShopSearch } from '../../../domain/services/links';
-import { BARCODE_RENDERER, EXTERNAL_LAUNCHER, PRESENTATION_MODE, TELEMETRY } from '../../../infrastructure/providers';
+import {
+  BARCODE_RENDERER,
+  EXTERNAL_LAUNCHER,
+  PRESENTATION_MODE,
+  SETTINGS_STORE,
+  TELEMETRY,
+} from '../../../infrastructure/providers';
 import { PhotoUrlPipe } from '../../photo-url.pipe';
+import { CardListFilter } from '../../state/card-list-filter';
 
 type BarcodeView = { kind: 'loading' } | { kind: 'none' } | { kind: 'error' } | { kind: 'image'; url: SafeUrl };
 
+/** Position of the card in the list as shown (F-15); `index` counts from 1. */
+interface ListPosition {
+  index: number;
+  total: number;
+  previous?: string;
+  next?: string;
+}
+
+/** A swipe needs this horizontal distance (px) or speed (px/ms), and must be more horizontal than vertical. */
+const SWIPE_DISTANCE = 60;
+const SWIPE_VELOCITY = 0.3;
+
 /**
  * Shows a card at the checkout (F-03, quality goal 1): large barcode, card ID, bright screen. Below
- * it: details, tags, websites, the shop search (F-06, F-07, ADR-0005) and photos (F-09).
+ * it: details, tags, websites, the shop search (F-06, F-07, ADR-0005) and photos (F-09). Swiping
+ * left or right shows the next or previous card of the list as shown (F-15, ADR-0021).
  */
 @Component({
   selector: 'app-card-detail',
@@ -61,7 +84,7 @@ type BarcodeView = { kind: 'loading' } | { kind: 'none' } | { kind: 'error' } | 
     TranslocoDirective,
   ],
 })
-export class CardDetailPage implements ViewWillEnter, ViewWillLeave {
+export class CardDetailPage implements ViewWillEnter, ViewWillLeave, AfterViewInit, OnDestroy {
   private readonly cardService = inject(CardService);
   private readonly renderer = inject(BARCODE_RENDERER);
   private readonly presentation = inject(PRESENTATION_MODE);
@@ -70,6 +93,12 @@ export class CardDetailPage implements ViewWillEnter, ViewWillLeave {
   private readonly toasts = inject(ToastController);
   private readonly transloco = inject(TranslocoService);
   private readonly telemetry = inject(TELEMETRY);
+  private readonly filter = inject(CardListFilter);
+  private readonly nav = inject(NavController);
+  private readonly gestures = inject(GestureController);
+  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
+  private readonly settings = inject(SETTINGS_STORE);
+  private gesture?: Gesture;
 
   /** Route parameter. */
   readonly id = input.required<string>();
@@ -78,6 +107,9 @@ export class CardDetailPage implements ViewWillEnter, ViewWillLeave {
   readonly loaded = signal(false);
   readonly barcode = signal<BarcodeView>({ kind: 'loading' });
   readonly tagNames = signal<string[]>([]);
+  readonly position = signal<ListPosition | undefined>(undefined);
+  /** Setting "Swipe between cards" (on by default). */
+  readonly swipeEnabled = signal(false);
 
   constructor() {
     addIcons({ createOutline, globeOutline, mapOutline, openOutline });
@@ -92,8 +124,46 @@ export class CardDetailPage implements ViewWillEnter, ViewWillLeave {
       this.cardService.markUsed(card.id).catch(() => undefined);
       void this.telemetry.count('showCard');
       this.barcode.set(await this.render(card));
+      this.swipeEnabled.set(await this.settings.swipeBetweenCards());
+      this.gesture?.enable(this.swipeEnabled());
+      this.position.set(this.swipeEnabled() ? await this.positionOf(card.id) : undefined);
       const tags = await this.cardService.listTags();
       this.tagNames.set(tags.filter((tag) => card.tagIds.includes(tag.id)).map((tag) => tag.name));
+    }
+  }
+
+  ngAfterViewInit(): void {
+    this.gesture = this.gestures.create(
+      {
+        el: this.host.nativeElement,
+        gestureName: 'card-swipe',
+        direction: 'x',
+        threshold: 15,
+        onEnd: (detail) => void this.onSwipe(detail),
+      },
+      true,
+    );
+    this.gesture.enable(this.swipeEnabled());
+  }
+
+  ngOnDestroy(): void {
+    this.gesture?.destroy();
+  }
+
+  /** Swiping left shows the next card, swiping right the previous one; it stops at both ends. */
+  async onSwipe(detail: Pick<GestureDetail, 'deltaX' | 'deltaY' | 'velocityX'>): Promise<void> {
+    const horizontal = Math.abs(detail.deltaX) > Math.abs(detail.deltaY);
+    if (!horizontal || (Math.abs(detail.deltaX) < SWIPE_DISTANCE && Math.abs(detail.velocityX) < SWIPE_VELOCITY)) {
+      return;
+    }
+    const forward = detail.deltaX < 0;
+    const target = forward ? this.position()?.next : this.position()?.previous;
+    if (target) {
+      // Replaces this page, so Back still returns to the list.
+      await this.nav.navigateForward(['/cards', target], {
+        replaceUrl: true,
+        animationDirection: forward ? 'forward' : 'back',
+      });
     }
   }
 
@@ -114,6 +184,19 @@ export class CardDetailPage implements ViewWillEnter, ViewWillLeave {
 
   ionViewWillLeave(): void {
     void this.presentation.exit();
+  }
+
+  /** Uses the filtered list; falls back to all cards if this card no longer matches the filter. */
+  private async positionOf(id: string): Promise<ListPosition | undefined> {
+    let ids = (await this.cardService.list(this.filter.query(), this.filter.tagId())).map((card) => card.id);
+    if (!ids.includes(id)) {
+      ids = (await this.cardService.list()).map((card) => card.id);
+    }
+    const index = ids.indexOf(id);
+    if (index < 0) {
+      return undefined;
+    }
+    return { index: index + 1, total: ids.length, previous: ids[index - 1], next: ids[index + 1] };
   }
 
   private async render(card: Card): Promise<BarcodeView> {

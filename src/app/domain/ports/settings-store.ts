@@ -4,4 +4,7 @@ import type { Theme } from '../model/settings';
 export interface SettingsStore {
   theme(): Promise<Theme>;
   setTheme(theme: Theme): Promise<void>;
+  /** Swiping between cards on the card screen (F-15, ADR-0021); on by default. */
+  swipeBetweenCards(): Promise<boolean>;
+  setSwipeBetweenCards(enabled: boolean): Promise<void>;
 }

@@ -9,6 +9,7 @@ export function aCard(overrides: Partial<Card> = {}): Card {
     favorite: false,
     archived: false,
     showOnLockScreen: false,
+    sortOrder: 0,
     tagIds: [],
     websites: [],
     photos: [],

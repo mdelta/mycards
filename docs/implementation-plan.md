@@ -124,6 +124,15 @@ presentation, privacy, data safety, maintainability, offline).
   text; "Add tile" button in Settings using Android's prompt, adding the tile by hand also works.
   No separate spike: one PR with the full feature, tested by the PO on an emulator before merging.
 
+### Step 9a – Manual order and swiping between cards (F-14, F-15; ADR-0021)
+
+- [DECIDED] (PO 2026-11-27): "Sort" button in the list toolbar shows drag handles, "Done" ends it;
+  favorites and other cards are sorted separately, favorites always on top. New cards and favorite
+  changes go to the end of their group. Sorting only without search or tag filter; swiping on the
+  card screen follows the list as shown and stops at the first and last card. MyCards export
+  stores the order and import restores it; Catima export uses it; Catima imports go to the end.
+- [DECIDED] (PO 2026-11-29): swiping can be turned off in Settings, on by default.
+
 ### Before step 10 – New features (clarified)
 
 Requested by the product owner and clarified before the release step.
@@ -180,8 +189,7 @@ Requested by the product owner and clarified before the release step.
 
 ### Step 11 – Polish
 
-- Accessibility review, not-found route, error handling and user feedback (toasts), sorting
-  options. The settings page and dark mode moved to R-4.
+- Accessibility review, not-found route, error handling and user feedback (toasts). Manual sorting moved to step 9a. The settings page and dark mode moved to R-4.
 
 ## 3. Out of scope for now
 
