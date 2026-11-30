@@ -1,8 +1,8 @@
 # Known vulnerabilities in dependencies (N-04, ADR-0022).
 # - Sends the Android (Gradle) runtime dependencies to GitHub's dependency graph, so Dependabot
 #   alerts cover them like npm packages (which GitHub reads from package-lock.json itself).
-# - On PRs, lists added and removed dependencies with their vulnerabilities and fails on new
-#   high or critical ones.
+# - On PRs, lists added and removed dependencies (runtime and build) with the vulnerabilities of
+#   the added ones, and fails on new high or critical ones.
 name: Dependencies
 
 on:
@@ -57,6 +57,7 @@ jobs:
         uses: actions/dependency-review-action@v5.0.1
         with:
           fail-on-severity: low
+          fail-on-scopes: runtime, development, unknown
           warn-only: true
           comment-summary-in-pr: always
           retry-on-snapshot-warnings: true
@@ -64,5 +65,6 @@ jobs:
         uses: actions/dependency-review-action@v5.0.1
         with:
           fail-on-severity: high
+          fail-on-scopes: runtime, development, unknown
           comment-summary-in-pr: never
           retry-on-snapshot-warnings: true
