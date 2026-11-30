@@ -45,7 +45,7 @@ dependencies {
     implementation project(':capacitor-android')
     testImplementation "junit:junit:$junitVersion"
     // Android's own org.json is only a stub in local unit tests.
-    testImplementation 'org.json:json:20250517'
+    testImplementation 'org.json:json:20260814'
     androidTestImplementation "androidx.test.ext:junit:$androidxJunitVersion"
     androidTestImplementation "androidx.test.espresso:espresso-core:$androidxEspressoCoreVersion"
     implementation project(':capacitor-cordova-android-plugins')
