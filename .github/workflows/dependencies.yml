@@ -25,6 +25,9 @@ jobs:
       contents: write
     steps:
       - uses: actions/checkout@v5
+        with:
+          # Keeps the write token away from npm/Gradle scripts; the submission step gets it as input.
+          persist-credentials: false
       - uses: actions/setup-node@v5
         with:
           node-version-file: .nvmrc
