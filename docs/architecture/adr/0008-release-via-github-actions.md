@@ -21,4 +21,6 @@ and uploads it to a Google Play track.
 - Requires: Play developer account, app entry in the Play Console, service account with API
   access. The first upload is likely manual (to be verified).
 - Open (Q-14): tool (Gradle Play Publisher, fastlane supply, or a GitHub Action), which tracks are
-  uploaded automatically, versioning scheme (versionCode from CI run / tags).
+  uploaded automatically, versioning scheme (versionCode from CI run / tags). The store listing
+  is kept in the fastlane metadata layout (`fastlane/metadata/android/en-US/`), so the tool should
+  read it.

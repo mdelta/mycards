@@ -1,0 +1,28 @@
+MyCards keeps your loyalty and membership cards on your phone. Scan a card's barcode once, then show it at the checkout in seconds.
+
+FAST AT THE CHECKOUT
+• Tap a card to show its barcode large, at full screen brightness
+• Swipe left and right to move between cards
+• Favorites stay at the top; sort your cards by drag and drop
+• Quick Settings tile that shows the cards you choose, also from the lock screen
+
+ADD CARDS EASILY
+• Scan the barcode with Google's code scanner. MyCards needs no camera permission
+• Or type the number and pick the barcode type
+• QR Code, Data Matrix, Aztec, PDF417, EAN-13, EAN-8, UPC-A, UPC-E, Code 128, Code 39, Code 93, Codabar and ITF
+
+KEEP THEM ORGANIZED
+• Tags, colors and icons
+• Notes, balance, valid-from and expiry dates
+• Photos of the front and back
+• Website links and a shop search in your map app
+
+YOUR CARDS STAY YOURS
+• No account, no ads, no server of our own. Your cards are stored on your phone
+• Export all cards to a file, optionally protected with a password, and import them again
+• Crash reports and usage data are off unless you turn them on. They never contain your cards
+
+FREE AND OPEN SOURCE
+MyCards is free software under the GPL-3.0: https://github.com/mdelta/mycards
+
+Requires Android 14 or newer. Scanning needs Google Play services.
