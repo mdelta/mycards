@@ -20,7 +20,6 @@ KEEP THEM ORGANIZED
 YOUR CARDS STAY YOURS
 • No account, no ads, no server of our own. Your cards are stored on your phone
 • Export all cards to a file, optionally protected with a password, and import them again
-• Import from and export to Catima
 • Crash reports and usage data are off unless you turn them on. They never contain your cards
 
 FREE AND OPEN SOURCE
