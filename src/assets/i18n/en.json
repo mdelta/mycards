@@ -208,8 +208,11 @@
   },
   "settings": {
     "title": "Settings",
+    "appearance": {
+      "header": "Appearance",
+      "theme": "Theme"
+    },
     "theme": {
-      "header": "Theme",
       "system": "System default",
       "light": "Light",
       "dark": "Dark"
@@ -228,11 +231,17 @@
       "notAdded": "Tile not added.",
       "failed": "Couldn't add the tile. Add it in Android's Quick Settings editor."
     },
+    "privacy": {
+      "header": "Privacy",
+      "policy": "Privacy policy"
+    },
+    "help": {
+      "header": "Help",
+      "manual": "User manual",
+      "manualHint": "Opens the manual on the web."
+    },
     "about": {
       "header": "About",
-      "manual": "User manual",
-      "manualHint": "Opens the manual on the web.",
-      "privacy": "Privacy policy",
       "sourceCode": "Source code",
       "sourceCodeHint": "MyCards is free software (GPL-3.0). Opens GitHub.",
       "licenses": "Licenses",
@@ -240,7 +249,6 @@
       "versionBrowser": "Browser version"
     },
     "reports": {
-      "header": "Help improve MyCards",
       "hint": "Both are off by default. Card names, numbers, barcodes, notes, photos, tags and websites are never sent.",
       "crashReports": "Send crash reports",
       "usageData": "Send usage data",

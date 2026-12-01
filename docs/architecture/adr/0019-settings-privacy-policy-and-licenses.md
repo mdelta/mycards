@@ -22,7 +22,12 @@ libraries (ML Kit, AndroidX, SQLCipher etc.), which Angular's license list doesn
 
 - [DECIDED] **Settings in `@capacitor/preferences`** (MIT, no permissions), separate from card data.
   Settings are **not** part of MyCards or Catima exports. Android Auto Backup still includes them.
-- [DECIDED] **Theme:** system (default), light or dark, via Ionic's `ion-palette-dark` class.
+- [DECIDED] **Groups (PO 2026-12-01),** each with a header, in this order: **Appearance** (theme),
+  **Card screen** (swipe between cards), **Lock screen** (add tile; Android only), **Privacy** (crash
+  report and usage data switches and "Sent data", only in builds with a Sentry DSN; privacy policy),
+  **Help** (user manual), **About** (source code, licenses, version).
+- [DECIDED] **Theme:** system (default), light or dark, via Ionic's `ion-palette-dark` class;
+  chosen with a picker (`ion-select`, popover) in one row.
 - [DECIDED] **App version** from `@capacitor/app` (MIT, no permissions).
 - [DECIDED] **Licenses on one screen:** the AboutLibraries Gradle plugin (Apache-2.0) exports the
   native libraries of the release variant to `src/assets/licenses/android-libraries.json`

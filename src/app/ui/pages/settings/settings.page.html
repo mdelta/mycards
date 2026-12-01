@@ -10,14 +10,20 @@
 
   <ion-content>
     <ion-list>
-      <ion-list-header>{{ t('theme.header') }}</ion-list-header>
-      <ion-radio-group [value]="themeService.theme()" (ionChange)="onTheme($event)">
-        @for (theme of themes; track theme) {
-        <ion-item>
-          <ion-radio [value]="theme">{{ t('theme.' + theme) }}</ion-radio>
-        </ion-item>
-        }
-      </ion-radio-group>
+      <ion-list-header>{{ t('appearance.header') }}</ion-list-header>
+      <ion-item>
+        <ion-select
+          [label]="t('appearance.theme')"
+          interface="popover"
+          [value]="themeService.theme()"
+          (ionChange)="onTheme($event)"
+          data-testid="theme"
+        >
+          @for (theme of themes; track theme) {
+          <ion-select-option [value]="theme">{{ t('theme.' + theme) }}</ion-select-option>
+          }
+        </ion-select>
+      </ion-item>
 
       <ion-list-header>{{ t('cardScreen.header') }}</ion-list-header>
       <ion-item>
@@ -33,8 +39,18 @@
         </ion-toggle>
       </ion-item>
 
+      @if (lockScreen.available) {
+      <ion-list-header>{{ t('lockScreen.header') }}</ion-list-header>
+      <ion-item [button]="true" (click)="addTile()" data-testid="add-tile">
+        <ion-label>
+          {{ t('lockScreen.addTile') }}
+          <p>{{ t('lockScreen.hint') }}</p>
+        </ion-label>
+      </ion-item>
+      }
+
+      <ion-list-header>{{ t('privacy.header') }}</ion-list-header>
       @if (telemetry.available) {
-      <ion-list-header>{{ t('reports.header') }}</ion-list-header>
       <ion-item>
         <ion-toggle [checked]="consent().crashReports" (ionChange)="onConsent('crashReports', $event)">
           {{ t('reports.crashReports') }}
@@ -51,26 +67,20 @@
           <p>{{ t('reports.hint') }}</p>
         </ion-label>
       </ion-item>
-      } @if (lockScreen.available) {
-      <ion-list-header>{{ t('lockScreen.header') }}</ion-list-header>
-      <ion-item [button]="true" (click)="addTile()" data-testid="add-tile">
-        <ion-label>
-          {{ t('lockScreen.addTile') }}
-          <p>{{ t('lockScreen.hint') }}</p>
-        </ion-label>
-      </ion-item>
       }
+      <ion-item routerLink="/settings/privacy" [detail]="true">
+        <ion-label>{{ t('privacy.policy') }}</ion-label>
+      </ion-item>
 
-      <ion-list-header>{{ t('about.header') }}</ion-list-header>
+      <ion-list-header>{{ t('help.header') }}</ion-list-header>
       <ion-item [button]="true" [detail]="true" (click)="openManual()" data-testid="manual">
         <ion-label>
-          {{ t('about.manual') }}
-          <p>{{ t('about.manualHint') }}</p>
+          {{ t('help.manual') }}
+          <p>{{ t('help.manualHint') }}</p>
         </ion-label>
       </ion-item>
-      <ion-item routerLink="/settings/privacy" [detail]="true">
-        <ion-label>{{ t('about.privacy') }}</ion-label>
-      </ion-item>
+
+      <ion-list-header>{{ t('about.header') }}</ion-list-header>
       <ion-item [button]="true" [detail]="true" (click)="openSourceCode()">
         <ion-label>
           {{ t('about.sourceCode') }}

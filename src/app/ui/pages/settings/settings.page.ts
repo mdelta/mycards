@@ -11,9 +11,9 @@ import {
   IonList,
   IonListHeader,
   IonNote,
-  IonRadio,
-  IonRadioGroup,
   IonRouterLink,
+  IonSelect,
+  IonSelectOption,
   IonTitle,
   IonToggle,
   IonToolbar,
@@ -30,7 +30,10 @@ import { ThemeService } from '../../theme.service';
 export const SOURCE_CODE_URL = 'https://github.com/mdelta/mycards';
 export const MANUAL_URL = 'https://mdelta.github.io/mycards/manual';
 
-/** App settings, user manual, privacy notes, source code, licenses and version (R-4, R-7, ADR-0019). */
+/**
+ * App settings in groups: appearance, card screen, lock screen, privacy, help, about
+ * (R-4, R-7, ADR-0019).
+ */
 @Component({
   selector: 'app-settings',
   templateUrl: 'settings.page.html',
@@ -46,8 +49,8 @@ export const MANUAL_URL = 'https://mdelta.github.io/mycards/manual';
     IonList,
     IonListHeader,
     IonNote,
-    IonRadio,
-    IonRadioGroup,
+    IonSelect,
+    IonSelectOption,
     IonTitle,
     IonToggle,
     IonToolbar,

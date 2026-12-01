@@ -186,15 +186,16 @@ depends on your phone's backup settings. An export file is still the safest back
 
 Tap the settings button (gear) in the toolbar.
 
-- **Theme:** system default, light or dark.
+- **Appearance:** the theme: system default, light or dark.
 - **Card screen:** turn swiping between cards on or off.
-- **Help improve MyCards:** two switches to send crash reports and usage data. Both are off until
-  you turn them on, and the app shows what is sent first. They never contain your cards.
-  **Sent data** lists the last 20 reports exactly as they were sent.
 - **Lock screen:** add the lock-screen tile.
-- **About:** this manual, the privacy policy, the source code, the licenses and the app version.
+- **Privacy:** two switches to send crash reports and usage data. Both are off until you turn them
+  on, and the app shows what is sent first. They never contain your cards. **Sent data** lists the
+  last 20 reports exactly as they were sent. Below them is the privacy policy.
+- **Help:** this manual.
+- **About:** the source code, the licenses and the app version.
 
-<!-- TODO screenshot: settings.png – Settings screen with theme, card screen, "Help improve MyCards", lock screen and About sections -->
+<!-- TODO screenshot: settings.png – Settings screen with the Appearance, Card screen, Lock screen, Privacy, Help and About groups -->
 
 ## Troubleshooting
 

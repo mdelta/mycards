@@ -8,12 +8,15 @@ test('chooses a theme that is kept after a reload', async ({ page }) => {
   const html = page.locator('html');
   await expect(html).not.toHaveClass(/ion-palette-dark/);
 
+  const theme = page.getByTestId('theme');
+  await theme.click();
   await page.getByRole('radio', { name: 'Dark' }).click();
   await expect(html).toHaveClass(/ion-palette-dark/);
   await page.reload();
   await expect(html).toHaveClass(/ion-palette-dark/);
-  await expect(page.getByRole('radio', { name: 'Dark' })).toBeChecked();
+  await expect(theme).toContainText('Dark');
 
+  await theme.click();
   await page.getByRole('radio', { name: 'System default' }).click();
   await expect(html).not.toHaveClass(/ion-palette-dark/);
   await page.emulateMedia({ colorScheme: 'dark' });
