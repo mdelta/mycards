@@ -9,7 +9,7 @@ import type { Theme } from '../../../domain/model/settings';
 import type { TelemetryConsent } from '../../../domain/model/telemetry';
 import { APP_INFO, EXTERNAL_LAUNCHER, LOCK_SCREEN, SETTINGS_STORE, TELEMETRY } from '../../../infrastructure/providers';
 
-import { SOURCE_CODE_URL, SettingsPage } from './settings.page';
+import { MANUAL_URL, SOURCE_CODE_URL, SettingsPage } from './settings.page';
 
 describe('SettingsPage', () => {
   let fixture: ComponentFixture<SettingsPage>;
@@ -142,10 +142,18 @@ describe('SettingsPage', () => {
     expect(telemetry.setConsent).toHaveBeenCalledWith({ crashReports: false, usageData: false });
   });
 
-  it('lists theme, privacy policy, source code, licenses and version', async () => {
+  it('lists theme, user manual, privacy policy, source code, licenses and version', async () => {
     await create();
 
-    for (const label of ['System default', 'Light', 'Dark', 'Privacy policy', 'Source code', 'Licenses']) {
+    for (const label of [
+      'System default',
+      'Light',
+      'Dark',
+      'User manual',
+      'Privacy policy',
+      'Source code',
+      'Licenses',
+    ]) {
       expect(text()).toContain(label);
     }
     expect(versionNote()).toBe('1.0 (1)');
@@ -167,6 +175,20 @@ describe('SettingsPage', () => {
     expect(stored).toBe('dark');
     expect(fixture.componentInstance.themeService.theme()).toBe('dark');
     document.documentElement.classList.remove('ion-palette-dark');
+  });
+
+  it('opens the user manual on GitHub Pages and reports when no app can open it', async () => {
+    await create();
+
+    await fixture.componentInstance.openManual();
+    expect(launcher.open).toHaveBeenCalledWith(MANUAL_URL);
+    expect(toastController.create).not.toHaveBeenCalled();
+
+    launcher.open.mockResolvedValueOnce(false);
+    await fixture.componentInstance.openManual();
+    expect(toastController.create).toHaveBeenCalledWith(
+      expect.objectContaining({ message: 'No app found to open this link.' }),
+    );
   });
 
   it('opens the source code and reports when no app can open it', async () => {

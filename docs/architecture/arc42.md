@@ -304,6 +304,7 @@ In the browser the scan action is hidden; manual entry (F-10) is always availabl
 ## 8. Cross-cutting Concepts (to be filled)
 
 - Privacy & permissions: no camera permission (Google scanner UI, ADR-0010); no location permission (ADR-0005); internet kept (ADR-0015); no app lock and no biometric permissions (ADR-0013); Google ML Kit usage metrics disclosed in privacy policy / Data-safety form (ADR-0010); opt-in Sentry crash reports and usage data, each sent report visible in the app (ADR-0018); privacy policy in `docs/privacy.md`, shown in the app and on GitHub Pages (ADR-0019)
+- User manual: `docs/manual.md` on GitHub Pages, linked from Settings and opened in the browser (R-7, ADR-0019)
 - Data model versioning & migrations, export format versioning
 - Error handling, logging (no remote telemetry?)
 - Internationalization: English only at first, all UI texts externalized for later translation (ADR-0012)
