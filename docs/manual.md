@@ -1,0 +1,221 @@
+# MyCards user manual
+
+MyCards keeps your loyalty and membership cards on your phone. This manual explains how to add,
+show and organize cards, how to use the lock-screen tile and how to back up your cards.
+
+<!--
+Screenshots: each "TODO screenshot" comment names a file in docs/images/manual/ and what it shows.
+Replace the comment with ![Short description](images/manual/<file name>) once the file is added.
+-->
+
+## Contents
+
+- [Getting started](#getting-started)
+- [Showing a card](#showing-a-card)
+- [Organizing your cards](#organizing-your-cards)
+- [Card details](#card-details)
+- [Lock-screen tile](#lock-screen-tile)
+- [Backup: export and import](#backup-export-and-import)
+- [Settings](#settings)
+- [Troubleshooting](#troubleshooting)
+
+## Getting started
+
+MyCards needs Android 14 or newer. There is no account to create: your cards are stored on your
+phone only.
+
+<!-- TODO screenshot: home-empty.png – Home screen without cards: "No cards yet" message, the scan, export/import and settings buttons in the toolbar and the + button at the bottom right -->
+
+### Scan a card
+
+1. On the home screen, tap the scan button in the toolbar.
+2. Point your camera at the card's barcode. Google's code scanner recognizes it by itself.
+3. MyCards opens a new card with the number and barcode type already filled in. Enter the store
+   name and tap **Save**.
+
+The scanner runs in Google Play services, so MyCards needs no camera permission. The first time
+you scan, Google Play services may need to download the scanner. Wait a moment and try again.
+
+<!-- TODO screenshot: scanner.png – Google's code scanner pointed at a loyalty card barcode -->
+
+### Add a card by hand
+
+If a card has no barcode, or the barcode won't scan:
+
+1. Tap the **+** button at the bottom right.
+2. Enter the store name and the card ID, the number printed on the card.
+3. Choose the barcode type. Choose **None** if the card has no barcode; MyCards then shows only the
+   number.
+4. If the barcode contains something other than the card ID, enter it under **Barcode value**.
+5. Tap **Save**.
+
+MyCards supports QR Code, Data Matrix, Aztec, PDF417, EAN-13, EAN-8, UPC-A, UPC-E, Code 128,
+Code 39, Code 93, Codabar and ITF.
+
+<!-- TODO screenshot: card-editor.png – "New card" form with store name, card ID and barcode type filled in -->
+
+## Showing a card
+
+Tap a card in the list. The card screen shows the barcode large, with the number below it. While
+it is open, the screen is at full brightness and stays on. Hold the barcode under the shop's
+scanner. When you leave the card screen, the brightness goes back to normal.
+
+<!-- TODO screenshot: card-screen.png – Card screen with a large barcode, the card number and "Card 2 of 5" below it -->
+
+### Swipe between cards
+
+Swipe left for the next card and right for the previous one. The order is the order of the list as
+it is shown: if you searched or chose a tag, you only swipe through those cards. Swiping stops at
+the first and the last card. **Back** always returns to the list.
+
+You can turn swiping off under Settings → Card screen → **Swipe between cards**.
+
+### Edit or delete a card
+
+On the card screen, tap the pencil button at the top right. To delete the card, tap **Delete** in
+the editor and confirm.
+
+## Organizing your cards
+
+<!-- TODO screenshot: home-list.png – Home screen with several cards: favorites with a star at the top, the search bar and tag filter below the toolbar -->
+
+### Favorites
+
+Turn on **Favorite** in a card's editor. Favorites have a star and always stay above your other
+cards.
+
+### Sort by hand
+
+1. Tap the sort button (three lines) in the toolbar. It appears once you have two or more cards.
+2. Drag a card by its handle on the right.
+3. Tap **Done**.
+
+Favorites can only be moved among the favorites, and other cards only among the other cards. A new
+card goes to the end of its group. When you make a card a favorite, or stop it being one, it moves
+to the end of its new group. Sorting clears a search or tag filter, so you always sort the whole
+list.
+
+<!-- TODO screenshot: sort-mode.png – Sort mode with the "Favorites" and "Other cards" groups and drag handles on the right -->
+
+### Search and tags
+
+Type in the search bar to find cards by store name, card ID or note.
+
+Tags group your cards, for example "Groceries" or "Travel". Add tags in the editor's **Tags**
+section; type a name under **New tag** to create one. Below the search bar, tap a tag to show only
+its cards, and tap it again to show all cards.
+
+## Card details
+
+All of these are optional. Add them in the card's editor.
+
+- **Note, balance, valid from and expiry date:** shown on the card screen. The balance unit can be
+  anything, for example EUR or points.
+- **Color and icon:** under **Appearance**. The icon can be the store name's first letter, one of
+  the built-in icons, or your own image. The color is chosen automatically unless you pick one.
+- **Photos:** a photo of the front and of the back of the card, taken with the camera or chosen
+  from your gallery. They are shown on the card screen below the barcode.
+- **Links:** the store's homepage and further websites, each with an optional label. Tap one on the
+  card screen to open it in your browser.
+- **Shop search:** **Find shop on map** on the card screen searches for the shop in your map app.
+  It searches for the store name, or for the **Shop search term** if you entered one.
+
+<!-- TODO screenshot: card-details.png – Card screen scrolled down: balance, expiry date, note, tags, "Find shop on map", homepage and a photo of the card -->
+
+## Lock-screen tile
+
+The MyCards tile in Quick Settings shows chosen cards without unlocking your phone.
+
+<!-- TODO screenshot: lock-screen-tile.png – Quick Settings pulled down on the lock screen, with the MyCards tile -->
+
+### Set it up
+
+1. In the editor of each card you want there, turn on **Show on lock screen**.
+2. Add the tile: Settings → Lock screen → **Add tile to Quick Settings**, and confirm Android's
+   prompt. You can also add it yourself in Android's Quick Settings editor.
+
+### Use it
+
+Pull down Quick Settings, also on the lock screen, and tap **MyCards**. It shows the marked cards,
+favorites first and then in your list order, one per page with name, barcode and number. Swipe left
+and right between them. **Back** or the power button closes it. Nothing else in MyCards can be
+opened from there without unlocking.
+
+Anyone holding your phone can see the marked cards. Only mark cards you are happy to show.
+
+On Android 14, the phone asks you to unlock before the tile opens the cards. On newer Android
+versions, the tile opens without unlocking.
+
+<!-- TODO screenshot: lock-screen-cards.png – The MyCards lock-screen view with one card's name, barcode and number -->
+
+## Backup: export and import
+
+Your cards are stored only on your phone. Export them regularly, so you don't lose them when you
+change or reset your phone. Tap the export/import button (two arrows) in the toolbar.
+
+<!-- TODO screenshot: backup.png – "Export and import" screen with the format choice, password fields and the Import section -->
+
+### Export
+
+1. Choose the format:
+   - **MyCards format:** all data, including photos, tags and the order of your cards. Use it for
+     your own backups.
+   - **Catima format:** for the Catima app. Catima has no place for some data, for example extra
+     websites or built-in icons; MyCards lists what is left out before exporting.
+2. Optionally enter a password, twice. The file is then encrypted (AES-256). Without the password,
+   it can't be imported again, so keep it safe.
+3. Tap **Export** and choose where to save or send the file, for example a cloud drive.
+
+Exports contain your cards, not your settings.
+
+### Import
+
+Tap **Import** and pick a MyCards or Catima file. If it is protected, enter its password.
+
+- Cards from a MyCards file replace cards with the same ID. Your other cards are kept, and the
+  order from the file is restored.
+- Cards from a Catima file are always added as new cards, at the end of the list.
+- With **Clean import**, all cards that aren't in the file are deleted first.
+
+### Android backup
+
+Android can also back up MyCards' data, including cards and photos, to your Google account. This
+depends on your phone's backup settings. An export file is still the safest backup.
+
+## Settings
+
+Tap the settings button (gear) in the toolbar.
+
+- **Theme:** system default, light or dark.
+- **Card screen:** turn swiping between cards on or off.
+- **Help improve MyCards:** two switches to send crash reports and usage data. Both are off until
+  you turn them on, and the app shows what is sent first. They never contain your cards.
+  **Sent data** lists the last 20 reports exactly as they were sent.
+- **Lock screen:** add the lock-screen tile.
+- **About:** this manual, the privacy policy, the source code, the licenses and the app version.
+
+<!-- TODO screenshot: settings.png – Settings screen with theme, card screen, "Help improve MyCards", lock screen and About sections -->
+
+## Troubleshooting
+
+**The scanner doesn't open.** It runs in Google Play services. If MyCards says the scanner is being
+downloaded, wait a moment and try again. Otherwise update Google Play services in the Play Store.
+
+**A barcode won't scan.** Try more light, hold the card flat and keep it still. If it still fails,
+add the card by hand.
+
+**"This barcode cannot be displayed."** The card ID or barcode value doesn't fit the barcode type,
+for example letters in an EAN-13 barcode. Edit the card and check both.
+
+**Imported Catima cards have no barcode.** Their barcode type isn't supported by MyCards. The card
+ID is still shown.
+
+**"This file was created by a newer version of MyCards."** Update MyCards, then import again.
+
+**The tile asks me to unlock.** This is how Android 14 works, see
+[Lock-screen tile](#lock-screen-tile).
+
+## Contact
+
+Questions and bug reports: [GitHub issues](https://github.com/mdelta/mycards/issues). Privacy
+questions: see the [privacy policy](privacy).

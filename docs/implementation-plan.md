@@ -145,6 +145,7 @@ Requested by the product owner and clarified before the release step.
 | R-4 | Settings page              | [DECIDED] Theme (system, light, dark), the two switches and "Sent data" (R-1, R-3), privacy notes, source code link, licenses incl. third-party licenses, app version. Privacy policy also on a public page (GitHub Pages), as Google Play requires a URL. |
 | R-5 | App logo                   | [DECIDED] Devin drafts three SVG concepts; the PO picks one; then adaptive icon (incl. monochrome layer), legacy launcher icons, 512 px Play icon and feature graphic.                                                                                     |
 | R-6 | Play store text            | [DECIDED] English, factual and friendly; short (≤ 80 characters) and full description (≤ 4000 characters); drafted after R-1 to R-5 are built so it matches the app.                                                                                       |
+| R-7 | User manual                | [DECIDED] ADR-0019: English, one page `docs/manual.md` on GitHub Pages; Settings links to it and opens the browser (not shown in the app). Screenshots are added by the PO later. |
 
 ### Step R-A – Settings page and privacy notes (R-4)
 
@@ -183,6 +184,15 @@ Requested by the product owner and clarified before the release step.
   high/critical vulnerabilities).
 - `SECURITY.md` with private vulnerability reporting. The repository owner enables the security
   settings and makes the new checks required (ADR-0022, Consequences).
+
+### Step R-E – User manual (R-7; ADR-0019)
+
+- `docs/manual.md`: getting started, showing a card, organizing, card details, lock-screen tile
+  (including the Android 14 unlock), backup, settings, troubleshooting.
+- [DECIDED] Published with the privacy policy on GitHub Pages:
+  https://mdelta.github.io/mycards/manual. Settings → About → "User manual" opens it in the browser.
+- [DECIDED] Missing screenshots are hidden comments `<!-- TODO screenshot: <file> – <what it shows> -->`;
+  the PO adds the files to `docs/images/manual/`.
 
 ### Step 10 – Release (N-01, N-03; ADR-0008, ADR-0020)
 

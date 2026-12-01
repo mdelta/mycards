@@ -31,9 +31,16 @@ libraries (ML Kit, AndroidX, SQLCipher etc.), which Angular's license list doesn
 - [DECIDED] **Privacy policy:** single source `docs/privacy.md`, published with GitHub Pages from
   `docs/` on `main` (only this file, see `docs/_config.yml`) and shown in the app from the same
   file. Contact: privacy-policy@orisian.de.
+- [DECIDED] **User manual (R-7, PO 2026-12-01):** `docs/manual.md`, published next to the privacy
+  policy on GitHub Pages (<https://mdelta.github.io/mycards/manual>). Settings → About links to it
+  and opens it in the browser, so it isn't bundled with the app: the app stays small, screenshots
+  are easy to add, and the manual can be updated without a release. It needs internet. Missing
+  screenshots are marked with hidden `TODO screenshot` comments, files go to `docs/images/manual/`.
 
 ## Consequences
 
+- The manual describes the newest version of the app; it must be updated with every user-visible
+  change.
 - Upgrading native dependencies requires running `npm run licenses:android`.
 - The in-app policy renders a small Markdown subset (headings, paragraphs, lists, links) without
   HTML, so `docs/privacy.md` must stay within that subset.

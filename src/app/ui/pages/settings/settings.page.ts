@@ -28,8 +28,9 @@ import { APP_INFO, EXTERNAL_LAUNCHER, LOCK_SCREEN, SETTINGS_STORE, TELEMETRY } f
 import { ThemeService } from '../../theme.service';
 
 export const SOURCE_CODE_URL = 'https://github.com/mdelta/mycards';
+export const MANUAL_URL = 'https://mdelta.github.io/mycards/manual';
 
-/** App settings, privacy notes, source code, licenses and version (R-4, ADR-0019). */
+/** App settings, user manual, privacy notes, source code, licenses and version (R-4, R-7, ADR-0019). */
 @Component({
   selector: 'app-settings',
   templateUrl: 'settings.page.html',
@@ -120,8 +121,17 @@ export class SettingsPage {
     await (await this.toasts.create({ message, duration: 3000 })).present();
   }
 
-  async openSourceCode(): Promise<void> {
-    if (!(await this.launcher.open(SOURCE_CODE_URL))) {
+  openSourceCode(): Promise<void> {
+    return this.open(SOURCE_CODE_URL);
+  }
+
+  /** The manual lives on GitHub Pages only, so it can change without a release (ADR-0019). */
+  openManual(): Promise<void> {
+    return this.open(MANUAL_URL);
+  }
+
+  private async open(url: string): Promise<void> {
+    if (!(await this.launcher.open(url))) {
       const message = this.transloco.translate('cardDetail.openFailed');
       await (await this.toasts.create({ message, duration: 4000 })).present();
     }

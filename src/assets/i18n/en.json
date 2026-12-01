@@ -230,6 +230,8 @@
     },
     "about": {
       "header": "About",
+      "manual": "User manual",
+      "manualHint": "Opens the manual on the web.",
       "privacy": "Privacy policy",
       "sourceCode": "Source code",
       "sourceCodeHint": "MyCards is free software (GPL-3.0). Opens GitHub.",
