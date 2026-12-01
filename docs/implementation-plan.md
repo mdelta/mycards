@@ -166,7 +166,13 @@ Requested by the product owner and clarified before the release step.
 ### Step R-C – Logo and store listing (R-5, R-6)
 
 - Logo concepts → chosen logo → all Android and Play sizes.
-- Store listing draft for step 10.
+- [DECIDED] Store listing in the fastlane metadata layout, `fastlane/metadata/android/en-US/`:
+  `title.txt` ("MyCards – Loyalty Cards"), `short_description.txt`, `full_description.txt`,
+  `images/icon.png` and `images/featureGraphic.png`. The release tool (Q-14) uploads these files;
+  F-Droid reads the same layout. Screenshots follow in step 10.
+- [DECIDED] Set in the Play Console, not in these files: category Shopping, contact email
+  app-mycards@orisian.de, website https://github.com/mdelta/mycards, privacy policy
+  https://mdelta.github.io/mycards/privacy.
 
 ### Step R-D – Vulnerability management (N-04; ADR-0022)
 

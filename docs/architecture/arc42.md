@@ -380,7 +380,7 @@ Answered questions are removed and recorded as ADRs.
 
 | ID | Question |
 |----|----------|
-| Q-14 | Release tooling: Gradle Play Publisher, fastlane supply, or a GitHub Action; which tracks get automatic uploads (internal only / production)? Release trigger (tag, manual)? |
+| Q-14 | Release tooling: Gradle Play Publisher, fastlane supply, or a GitHub Action (the store listing is in the fastlane metadata layout, step R-C); which tracks get automatic uploads (internal only / production)? Release trigger (tag, manual)? |
 
 ---
 
