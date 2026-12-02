@@ -29,7 +29,8 @@
   fits the type: allowed characters, length and, for EAN/UPC, the check digit. EAN/UPC values may
   omit the check digit; the renderer adds it. 2D codes accept any non-empty text.
 - [DECIDED] While a card is shown, a `PresentationMode` port sets maximum brightness and keeps the
-  screen on, implemented with `@capacitor-community/screen-brightness` and
+  screen on, implemented with the app's own `BrightnessPlugin.kt` (until 2026-12-02
+  `@capacitor-community/screen-brightness`, replaced in ADR-0023) and
   `@capacitor-community/keep-awake`. Both only affect the app's own window; leaving the screen
   restores the user's brightness. Plugin failures never block showing the barcode.
 

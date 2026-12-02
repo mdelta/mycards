@@ -14,7 +14,8 @@ Every implementation step must reference the relevant arc42 section or ADR.
 
 ## Development
 
-Requirements: Node.js (version in `.nvmrc`), JDK 21, Android SDK (platform 34+).
+Requirements: Node.js (version in `.nvmrc`), JDK 21, Android SDK (platform 37), Android Studio
+2026.1.4 or newer if you use it (ADR-0023).
 
 ```bash
 npm ci

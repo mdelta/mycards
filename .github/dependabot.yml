@@ -11,6 +11,13 @@ updates:
       npm:
         applies-to: version-updates
         patterns: ['*']
+    ignore:
+      # Angular supports only TypeScript 6.0; remove once it supports newer versions (ADR-0023).
+      - dependency-name: typescript
+        versions: ['>=6.1']
+      # The WebAssembly file must match the sql.js code built into jeep-sqlite (arc42 §8, ADR-0023).
+      - dependency-name: sql.js
+        versions: ['>1.11.0']
 
   - package-ecosystem: gradle
     directory: /android
