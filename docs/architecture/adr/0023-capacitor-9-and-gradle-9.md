@@ -46,6 +46,9 @@ Option 2 with (a), and R8 off (3b) (PO decision, 2026-12-02):
 - Cordova support is removed from the Android project; the app uses no Cordova plugins.
 - Dependabot ignores TypeScript 6.1 and newer and `sql.js` newer than 1.11.0, until Angular and
   `jeep-sqlite` support them.
+- `@capacitor/cli` 9.0.0 depends on `tar` 7, which has high-severity vulnerabilities fixed only in
+  `tar` 8. An npm override uses `tar` 8 for the CLI; it only calls `extract({ file, cwd })`, which
+  works the same in `tar` 8. Remove the override once the CLI depends on `tar` 8.
 
 ## Consequences
 
