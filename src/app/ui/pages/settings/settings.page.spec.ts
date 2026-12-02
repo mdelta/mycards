@@ -142,9 +142,28 @@ describe('SettingsPage', () => {
     expect(telemetry.setConsent).toHaveBeenCalledWith({ crashReports: false, usageData: false });
   });
 
+  const headers = (): string[] =>
+    [...fixture.nativeElement.querySelectorAll('ion-list-header')].map((h: HTMLElement) => h.textContent?.trim() ?? '');
+
+  it('shows the groups in order, with lock screen and reports only where available', async () => {
+    await create();
+    expect(headers()).toEqual(['Appearance', 'Card screen', 'Privacy', 'Help', 'About']);
+
+    TestBed.resetTestingModule();
+    telemetry.available = true;
+    lockScreen.available = true;
+    await create();
+    expect(headers()).toEqual(['Appearance', 'Card screen', 'Lock screen', 'Privacy', 'Help', 'About']);
+    const order = ['Privacy', 'Send crash reports', 'Sent data', 'Privacy policy', 'Help'].map((label) =>
+      text().indexOf(label),
+    );
+    expect(order).toEqual([...order].sort((a, b) => a - b));
+  });
+
   it('lists theme, user manual, privacy policy, source code, licenses and version', async () => {
     await create();
 
+    expect(fixture.nativeElement.querySelector('ion-select').label).toBe('Theme');
     for (const label of [
       'System default',
       'Light',

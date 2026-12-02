@@ -154,6 +154,8 @@ Requested by the product owner and clarified before the release step.
 - [DECIDED] Details in ADR-0019: settings in `@capacitor/preferences` and not exported; version via
   `@capacitor/app`; native licenses via the AboutLibraries Gradle plugin, shown with the JavaScript
   licenses on one screen; `docs/privacy.md` on GitHub Pages; contact privacy-policy@orisian.de.
+- [DECIDED] Settings in groups with headers (PO 2026-12-01): Appearance (theme picker), Card screen,
+  Lock screen, Privacy, Help, About (ADR-0019).
 
 ### Step R-B – Opt-in crash reports and usage data (R-1, R-3; ADR-0018)
 
