@@ -62,7 +62,8 @@
       "websiteUrl": "Website (https://…)",
       "addWebsite": "Add website",
       "removeWebsite": "Remove website",
-      "iconImage": "Custom image"
+      "iconImage": "Custom image",
+      "iconFromCard": "From the card"
     },
     "errors": {
       "storeNameRequired": "Store name is required.",
@@ -75,10 +76,13 @@
       "websiteUrlInvalid": "Each website needs a full web address starting with https:// or http://."
     },
     "sections": {
+      "card": "Card",
       "appearance": "Appearance",
       "tags": "Tags",
+      "quickAccess": "Quick access",
+      "photos": "Photos",
       "links": "Links",
-      "photos": "Photos"
+      "moreDetails": "More details"
     },
     "ok": "OK",
     "cardIcons": {
@@ -131,7 +135,8 @@
       "choose": "Choose from gallery",
       "remove": "Remove photo",
       "failed": "The photo could not be loaded."
-    }
+    },
+    "required": "Required"
   },
   "cardDetail": {
     "edit": "Edit",

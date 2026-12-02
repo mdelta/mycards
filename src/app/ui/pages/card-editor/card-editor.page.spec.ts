@@ -294,6 +294,30 @@ describe('CardEditorPage', () => {
       });
     });
 
+    it('groups the fields by importance and marks the required ones', async () => {
+      await setUp('c1');
+      fixture.detectChanges();
+      const element = fixture.nativeElement as HTMLElement;
+
+      const headers = [...element.querySelectorAll('ion-list-header')].map((header) => header.textContent?.trim());
+      expect(headers).toEqual(['Card', 'Appearance', 'Tags', 'Quick access', 'Photos', 'Links', 'More details']);
+      const required = [...element.querySelectorAll('ion-input.required')];
+      expect(required.map((input) => input.getAttribute('formControlName'))).toEqual(['storeName', 'cardId']);
+      expect(required.every((input) => input.getAttribute('aria-required') === 'true')).toBe(true);
+      expect(element.querySelector('[data-testid="required-note"]')?.textContent).toContain('Required');
+    });
+
+    it('sets the first letter and the own image apart from the built-in icons', async () => {
+      await setUp('c1');
+      fixture.detectChanges();
+      const fromCard = (fixture.nativeElement as HTMLElement).querySelector('[data-testid="icons-from-card"]');
+
+      expect(fromCard?.textContent).toContain('From the card');
+      expect(fromCard?.querySelectorAll('[role="radio"]')).toHaveLength(2);
+      expect(fromCard?.querySelector('[data-testid="icon-image"]')).not.toBeNull();
+      expect(fromCard?.querySelector('[data-testid="icon-option"]')).toBeNull();
+    });
+
     it('shows the color palette, the icon list and the existing tags', async () => {
       await setUp('c1');
       fixture.detectChanges();

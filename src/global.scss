@@ -41,3 +41,15 @@
 .consent-alert .alert-message {
   white-space: pre-line;
 }
+
+/* Required form fields: a red asterisk after the label, not read out (ADR-0024). */
+ion-input.required .label-text::after {
+  content: ' *' / '';
+  color: var(--ion-color-danger);
+}
+
+/* Long switch labels wrap instead of being cut off (ADR-0024). */
+ion-toggle::part(label) {
+  white-space: normal;
+  overflow: visible;
+}
