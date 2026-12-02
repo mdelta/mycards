@@ -214,7 +214,11 @@ version bundled by `jeep-sqlite` (1.11.0), because the WebAssembly file must mat
 
 ESLint enforces that `domain/` imports neither Angular, Ionic, Capacitor or Transloco nor the
 `ui/` or `infrastructure/` folders. The native Android project lives in `android/`
-(Capacitor, minSdk 34, ADR-0011).
+(Capacitor 9, Android Gradle plugin 9, Gradle 9, minSdk 34, compile and target SDK 37; ADR-0011,
+ADR-0023). Besides the lock-screen tile it contains one more small native plugin of our own,
+`BrightnessPlugin.kt`, which sets the window brightness while a card is shown (ADR-0017).
+Dependabot ignores TypeScript 6.1+ and newer `sql.js` versions until Angular and `jeep-sqlite`
+support them (ADR-0023).
 
 ---
 
@@ -343,6 +347,7 @@ Decisions are recorded as ADRs in [`adr/`](adr/) (template: [`0000-template.md`]
 | [0020](adr/0020-sbom-cyclonedx.md) | SBOM in CycloneDX format | accepted |
 | [0021](adr/0021-manual-card-order-and-swipe.md) | Manual card order and swiping between cards | accepted |
 | [0022](adr/0022-vulnerability-management.md) | Vulnerability management with GitHub's security features | accepted |
+| [0023](adr/0023-capacitor-9-and-gradle-9.md) | Capacitor 9, Android Gradle plugin 9 and Gradle 9 | accepted |
 
 ---
 

@@ -57,7 +57,8 @@ presentation, privacy, data safety, maintainability, offline).
   written into arc42 §10.
 - Tests: render round-trip for every barcode type (ADR-0017 consequence).
 - [DECIDED] `bwip-js` (ADR-0017); `@capacitor-community/screen-brightness` and
-  `@capacitor-community/keep-awake` behind a `PresentationMode` port (ADR-0017).
+  `@capacitor-community/keep-awake` behind a `PresentationMode` port (ADR-0017). Brightness moved
+  to the app's own `BrightnessPlugin.kt` with Capacitor 9 (ADR-0023).
 
 ### Step 4 – Camera scanning (F-02, F-13; ADR-0010, ADR-0017)
 
@@ -186,6 +187,17 @@ Requested by the product owner and clarified before the release step.
   high/critical vulnerabilities).
 - `SECURITY.md` with private vulnerability reporting. The repository owner enables the security
   settings and makes the new checks required (ADR-0022, Consequences).
+
+### Step R-F – Capacitor 9 and Gradle 9 (ADR-0023)
+
+- Replaces Dependabot PRs #24 and #25: Capacitor 9 with the official plugins in version 9, Android
+  Gradle plugin 9.4.1, Gradle 9.9.3, compile and target SDK 37, the working npm and Gradle updates
+  and the regenerated native license list.
+- [DECIDED] Own `BrightnessPlugin.kt` instead of `@capacitor-community/screen-brightness`, which
+  doesn't build with Android Gradle plugin 9; R8 stays off in release builds; Dependabot ignores
+  TypeScript 6.1+ and `sql.js` newer than 1.11.0 (PO 2026-12-02).
+- The PO tests on the emulator: card screen brightness, swiping, scanning, the lock-screen tile and
+  the edge-to-edge layout.
 
 ### Step R-E – User manual (R-7; ADR-0019)
 

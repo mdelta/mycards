@@ -10,7 +10,6 @@ import { Filesystem } from '@capacitor/filesystem';
 import { Preferences } from '@capacitor/preferences';
 import { Share } from '@capacitor/share';
 import { KeepAwake } from '@capacitor-community/keep-awake';
-import { ScreenBrightness } from '@capacitor-community/screen-brightness';
 import { BarcodeScanner as MlKitPlugin } from '@capacitor-mlkit/barcode-scanning';
 import { FilePicker } from '@capawesome/capacitor-file-picker';
 
@@ -35,7 +34,7 @@ import { CapacitorBackupFiles } from './backup/capacitor-backup-files';
 import { ZipJsArchiveCodec } from './backup/zipjs-archive-codec';
 import { BwipBarcodeRenderer } from './barcode/bwip-barcode-renderer';
 import { MlKitBarcodeScanner } from './barcode/mlkit-barcode-scanner';
-import { CapacitorPresentationMode } from './display/capacitor-presentation-mode';
+import { type BrightnessPlugin, CapacitorPresentationMode } from './display/capacitor-presentation-mode';
 import { BrowserExternalLauncher } from './links/browser-external-launcher';
 import { CapacitorExternalLauncher } from './links/capacitor-external-launcher';
 import type { LockScreenPlugin } from './lock-screen/capacitor-lock-screen';
@@ -154,7 +153,10 @@ export function provideCardStorage(): EnvironmentProviders {
 export function provideCardPresentation(): EnvironmentProviders {
   return makeEnvironmentProviders([
     { provide: BARCODE_RENDERER, useFactory: () => new BwipBarcodeRenderer() },
-    { provide: PRESENTATION_MODE, useFactory: () => new CapacitorPresentationMode(ScreenBrightness, KeepAwake) },
+    {
+      provide: PRESENTATION_MODE,
+      useFactory: () => new CapacitorPresentationMode(registerPlugin<BrightnessPlugin>('Brightness'), KeepAwake),
+    },
   ]);
 }
 

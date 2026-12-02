@@ -1,13 +1,18 @@
 import type { KeepAwakePlugin } from '@capacitor-community/keep-awake';
-import type { ScreenBrightnessPlugin } from '@capacitor-community/screen-brightness';
 
 import type { PresentationMode } from '../../domain/ports/presentation-mode';
 
 /** Android restores the user's brightness for the window when set to -1. */
 const USER_BRIGHTNESS = -1;
 
+/** The app's own native plugin (`BrightnessPlugin.kt`); only affects the app's window. */
+export interface BrightnessPlugin {
+  /** `brightness` from 0 to 1, or -1 for the user's brightness. */
+  setBrightness(options: { brightness: number }): Promise<void>;
+}
+
 /**
- * `PresentationMode` with the Capacitor brightness and keep-awake plugins. Both only affect the
+ * `PresentationMode` with the app's brightness plugin and the Capacitor keep-awake plugin. Both only affect the
  * app's own window. Failures (e.g. no web implementation) are ignored so they never delay or
  * block showing the barcode.
  *
@@ -17,7 +22,7 @@ const USER_BRIGHTNESS = -1;
  */
 export class CapacitorPresentationMode implements PresentationMode {
   constructor(
-    private readonly brightness: Pick<ScreenBrightnessPlugin, 'setBrightness'>,
+    private readonly brightness: BrightnessPlugin,
     private readonly keepAwake: Pick<KeepAwakePlugin, 'keepAwake' | 'allowSleep'>,
   ) {}
 
