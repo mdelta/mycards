@@ -56,8 +56,9 @@ Option 2 with (a), and R8 off (3b) (PO decision, 2026-12-02):
 - The community plugins run with Capacitor 9 before their maintainers support it. Their updates are
   checked as they come, and the app is tested on an emulator after this upgrade.
 - Edge-to-edge changes how the app is laid out under the status and navigation bars; checked on the
-  emulator. Ionic places floating buttons 10px above the screen edge, so `global.scss` adds the
-  navigation bar height (`--ion-safe-area-bottom`) to keep the "+" button above it.
+  emulator. With Android System WebView 140 or newer, the app draws behind the navigation bar, and
+  Ionic adds its height only to footers. So `global.scss` adds it (`--ion-safe-area-bottom`) below
+  the scrolling content of every page and to the "+" button; `e2e/safe-area.spec.ts` checks both.
 - Native library updates change the generated license list (ADR-0019); Dependabot doesn't
   regenerate it, so its Gradle PRs fail that CI check until `npm run licenses:android` is run and
   committed.
