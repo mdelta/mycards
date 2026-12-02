@@ -41,3 +41,14 @@
 .consent-alert .alert-message {
   white-space: pre-line;
 }
+
+/* Keep content and floating buttons above the navigation bar with edge-to-edge (ADR-0023). */
+ion-content::part(scroll) {
+  padding-bottom: calc(
+    var(--padding-bottom) + var(--keyboard-offset, 0px) + var(--offset-bottom, 0px) + var(--ion-safe-area-bottom, 0px)
+  );
+}
+
+ion-fab.fab-vertical-bottom {
+  bottom: calc(10px + var(--ion-safe-area-bottom, 0px));
+}
