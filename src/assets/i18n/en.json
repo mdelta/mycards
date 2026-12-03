@@ -157,7 +157,10 @@
       "back": "Back of the card",
       "other": "Photo of the card"
     },
-    "position": "Card {{ index }} of {{ total }}. Swipe left or right for the next card."
+    "position": "Card {{ index }} of {{ total }}. Swipe left or right for the next card.",
+    "favorite": "Favorite",
+    "showPhotos": "Show photos",
+    "noPhotos": "This card has no photos."
   },
   "backup": {
     "title": "Export and import",
@@ -225,7 +228,13 @@
     "cardScreen": {
       "header": "Card screen",
       "swipe": "Swipe between cards",
-      "swipeHint": "Swipe left or right on a card to show the next or previous card in the list."
+      "swipeHint": "Swipe left or right on a card to show the next or previous card in the list.",
+      "photos": "Front and back photos",
+      "photoOptions": {
+        "hidden": "Don't show",
+        "inline": "Show in card view",
+        "button": "Show via button"
+      }
     },
     "lockScreen": {
       "header": "Lock screen",

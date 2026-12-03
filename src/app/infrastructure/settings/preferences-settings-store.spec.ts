@@ -37,4 +37,14 @@ describe('PreferencesSettingsStore', () => {
     await store.setSwipeBetweenCards(true);
     expect(await store.swipeBetweenCards()).toBe(true);
   });
+
+  it('shows card photos in the card view by default and keeps the choice', async () => {
+    expect(await store.cardPhotos()).toBe('inline');
+
+    await store.setCardPhotos('button');
+    expect(await store.cardPhotos()).toBe('button');
+
+    await store.setCardPhotos('hidden');
+    expect(await store.cardPhotos()).toBe('hidden');
+  });
 });

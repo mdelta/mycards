@@ -8,6 +8,7 @@ import en from '../../../../assets/i18n/en.json';
 import { aCard } from '../../../../testing/card-builder';
 import { InMemoryCardRepository } from '../../../../testing/in-memory-card-repository';
 import { InMemoryPhotoStore } from '../../../../testing/in-memory-photo-store';
+import type { CardPhotos } from '../../../domain/model/settings';
 import type { BarcodeRenderer } from '../../../domain/ports/barcode-renderer';
 import { BwipBarcodeRenderer } from '../../../infrastructure/barcode/bwip-barcode-renderer';
 import {
@@ -33,6 +34,7 @@ describe('CardDetailPage', () => {
   const toasts = { create: vi.fn(async () => toast) };
   const nav = { navigateForward: vi.fn(async () => true) };
   let swipeSetting: boolean;
+  let photoSetting: CardPhotos;
 
   async function show(
     id: string,
@@ -57,7 +59,10 @@ describe('CardDetailPage', () => {
         { provide: EXTERNAL_LAUNCHER, useValue: launcher },
         { provide: ToastController, useValue: toasts },
         { provide: NavController, useValue: nav },
-        { provide: SETTINGS_STORE, useValue: { swipeBetweenCards: async () => swipeSetting } },
+        {
+          provide: SETTINGS_STORE,
+          useValue: { swipeBetweenCards: async () => swipeSetting, cardPhotos: async () => photoSetting },
+        },
         {
           provide: PHOTO_STORE,
           useValue: new InMemoryPhotoStore({ f: new Uint8Array([1]), b: new Uint8Array([2]), i: new Uint8Array([3]) }),
@@ -76,6 +81,7 @@ describe('CardDetailPage', () => {
     vi.clearAllMocks();
     launcherResult = true;
     swipeSetting = true;
+    photoSetting = 'inline';
     repository = new InMemoryCardRepository([
       aCard({ id: 'ean', storeName: 'Bakery', cardId: '5901234123457', barcodeType: 'EAN_13' }),
       aCard({ id: 'plain', storeName: 'Pharmacy', cardId: '42', balance: 0, balanceType: 'points', note: 'Hi' }),
@@ -220,6 +226,75 @@ describe('CardDetailPage', () => {
       'data:image/jpeg;base64,AQ==',
       'data:image/jpeg;base64,Ag==',
     ]);
+  });
+
+  describe('photo setting', () => {
+    beforeEach(async () => {
+      await repository.save(
+        aCard({
+          id: 'photos',
+          photos: [
+            { id: 'f', role: 'front' },
+            { id: 'i', role: 'icon' },
+          ],
+        }),
+      );
+    });
+
+    it('shows a "Show photos" row instead of the photos with "Show via button"', async () => {
+      photoSetting = 'button';
+      const element = await show('photos');
+
+      expect(element.querySelector('[data-testid="photo"]')).toBeNull();
+      const row = element.querySelector('[data-testid="show-photos"]');
+      expect(row?.textContent).toContain('Show photos');
+      expect(row?.getAttribute('href')).toBe('/cards/photos/photos');
+    });
+
+    it('offers no button for a card without front or back photo', async () => {
+      photoSetting = 'button';
+      await repository.save(aCard({ id: 'icon-only', photos: [{ id: 'i', role: 'icon' }] }));
+      const element = await show('icon-only');
+
+      expect(element.querySelector('[data-testid="show-photos"]')).toBeNull();
+    });
+
+    it('shows neither photos nor the button with "Don\'t show"', async () => {
+      photoSetting = 'hidden';
+      const element = await show('photos');
+
+      expect(element.querySelector('[data-testid="photo"]')).toBeNull();
+      expect(element.querySelector('[data-testid="show-photos"]')).toBeNull();
+    });
+  });
+
+  it('makes the card a favorite with the star and back, updating the position', async () => {
+    repository = new InMemoryCardRepository([
+      aCard({ id: 'a', storeName: 'A', sortOrder: 0 }),
+      aCard({ id: 'b', storeName: 'B', sortOrder: 1 }),
+    ]);
+    const element = await show('b');
+    const star = (): Element | null => element.querySelector('[data-testid="favorite"]');
+    expect(star()?.getAttribute('aria-pressed')).toBe('false');
+    expect(element.querySelector('[data-testid="position"]')?.textContent).toContain('Card 2 of 2');
+
+    const pending = fixture.componentInstance.toggleFavorite(fixture.componentInstance.card()!);
+    fixture.detectChanges();
+    expect(fixture.componentInstance.favoritePending()).toBe(true);
+    const toolbarButtons = [...element.querySelectorAll('ion-header ion-button')] as HTMLIonButtonElement[];
+    expect(toolbarButtons.map((button) => button.disabled)).toEqual([true, true]);
+    await pending;
+    fixture.detectChanges();
+
+    expect(fixture.componentInstance.favoritePending()).toBe(false);
+    expect((await repository.findById('b'))?.favorite).toBe(true);
+    expect(star()?.getAttribute('aria-pressed')).toBe('true');
+    expect(element.querySelector('[data-testid="position"]')?.textContent).toContain('Card 1 of 2');
+
+    await fixture.componentInstance.toggleFavorite(fixture.componentInstance.card()!);
+    fixture.detectChanges();
+    expect((await repository.findById('b'))?.favorite).toBe(false);
+    expect(star()?.getAttribute('aria-pressed')).toBe('false');
   });
 
   describe('swiping between cards', () => {

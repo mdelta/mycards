@@ -44,7 +44,7 @@ If a card has no barcode, or the barcode won't scan:
 
 1. Tap the **+** button at the bottom right.
 2. Enter the store name and the card ID, the number printed on the card. These two fields are
-   required and marked with a red asterisk (*).
+   required and marked with a red asterisk (\*).
 3. Choose the barcode type. Choose **None** if the card has no barcode; MyCards then shows only the
    number.
 4. If the barcode contains something other than the card ID, enter it under **Barcode value**.
@@ -71,6 +71,11 @@ the first and the last card. **Back** always returns to the list.
 
 You can turn swiping off under Settings → Card screen → **Swipe between cards**.
 
+### Make a card a favorite
+
+Tap the star at the top right of the card screen. A filled star means the card is a favorite; tap
+it again to remove it from your favorites.
+
 ### Edit or delete a card
 
 On the card screen, tap the pencil button at the top right. To delete the card, tap **Delete** in
@@ -82,7 +87,7 @@ the editor and confirm.
 
 ### Favorites
 
-Turn on **Favorite** in a card's editor. Favorites have a star and always stay above your other
+Tap the star on the card screen, or turn on **Favorite** in a card's editor. Favorites have a star and always stay above your other
 cards.
 
 ### Sort by hand
@@ -118,7 +123,15 @@ fields first: **Card** (store name, card ID, barcode), **Appearance** and **Tags
 - **Color and icon:** under **Appearance**. The icon can be the store name's first letter or your
   own image (the **From the card** row), or one of the built-in icons below it. The color is chosen automatically unless you pick one.
 - **Photos:** a photo of the front and of the back of the card, taken with the camera or chosen
-  from your gallery. They are shown on the card screen below the barcode.
+  from your gallery. By default they are shown on the card screen below the details. Under
+  Settings → Card screen → **Front and back photos** you can choose:
+  - **Show in card view:** below the details, as described.
+  - **Show via button:** the card screen shows **Show photos** below **Find shop on map**, only
+    for cards with photos. It opens the photos large; **Back** returns to the card.
+  - **Don't show:** the card screen shows no photos.
+
+<!-- TODO screenshot: card-photos.png – Photo screen opened with "Show photos": front and back photo of a card, large, below the store name -->
+
 - **Links:** the store's homepage and further websites, each with an optional label. Tap one on the
   card screen to open it in your browser.
 - **Shop search:** **Find shop on map** on the card screen searches for the shop in your map app.
@@ -191,7 +204,8 @@ depends on your phone's backup settings. An export file is still the safest back
 Tap the settings button (gear) in the toolbar.
 
 - **Appearance:** the theme: system default, light or dark.
-- **Card screen:** turn swiping between cards on or off.
+- **Card screen:** turn swiping between cards on or off, and choose how front and back photos
+  are shown.
 - **Lock screen:** add the lock-screen tile.
 - **Privacy:** two switches to send crash reports and usage data. Both are off until you turn them
   on, and the app shows what is sent first. They never contain your cards. **Sent data** lists the

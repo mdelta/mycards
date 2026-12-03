@@ -1,6 +1,6 @@
 import { AsyncPipe } from '@angular/common';
 import type { AfterViewInit, OnDestroy } from '@angular/core';
-import { Component, ElementRef, inject, input, signal } from '@angular/core';
+import { Component, ElementRef, computed, inject, input, signal } from '@angular/core';
 import type { SafeUrl } from '@angular/platform-browser';
 import { DomSanitizer } from '@angular/platform-browser';
 import { RouterLink } from '@angular/router';
@@ -25,9 +25,10 @@ import {
 } from '@ionic/angular';
 import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import { addIcons } from 'ionicons';
-import { createOutline, globeOutline, mapOutline, openOutline } from 'ionicons/icons';
+import { createOutline, globeOutline, imagesOutline, mapOutline, openOutline, star, starOutline } from 'ionicons/icons';
 
 import type { Card } from '../../../domain/model/card';
+import type { CardPhotos } from '../../../domain/model/settings';
 import { barcodeValueOf } from '../../../domain/services/barcode-value';
 import { CardService } from '../../../domain/services/card-service';
 import { isWebUrl, openShopSearch } from '../../../domain/services/links';
@@ -57,8 +58,9 @@ const SWIPE_VELOCITY = 0.3;
 
 /**
  * Shows a card at the checkout (F-03, quality goal 1): large barcode, card ID, bright screen. Below
- * it: details, tags, websites, the shop search (F-06, F-07, ADR-0005) and photos (F-09). Swiping
- * left or right shows the next or previous card of the list as shown (F-15, ADR-0021).
+ * it: details, tags, websites, the shop search (F-06, F-07, ADR-0005) and photos (F-09), as set in
+ * Settings (F-17, ADR-0024). Swiping left or right shows the next or previous card of the list as
+ * shown (F-15, ADR-0021). The star makes the card a favorite (F-17).
  */
 @Component({
   selector: 'app-card-detail',
@@ -110,9 +112,14 @@ export class CardDetailPage implements ViewWillEnter, ViewWillLeave, AfterViewIn
   readonly position = signal<ListPosition | undefined>(undefined);
   /** Setting "Swipe between cards" (on by default). */
   readonly swipeEnabled = signal(false);
+  /** Setting "Front and back photos" (F-17, ADR-0024). */
+  readonly photoDisplay = signal<CardPhotos>('inline');
+  /** Edit waits until the favorite change is stored, so the editor never loads the old value. */
+  readonly favoritePending = signal(false);
+  readonly photos = computed(() => this.card()?.photos.filter((photo) => photo.role !== 'icon') ?? []);
 
   constructor() {
-    addIcons({ createOutline, globeOutline, mapOutline, openOutline });
+    addIcons({ createOutline, globeOutline, imagesOutline, mapOutline, openOutline, star, starOutline });
   }
 
   async ionViewWillEnter(): Promise<void> {
@@ -124,6 +131,7 @@ export class CardDetailPage implements ViewWillEnter, ViewWillLeave, AfterViewIn
       this.cardService.markUsed(card.id).catch(() => undefined);
       void this.telemetry.count('showCard');
       this.barcode.set(await this.render(card));
+      this.photoDisplay.set(await this.settings.cardPhotos());
       this.swipeEnabled.set(await this.settings.swipeBetweenCards());
       this.gesture?.enable(this.swipeEnabled());
       this.position.set(this.swipeEnabled() ? await this.positionOf(card.id) : undefined);
@@ -164,6 +172,20 @@ export class CardDetailPage implements ViewWillEnter, ViewWillLeave, AfterViewIn
         replaceUrl: true,
         animationDirection: forward ? 'forward' : 'back',
       });
+    }
+  }
+
+  /** The card moves to the end of its new group (ADR-0021), so the position is updated. */
+  async toggleFavorite(card: Card): Promise<void> {
+    this.favoritePending.set(true);
+    try {
+      const updated = await this.cardService.setFavorite(card.id, !card.favorite);
+      this.card.set(updated);
+      if (this.swipeEnabled()) {
+        this.position.set(await this.positionOf(updated.id));
+      }
+    } finally {
+      this.favoritePending.set(false);
     }
   }
 

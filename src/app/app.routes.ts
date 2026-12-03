@@ -16,6 +16,10 @@ export const routes: Routes = [
     path: 'cards/:id',
     loadComponent: () => import('./ui/pages/card-detail/card-detail.page').then((m) => m.CardDetailPage),
   },
+  {
+    path: 'cards/:id/photos',
+    loadComponent: () => import('./ui/pages/card-photos/card-photos.page').then((m) => m.CardPhotosPage),
+  },
   { path: 'cards/:id/edit', loadComponent: loadCardEditor },
   {
     path: 'backup',

@@ -223,6 +223,9 @@ Requested by the product owner and clarified before the release step.
 - [DECIDED] Settings → Card screen → "Front and back photos": "Don't show", "Show in card view"
   (default) or "Show via button". With the button, a "Show photos" row next to "Find shop on map"
   (only if the card has photos) opens a page with both photos; Back returns to the card.
+- Photo page `/cards/:id/photos` keeps full brightness like the card screen (ADR-0021 presentation
+  mode); the favorite star uses `CardService.setFavorite`, so the card moves to the end of its new
+  group (ADR-0021). No data model or backup change.
 - Built and tested on the emulator after step R-G.
 
 ### Step 10 – Release (N-01, N-03; ADR-0008, ADR-0020)

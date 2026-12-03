@@ -21,8 +21,8 @@ import {
 } from '@ionic/angular';
 import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 
-import type { Theme } from '../../../domain/model/settings';
-import { THEMES } from '../../../domain/model/settings';
+import type { CardPhotos, Theme } from '../../../domain/model/settings';
+import { CARD_PHOTOS, THEMES } from '../../../domain/model/settings';
 import type { TelemetryConsent } from '../../../domain/model/telemetry';
 import { APP_INFO, EXTERNAL_LAUNCHER, LOCK_SCREEN, SETTINGS_STORE, TELEMETRY } from '../../../infrastructure/providers';
 import { ThemeService } from '../../theme.service';
@@ -70,9 +70,12 @@ export class SettingsPage {
   readonly version = signal<string | undefined>(undefined);
   private readonly settings = inject(SETTINGS_STORE);
   readonly swipeBetweenCards = signal(true);
+  readonly cardPhotoOptions = CARD_PHOTOS;
+  readonly cardPhotos = signal<CardPhotos>('inline');
 
   constructor() {
     void this.settings.swipeBetweenCards().then((enabled) => this.swipeBetweenCards.set(enabled));
+    void this.settings.cardPhotos().then((display) => this.cardPhotos.set(display));
     void inject(APP_INFO)
       .version()
       .then((version) => this.version.set(version));
@@ -88,6 +91,11 @@ export class SettingsPage {
   async onSwipeBetweenCards(event: CustomEvent<{ checked: boolean }>): Promise<void> {
     this.swipeBetweenCards.set(event.detail.checked);
     await this.settings.setSwipeBetweenCards(event.detail.checked);
+  }
+
+  async onCardPhotos(event: CustomEvent<{ value: CardPhotos }>): Promise<void> {
+    this.cardPhotos.set(event.detail.value);
+    await this.settings.setCardPhotos(event.detail.value);
   }
 
   /** Turning a switch on first shows which data is sent (ADR-0018). */
