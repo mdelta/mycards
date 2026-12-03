@@ -51,7 +51,7 @@
     "@ionic/angular": "^9.0.14",
     "@jsverse/transloco": "^8.4.0",
     "@sentry/browser": "11.20.0",
-    "@zip.js/zip.js": "2.25.0",
+    "@zip.js/zip.js": "2.25.1",
     "bwip-js": "4.11.4",
     "ionicons": "^8.1.0",
     "jeep-sqlite": "2.8.0",
