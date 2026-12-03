@@ -43,7 +43,8 @@ you scan, Google Play services may need to download the scanner. Wait a moment a
 If a card has no barcode, or the barcode won't scan:
 
 1. Tap the **+** button at the bottom right.
-2. Enter the store name and the card ID, the number printed on the card.
+2. Enter the store name and the card ID, the number printed on the card. These two fields are
+   required and marked with a red asterisk (*).
 3. Choose the barcode type. Choose **None** if the card has no barcode; MyCards then shows only the
    number.
 4. If the barcode contains something other than the card ID, enter it under **Barcode value**.
@@ -107,12 +108,15 @@ its cards, and tap it again to show all cards.
 
 ## Card details
 
-All of these are optional. Add them in the card's editor.
+All of these are optional. Add them in the card's editor. The editor shows the most important
+fields first: **Card** (store name, card ID, barcode), **Appearance** and **Tags**. Then come
+**Quick access** (favorite, show on lock screen), **Photos**, **Links** and, at the end,
+**More details** (note, validity and balance).
 
 - **Note, balance, valid from and expiry date:** shown on the card screen. The balance unit can be
   anything, for example EUR or points.
-- **Color and icon:** under **Appearance**. The icon can be the store name's first letter, one of
-  the built-in icons, or your own image. The color is chosen automatically unless you pick one.
+- **Color and icon:** under **Appearance**. The icon can be the store name's first letter or your
+  own image (the **From the card** row), or one of the built-in icons below it. The color is chosen automatically unless you pick one.
 - **Photos:** a photo of the front and of the back of the card, taken with the camera or chosen
   from your gallery. They are shown on the card screen below the barcode.
 - **Links:** the store's homepage and further websites, each with an optional label. Tap one on the

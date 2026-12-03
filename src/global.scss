@@ -52,3 +52,15 @@ ion-content::part(scroll) {
 ion-fab.fab-vertical-bottom {
   bottom: calc(10px + var(--ion-safe-area-bottom, 0px));
 }
+
+/* Required form fields: a red asterisk after the label, not read out (ADR-0024). */
+ion-input.required .label-text::after {
+  content: ' *' / '';
+  color: var(--ion-color-danger);
+}
+
+/* Long switch labels wrap instead of being cut off (ADR-0024). */
+ion-toggle::part(label) {
+  white-space: normal;
+  overflow: visible;
+}

@@ -39,3 +39,11 @@ test('shows the privacy policy, licenses and version', async ({ page }) => {
   await core.locator('ion-item').click();
   await expect(core.locator('pre')).toContainText('Apache License');
 });
+
+test('wraps long switch labels instead of cutting them off', async ({ page }) => {
+  await page.goto('/settings');
+  const label = page.getByTestId('swipe-between-cards').locator('ion-label');
+  await expect(label).toContainText('previous card in the list.');
+  expect(await label.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true);
+  expect((await label.boundingBox())!.height).toBeGreaterThan(40);
+});

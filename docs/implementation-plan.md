@@ -208,6 +208,23 @@ Requested by the product owner and clarified before the release step.
 - [DECIDED] Missing screenshots are hidden comments `<!-- TODO screenshot: <file> – <what it shows> -->`;
   the PO adds the files to `docs/images/manual/`.
 
+### Step R-G – Card editor groups (F-16; ADR-0024)
+
+- [DECIDED] (PO 2026-12-02): groups Card (store name, card ID, barcode type, barcode value),
+  Appearance, Tags, Quick access (favorite, show on lock screen), Photos, Links, More details
+  (note, validity, balance). Required fields (store name, card ID) have a red asterisk and the form
+  starts with a "* Required" note. The icon picker starts with a "From the card" row (first letter,
+  own image), then a divider and the built-in icons.
+- Long switch labels wrap instead of being cut off, e.g. Settings → "Swipe between cards".
+
+### Step R-H – Favorite star and photo setting on the card screen (F-17; ADR-0024)
+
+- [DECIDED] (PO 2026-12-02): star next to Edit, filled for favorites, switches the flag at once.
+- [DECIDED] Settings → Card screen → "Front and back photos": "Don't show", "Show in card view"
+  (default) or "Show via button". With the button, a "Show photos" row next to "Find shop on map"
+  (only if the card has photos) opens a page with both photos; Back returns to the card.
+- Built and tested on the emulator after step R-G.
+
 ### Step 10 – Release (N-01, N-03; ADR-0008, ADR-0020)
 
 - Answer Q-14 (tooling, tracks, trigger), signing with the upload key from GitHub Secrets,

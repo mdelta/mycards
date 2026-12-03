@@ -28,6 +28,8 @@ Source: initial request by the product owner (2026-11-08).
 | F-07 | Search for the card's shop near the current location and show it in Google Maps or OpenStreetMap     | Must      |
 | F-14 | Sort cards by hand (drag and drop); favorites always stay above the other cards (ADR-0021)       | Must      |
 | F-15 | Swipe left/right on the card screen to show the next/previous card in list order; can be turned off in Settings, on by default (ADR-0021) | Must      |
+| F-16 | Card editor in groups by importance; required fields and the special icon choices are marked (ADR-0024) | Must      |
+| F-17 | Card screen: star to make a card a favorite; setting to show front/back photos directly, via a button or not at all (ADR-0024) | Must      |
 | F-08 | Show barcodes of cards marked "show on lock screen" without unlocking; swipe between them, in list order (favorites first) | Optional  |
 | N-01 | Android app, distributed via Google Play Store                                                        | Must      |
 | N-02 | Prefer TypeScript / web technology, avoid Java/Kotlin where possible                                  | Should    |
@@ -348,6 +350,7 @@ Decisions are recorded as ADRs in [`adr/`](adr/) (template: [`0000-template.md`]
 | [0021](adr/0021-manual-card-order-and-swipe.md) | Manual card order and swiping between cards | accepted |
 | [0022](adr/0022-vulnerability-management.md) | Vulnerability management with GitHub's security features | accepted |
 | [0023](adr/0023-capacitor-9-and-gradle-9.md) | Capacitor 9, Android Gradle plugin 9 and Gradle 9 | accepted |
+| [0024](adr/0024-card-editor-groups-and-card-screen-options.md) | Card editor groups and card screen options | accepted |
 
 ---
 
