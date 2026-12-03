@@ -166,6 +166,16 @@ describe('CardService', () => {
       expect(await order()).toEqual(['f', 'id-2', 'a', 'b', 'id-1']);
     });
 
+    it('makes a card a favorite from the card screen, at the end of its new group', async () => {
+      const card = await service.setFavorite('a', true);
+
+      expect(card.favorite).toBe(true);
+      expect((await service.list()).map((c) => c.id)[0]).toBe('f');
+      expect((await service.list()).filter((c) => c.favorite).map((c) => c.id)).toEqual(['f', 'a']);
+      expect(await service.setFavorite('a', true)).toEqual(card);
+      await expect(service.setFavorite('missing', true)).rejects.toThrow();
+    });
+
     it('moves a card to the end of its new group when it becomes or stops being a favorite', async () => {
       await service.update('a', { favorite: true });
       expect(await order()).toEqual(['f', 'a', 'b']);

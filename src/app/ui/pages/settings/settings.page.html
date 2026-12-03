@@ -38,6 +38,20 @@
           </ion-label>
         </ion-toggle>
       </ion-item>
+      <ion-item>
+        <ion-select
+          [label]="t('cardScreen.photos')"
+          labelPlacement="stacked"
+          interface="popover"
+          [value]="cardPhotos()"
+          (ionChange)="onCardPhotos($event)"
+          data-testid="card-photos"
+        >
+          @for (option of cardPhotoOptions; track option) {
+          <ion-select-option [value]="option">{{ t('cardScreen.photoOptions.' + option) }}</ion-select-option>
+          }
+        </ion-select>
+      </ion-item>
 
       @if (lockScreen.available) {
       <ion-list-header>{{ t('lockScreen.header') }}</ion-list-header>

@@ -1,4 +1,4 @@
-import type { Theme } from '../model/settings';
+import type { CardPhotos, Theme } from '../model/settings';
 
 /** App settings, kept apart from card data and not part of exports (ADR-0019). */
 export interface SettingsStore {
@@ -7,4 +7,7 @@ export interface SettingsStore {
   /** Swiping between cards on the card screen (F-15, ADR-0021); on by default. */
   swipeBetweenCards(): Promise<boolean>;
   setSwipeBetweenCards(enabled: boolean): Promise<void>;
+  /** Front and back photos on the card screen (F-17, ADR-0024); `inline` by default. */
+  cardPhotos(): Promise<CardPhotos>;
+  setCardPhotos(display: CardPhotos): Promise<void>;
 }

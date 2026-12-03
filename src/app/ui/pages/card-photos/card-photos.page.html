@@ -1,0 +1,18 @@
+<ng-container *transloco="let t; prefix: 'cardDetail'">
+  <ion-header>
+    <ion-toolbar>
+      <ion-buttons slot="start">
+        <ion-back-button [defaultHref]="'/cards/' + id()" />
+      </ion-buttons>
+      <ion-title>{{ card()?.storeName }}</ion-title>
+    </ion-toolbar>
+  </ion-header>
+
+  <ion-content class="ion-padding">
+    @for (photo of photos(); track photo.id) {
+    <img class="photo" data-testid="photo" [src]="photo.id | photoUrl | async" [alt]="t('photos.' + photo.role)" />
+    } @empty { @if (loaded()) {
+    <ion-text color="medium"><p>{{ t(card() ? 'noPhotos' : 'notFound') }}</p></ion-text>
+    } }
+  </ion-content>
+</ng-container>

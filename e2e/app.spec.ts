@@ -301,6 +301,59 @@ test('adds front and back photos and a custom icon image', async ({ page }) => {
   await expect(detail(page).getByTestId('photo')).toHaveCount(1);
 });
 
+test('makes a card a favorite with the star on the card screen', async ({ page }) => {
+  await page.goto('/');
+  await addCard(page, 'Alpha', '1');
+  await addCard(page, 'Beta', '2');
+  await expect(cardNames(page)).toHaveText(['Alpha', 'Beta']);
+
+  await cardNames(page).filter({ hasText: 'Beta' }).click();
+  const star = detail(page).getByRole('button', { name: 'Favorite' });
+  await expect(star).toHaveAttribute('aria-pressed', 'false');
+  await star.click();
+  await expect(star).toHaveAttribute('aria-pressed', 'true');
+  await expect(position(page)).toContainText('Card 1 of 2');
+
+  await detail(page).locator('ion-back-button').click();
+  await expect(cardNames(page)).toHaveText(['Beta', 'Alpha']);
+});
+
+test('shows front and back photos via a button when set so in Settings', async ({ page }) => {
+  await page.goto('/settings');
+  const photoSetting = page.getByTestId('card-photos');
+  await expect(photoSetting).toContainText('Show in card view');
+  await photoSetting.click();
+  await page.getByRole('radio', { name: 'Show via button' }).click();
+  await page.reload();
+  await expect(photoSetting).toContainText('Show via button');
+
+  await page.goto('/');
+  await addCard(page, 'Plain', '1');
+  await page.getByRole('link', { name: 'Add card' }).click();
+  await field(page, 'Store name').fill('Bakery');
+  await field(page, 'Card ID').fill('2');
+  await chooseImage(page, 'photo-front');
+  await chooseImage(page, 'photo-back');
+  await page.getByRole('button', { name: 'Save' }).click();
+
+  await cardNames(page).filter({ hasText: 'Plain' }).click();
+  await expect(detail(page).getByTestId('shop-search')).toBeVisible();
+  await expect(detail(page).getByTestId('show-photos')).toHaveCount(0);
+  await detail(page).locator('ion-back-button').click();
+
+  await cardNames(page).filter({ hasText: 'Bakery' }).click();
+  await expect(detail(page).getByTestId('shop-search')).toBeVisible();
+  await expect(detail(page).getByTestId('photo')).toHaveCount(0);
+  await detail(page).getByTestId('show-photos').click();
+  const photos = page.locator('app-card-photos');
+  await expect(photos.locator('ion-title')).toHaveText('Bakery');
+  await expect(photos.getByTestId('photo')).toHaveCount(2);
+  await expect(photos.getByAltText('Front of the card')).toBeVisible();
+
+  await photos.locator('ion-back-button').click();
+  await expect(detail(page).locator('ion-title')).toHaveText('Bakery');
+});
+
 test('exports in Catima format and imports the file as new cards', async ({ page }) => {
   await page.goto('/');
   await page.getByRole('link', { name: 'Add card' }).click();

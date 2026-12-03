@@ -126,6 +126,19 @@ export class CardService {
     }
   }
 
+  /** Makes a card a favorite or a normal card (F-17); it goes to the end of its new group (ADR-0021). */
+  async setFavorite(id: string, favorite: boolean): Promise<Card> {
+    const existing = await this.repository.findById(id);
+    if (!existing) {
+      throw new CardNotFoundError(id);
+    }
+    if (existing.favorite === favorite) {
+      return existing;
+    }
+    const sortOrder = nextSortOrder(await this.repository.findAll(), favorite);
+    return this.store({ ...existing, favorite, sortOrder, updatedAt: this.clock.now() });
+  }
+
   /** Records that the card was shown (`lastUsedAt`); not an edit, so no validation and no `updatedAt`. */
   markUsed(id: string): Promise<void> {
     return this.repository.updateLastUsed(id, this.clock.now());

@@ -7,6 +7,14 @@
       <ion-title>{{ card()?.storeName }}</ion-title>
       @if (card(); as card) {
       <ion-buttons slot="end">
+        <ion-button
+          (click)="toggleFavorite(card)"
+          data-testid="favorite"
+          [attr.aria-label]="t('favorite')"
+          [attr.aria-pressed]="card.favorite"
+        >
+          <ion-icon slot="icon-only" [name]="card.favorite ? 'star' : 'star-outline'" aria-hidden="true" />
+        </ion-button>
         <ion-button [routerLink]="['/cards', card.id, 'edit']" [attr.aria-label]="t('edit')">
           <ion-icon slot="icon-only" name="create-outline" />
         </ion-button>
@@ -76,7 +84,12 @@
         <ion-icon slot="start" name="map-outline" aria-hidden="true" />
         <ion-label>{{ t('findShop') }}</ion-label>
       </ion-item>
-      @if (card.homepageUrl) {
+      @if (photoDisplay() === 'button' && photos().length) {
+      <ion-item button [detail]="true" [routerLink]="['/cards', card.id, 'photos']" data-testid="show-photos">
+        <ion-icon slot="start" name="images-outline" aria-hidden="true" />
+        <ion-label>{{ t('showPhotos') }}</ion-label>
+      </ion-item>
+      } @if (card.homepageUrl) {
       <ion-item button [detail]="false" (click)="openUrl(card.homepageUrl)" data-testid="website">
         <ion-icon slot="start" name="globe-outline" aria-hidden="true" />
         <ion-label>
@@ -99,7 +112,7 @@
       }
     </ion-list>
 
-    @for (photo of card.photos; track photo.id) { @if (photo.role !== 'icon') {
+    @if (photoDisplay() === 'inline') { @for (photo of photos(); track photo.id) {
     <img class="photo" data-testid="photo" [src]="photo.id | photoUrl | async" [alt]="t('photos.' + photo.role)" />
     } } } @else if (loaded()) {
     <ion-text color="medium"><p>{{ t('notFound') }}</p></ion-text>

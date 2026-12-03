@@ -5,7 +5,7 @@ import { AlertController, ToastController } from '@ionic/angular';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 
 import en from '../../../../assets/i18n/en.json';
-import type { Theme } from '../../../domain/model/settings';
+import type { CardPhotos, Theme } from '../../../domain/model/settings';
 import type { TelemetryConsent } from '../../../domain/model/telemetry';
 import { APP_INFO, EXTERNAL_LAUNCHER, LOCK_SCREEN, SETTINGS_STORE, TELEMETRY } from '../../../infrastructure/providers';
 
@@ -15,6 +15,7 @@ describe('SettingsPage', () => {
   let fixture: ComponentFixture<SettingsPage>;
   let stored: Theme;
   let swipe: boolean;
+  let photos: CardPhotos;
   let version: string | undefined;
   const launcher = { open: vi.fn(async () => true) };
   const toastController = { create: vi.fn(async () => ({ present: vi.fn() })) };
@@ -47,6 +48,8 @@ describe('SettingsPage', () => {
             setTheme: async (t: Theme) => (stored = t),
             swipeBetweenCards: async () => swipe,
             setSwipeBetweenCards: async (enabled: boolean) => (swipe = enabled),
+            cardPhotos: async () => photos,
+            setCardPhotos: async (display: CardPhotos) => (photos = display),
           },
         },
         { provide: APP_INFO, useValue: { version: async () => version } },
@@ -71,6 +74,7 @@ describe('SettingsPage', () => {
     vi.clearAllMocks();
     stored = 'system';
     swipe = true;
+    photos = 'inline';
     version = '1.0 (1)';
     alertRole = 'confirm';
     telemetry = {
@@ -259,5 +263,19 @@ describe('SettingsPage', () => {
 
     expect(swipe).toBe(false);
     expect(toggle().checked).toBe(false);
+  });
+
+  it('chooses how the card screen shows front and back photos, in the card view by default', async () => {
+    await create();
+    const select = (): HTMLIonSelectElement => fixture.nativeElement.querySelector('[data-testid="card-photos"]');
+    expect(select().value).toBe('inline');
+    expect(select().label).toBe('Front and back photos');
+    expect(text()).toContain('Show via button');
+
+    await fixture.componentInstance.onCardPhotos(new CustomEvent('ionChange', { detail: { value: 'button' } }));
+    fixture.detectChanges();
+
+    expect(photos).toBe('button');
+    expect(select().value).toBe('button');
   });
 });
