@@ -114,6 +114,8 @@ export class CardDetailPage implements ViewWillEnter, ViewWillLeave, AfterViewIn
   readonly swipeEnabled = signal(false);
   /** Setting "Front and back photos" (F-17, ADR-0024). */
   readonly photoDisplay = signal<CardPhotos>('inline');
+  /** Edit waits until the favorite change is stored, so the editor never loads the old value. */
+  readonly favoritePending = signal(false);
   readonly photos = computed(() => this.card()?.photos.filter((photo) => photo.role !== 'icon') ?? []);
 
   constructor() {
@@ -175,10 +177,15 @@ export class CardDetailPage implements ViewWillEnter, ViewWillLeave, AfterViewIn
 
   /** The card moves to the end of its new group (ADR-0021), so the position is updated. */
   async toggleFavorite(card: Card): Promise<void> {
-    const updated = await this.cardService.setFavorite(card.id, !card.favorite);
-    this.card.set(updated);
-    if (this.swipeEnabled()) {
-      this.position.set(await this.positionOf(updated.id));
+    this.favoritePending.set(true);
+    try {
+      const updated = await this.cardService.setFavorite(card.id, !card.favorite);
+      this.card.set(updated);
+      if (this.swipeEnabled()) {
+        this.position.set(await this.positionOf(updated.id));
+      }
+    } finally {
+      this.favoritePending.set(false);
     }
   }
 

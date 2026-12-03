@@ -278,9 +278,15 @@ describe('CardDetailPage', () => {
     expect(star()?.getAttribute('aria-pressed')).toBe('false');
     expect(element.querySelector('[data-testid="position"]')?.textContent).toContain('Card 2 of 2');
 
-    await fixture.componentInstance.toggleFavorite(fixture.componentInstance.card()!);
+    const pending = fixture.componentInstance.toggleFavorite(fixture.componentInstance.card()!);
+    fixture.detectChanges();
+    expect(fixture.componentInstance.favoritePending()).toBe(true);
+    const toolbarButtons = [...element.querySelectorAll('ion-header ion-button')] as HTMLIonButtonElement[];
+    expect(toolbarButtons.map((button) => button.disabled)).toEqual([true, true]);
+    await pending;
     fixture.detectChanges();
 
+    expect(fixture.componentInstance.favoritePending()).toBe(false);
     expect((await repository.findById('b'))?.favorite).toBe(true);
     expect(star()?.getAttribute('aria-pressed')).toBe('true');
     expect(element.querySelector('[data-testid="position"]')?.textContent).toContain('Card 1 of 2');

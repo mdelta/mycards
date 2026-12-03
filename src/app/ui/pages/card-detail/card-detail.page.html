@@ -9,13 +9,18 @@
       <ion-buttons slot="end">
         <ion-button
           (click)="toggleFavorite(card)"
+          [disabled]="favoritePending()"
           data-testid="favorite"
           [attr.aria-label]="t('favorite')"
           [attr.aria-pressed]="card.favorite"
         >
           <ion-icon slot="icon-only" [name]="card.favorite ? 'star' : 'star-outline'" aria-hidden="true" />
         </ion-button>
-        <ion-button [routerLink]="['/cards', card.id, 'edit']" [attr.aria-label]="t('edit')">
+        <ion-button
+          [routerLink]="['/cards', card.id, 'edit']"
+          [disabled]="favoritePending()"
+          [attr.aria-label]="t('edit')"
+        >
           <ion-icon slot="icon-only" name="create-outline" />
         </ion-button>
       </ion-buttons>
