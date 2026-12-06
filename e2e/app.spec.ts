@@ -310,6 +310,55 @@ async function chooseImage(page: Page, slot: string): Promise<void> {
   await (await chooser).setFiles({ name: 'card.png', mimeType: 'image/png', buffer: PNG });
 }
 
+test('filters the card list by several tags when set so in Settings', async ({ page }) => {
+  await page.goto('/settings');
+  const tagFilter = page.getByTestId('tag-filter-mode');
+  await expect(tagFilter).toContainText('One tag');
+  await tagFilter.click();
+  await page.getByRole('radio', { name: 'Several tags (cards with all of them)' }).click();
+  await page.reload();
+  await expect(tagFilter).toContainText('Several tags');
+
+  await page.goto('/');
+  for (const [storeName, tags] of [
+    ['Bakery', ['Food']],
+    ['Dinner show', ['Food', 'Fun']],
+    ['Cinema', ['Fun']],
+  ] as const) {
+    await page.getByTestId('add-card').click();
+    await field(page, 'Store name').fill(storeName);
+    await field(page, 'Card ID').fill('1');
+    await page.getByTestId('add-tags').click();
+    for (const tag of tags) {
+      await field(page, 'Tag name').fill(tag);
+      const existing = page.getByTestId('tag-picker-option').filter({ hasText: tag });
+      if (await existing.count()) {
+        await existing.getByText(tag).click();
+      } else {
+        await page.getByTestId('tag-picker-create').click();
+      }
+    }
+    await page.getByTestId('tag-picker-done').click();
+    await page.getByRole('button', { name: 'Save' }).click();
+  }
+  await expect(cardNames(page)).toHaveText(['Bakery', 'Dinner show', 'Cinema']);
+
+  const chip = (name: string) => page.getByTestId('tag-filter').filter({ hasText: name });
+  await chip('Food').click();
+  await expect(cardNames(page)).toHaveText(['Bakery', 'Dinner show']);
+  await chip('Fun').click();
+  await expect(cardNames(page)).toHaveText(['Dinner show']);
+  await chip('Food').click();
+  await expect(cardNames(page)).toHaveText(['Dinner show', 'Cinema']);
+
+  await page.getByLabel('Settings', { exact: true }).click();
+  await tagFilter.click();
+  await page.getByRole('radio', { name: 'One tag' }).click();
+  await page.locator('app-settings ion-back-button').click();
+  await expect(cardNames(page)).toHaveText(['Bakery', 'Dinner show', 'Cinema']);
+  await expect(chip('Fun')).toHaveAttribute('aria-pressed', 'false');
+});
+
 test('adds front and back photos and a custom icon image', async ({ page }) => {
   await page.goto('/');
   await page.getByTestId('add-card').click();

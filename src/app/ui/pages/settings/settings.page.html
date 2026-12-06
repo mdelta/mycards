@@ -25,6 +25,22 @@
         </ion-select>
       </ion-item>
 
+      <ion-list-header>{{ t('cardList.header') }}</ion-list-header>
+      <ion-item>
+        <ion-select
+          [label]="t('cardList.tagFilter')"
+          labelPlacement="stacked"
+          interface="popover"
+          [value]="tagFilterMode()"
+          (ionChange)="onTagFilterMode($event)"
+          data-testid="tag-filter-mode"
+        >
+          @for (mode of tagFilterModes; track mode) {
+          <ion-select-option [value]="mode">{{ t('cardList.tagFilterModes.' + mode) }}</ion-select-option>
+          }
+        </ion-select>
+      </ion-item>
+
       <ion-list-header>{{ t('cardScreen.header') }}</ion-list-header>
       <ion-item>
         <ion-toggle

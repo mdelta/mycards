@@ -8,9 +8,15 @@ import type { Mock } from 'vitest';
 import en from '../../../../assets/i18n/en.json';
 import { aCard } from '../../../../testing/card-builder';
 import { InMemoryCardRepository } from '../../../../testing/in-memory-card-repository';
+import type { TagFilterMode } from '../../../domain/model/settings';
 import type { BarcodeScanner } from '../../../domain/ports/barcode-scanner';
 import { ScannerNotReadyError } from '../../../domain/ports/barcode-scanner';
-import { BARCODE_SCANNER, CARD_REPOSITORY, cardServiceProvider } from '../../../infrastructure/providers';
+import {
+  BARCODE_SCANNER,
+  CARD_REPOSITORY,
+  SETTINGS_STORE,
+  cardServiceProvider,
+} from '../../../infrastructure/providers';
 import { CardListFilter } from '../../state/card-list-filter';
 
 import { HomePage } from './home.page';
@@ -28,7 +34,10 @@ describe('HomePage', () => {
     })),
   };
 
+  let tagFilterMode: TagFilterMode;
+
   beforeEach(() => {
+    tagFilterMode = 'single';
     scanner = { available: false, scan: vi.fn<BarcodeScanner['scan']>() };
     sheetRole = undefined;
     vi.clearAllMocks();
@@ -50,6 +59,7 @@ describe('HomePage', () => {
         { provide: BARCODE_SCANNER, useValue: scanner satisfies BarcodeScanner },
         { provide: ToastController, useValue: toasts },
         { provide: ActionSheetController, useValue: actionSheets },
+        { provide: SETTINGS_STORE, useValue: { tagFilterMode: async () => tagFilterMode } },
       ],
     }).compileComponents();
     fixture = TestBed.createComponent(HomePage);
@@ -228,6 +238,50 @@ describe('HomePage', () => {
       fixture.detectChanges();
 
       expect(storeNames(element)).toEqual(['Bakery', 'Cinema']);
+    });
+
+    it('switches to the tapped tag when filtering by one tag', async () => {
+      tagFilterMode = 'single';
+      const element = await render(repositoryWithTags());
+      const chips = [...element.querySelectorAll<HTMLElement>('[data-testid="tag-filter"]')];
+
+      chips[0].click();
+      chips[1].click();
+      fixture.detectChanges();
+
+      expect(storeNames(element)).toEqual(['Cinema']);
+      expect(chips.map((chip) => chip.getAttribute('aria-pressed'))).toEqual(['false', 'true']);
+    });
+
+    it('shows only cards with all selected tags when filtering by several tags', async () => {
+      tagFilterMode = 'all';
+      const element = await render(
+        new InMemoryCardRepository(
+          [
+            aCard({ id: 'a', storeName: 'Bakery', tagIds: ['t1'] }),
+            aCard({ id: 'b', storeName: 'Cinema', tagIds: ['t2'] }),
+            aCard({ id: 'c', storeName: 'Dinner show', tagIds: ['t2', 't1'] }),
+          ],
+          [
+            { id: 't1', name: 'Food' },
+            { id: 't2', name: 'Fun' },
+          ],
+        ),
+      );
+      const chips = [...element.querySelectorAll<HTMLElement>('[data-testid="tag-filter"]')];
+
+      chips[0].click();
+      fixture.detectChanges();
+      expect(storeNames(element)).toEqual(['Bakery', 'Dinner show']);
+
+      chips[1].click();
+      fixture.detectChanges();
+      expect(storeNames(element)).toEqual(['Dinner show']);
+      expect(chips.map((chip) => chip.getAttribute('aria-pressed'))).toEqual(['true', 'true']);
+
+      chips[0].click();
+      fixture.detectChanges();
+      expect(storeNames(element)).toEqual(['Cinema', 'Dinner show']);
     });
 
     it('shows no tag bar without tags', async () => {

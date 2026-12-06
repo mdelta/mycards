@@ -30,7 +30,17 @@ describe('filterCards', () => {
 
   it('keeps only cards with the selected tag', () => {
     const tagged = [aCard({ id: 'a', tagIds: ['food'] }), aCard({ id: 'b', storeName: 'Food', tagIds: [] })];
-    expect(filterCards(tagged, '', 'food').map((c) => c.id)).toEqual(['a']);
-    expect(filterCards(tagged, 'food', 'food')).toEqual([]);
+    expect(filterCards(tagged, '', ['food']).map((c) => c.id)).toEqual(['a']);
+    expect(filterCards(tagged, 'food', ['food'])).toEqual([]);
+  });
+
+  it('keeps only cards with all selected tags', () => {
+    const tagged = [
+      aCard({ id: 'a', tagIds: ['food', 'travel'] }),
+      aCard({ id: 'b', tagIds: ['food'] }),
+      aCard({ id: 'c', tagIds: ['travel', 'food', 'fun'] }),
+    ];
+    expect(filterCards(tagged, '', ['food', 'travel']).map((c) => c.id)).toEqual(['a', 'c']);
+    expect(filterCards(tagged, '', [])).toEqual(tagged);
   });
 });

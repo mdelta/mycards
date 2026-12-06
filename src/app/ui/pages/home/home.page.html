@@ -35,9 +35,9 @@
         <ion-chip
           role="button"
           data-testid="tag-filter"
-          [outline]="selectedTag() !== tag.id"
-          [color]="selectedTag() === tag.id ? 'primary' : undefined"
-          [attr.aria-pressed]="selectedTag() === tag.id"
+          [outline]="!isTagSelected(tag.id)"
+          [color]="isTagSelected(tag.id) ? 'primary' : undefined"
+          [attr.aria-pressed]="isTagSelected(tag.id)"
           (click)="toggleTag(tag.id)"
           >{{ tag.name }}</ion-chip
         >

@@ -2,7 +2,7 @@
 
 - Status: accepted
 - Date: 2026-11-27
-- arc42 reference: 1.1 (F-14, F-15), 5, 8
+- arc42 reference: 1.1 (F-14, F-15, F-20), 5, 8
 
 ## Context
 
@@ -47,6 +47,16 @@ All (a), PO decision 2026-11-27:
 - Catima export writes the cards in list order (ids `1`, `2`, …); Catima imports append to the end
   of each group in file order.
 - The lock-screen tile (ADR-0006) uses the same order.
+
+Tag filter with several tags (F-20, PO 2026-12-06):
+
+- Settings → new group "Card list" → "Tag filter": "One tag" (default, behavior as before: a tap
+  selects a tag and replaces the selection, a second tap clears it) or "Several tags (cards with
+  all of them)": each tap adds or removes a tag, the list shows only cards that have all selected
+  tags, and without a selected tag all cards. No extra "Clear" chip.
+- The shared filter state holds a list of tag IDs, so swiping follows the list in both modes.
+- Changing the setting clears the selected tags. The setting is stored with the other settings
+  (ADR-0019), not exported.
 
 ## Consequences
 

@@ -143,7 +143,7 @@ describe('CardService', () => {
         tags: [{ id: 't1', name: 'Food' }],
       });
 
-      expect((await service.list('', 't1')).map((card) => card.id)).toEqual(['a']);
+      expect((await service.list('', ['t1'])).map((card) => card.id)).toEqual(['a']);
     });
   });
 

@@ -1,12 +1,13 @@
 import type { PreferencesPlugin } from '@capacitor/preferences';
 
-import type { CardPhotos, Theme } from '../../domain/model/settings';
-import { CARD_PHOTOS, THEMES } from '../../domain/model/settings';
+import type { CardPhotos, TagFilterMode, Theme } from '../../domain/model/settings';
+import { CARD_PHOTOS, TAG_FILTER_MODES, THEMES } from '../../domain/model/settings';
 import type { SettingsStore } from '../../domain/ports/settings-store';
 
 const THEME_KEY = 'theme';
 const SWIPE_KEY = 'swipeBetweenCards';
 const PHOTOS_KEY = 'cardPhotos';
+const TAG_FILTER_KEY = 'tagFilterMode';
 
 /** Settings in Android's SharedPreferences (localStorage in the browser) via `@capacitor/preferences`. */
 export class PreferencesSettingsStore implements SettingsStore {
@@ -37,5 +38,14 @@ export class PreferencesSettingsStore implements SettingsStore {
 
   async setCardPhotos(display: CardPhotos): Promise<void> {
     await this.preferences.set({ key: PHOTOS_KEY, value: display });
+  }
+
+  async tagFilterMode(): Promise<TagFilterMode> {
+    const { value } = await this.preferences.get({ key: TAG_FILTER_KEY });
+    return TAG_FILTER_MODES.find((mode) => mode === value) ?? 'single';
+  }
+
+  async setTagFilterMode(mode: TagFilterMode): Promise<void> {
+    await this.preferences.set({ key: TAG_FILTER_KEY, value: mode });
   }
 }

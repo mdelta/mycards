@@ -210,7 +210,7 @@ export class CardDetailPage implements ViewWillEnter, ViewWillLeave, AfterViewIn
 
   /** Uses the filtered list; falls back to all cards if this card no longer matches the filter. */
   private async positionOf(id: string): Promise<ListPosition | undefined> {
-    let ids = (await this.cardService.list(this.filter.query(), this.filter.tagId())).map((card) => card.id);
+    let ids = (await this.cardService.list(this.filter.query(), this.filter.tagIds())).map((card) => card.id);
     if (!ids.includes(id)) {
       ids = (await this.cardService.list()).map((card) => card.id);
     }

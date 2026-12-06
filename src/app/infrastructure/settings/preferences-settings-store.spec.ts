@@ -47,4 +47,14 @@ describe('PreferencesSettingsStore', () => {
     await store.setCardPhotos('hidden');
     expect(await store.cardPhotos()).toBe('hidden');
   });
+
+  it('filters by one tag by default and keeps the choice', async () => {
+    expect(await store.tagFilterMode()).toBe('single');
+
+    await store.setTagFilterMode('all');
+    expect(await store.tagFilterMode()).toBe('all');
+
+    await store.setTagFilterMode('single');
+    expect(await store.tagFilterMode()).toBe('single');
+  });
 });
