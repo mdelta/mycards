@@ -97,6 +97,7 @@ export class CardEditorPage implements OnInit, ViewDidEnter {
   private readonly actionSheets = inject(ActionSheetController);
   private readonly toasts = inject(ToastController);
   private readonly modals = inject(ModalController);
+  private pendingTags: Promise<void> = Promise.resolve();
   private readonly photoService = inject(PhotoService);
   private readonly transloco = inject(TranslocoService);
   private readonly telemetry = inject(TELEMETRY);
@@ -267,6 +268,11 @@ export class CardEditorPage implements OnInit, ViewDidEnter {
 
   /** Opens the tag picker; creates the new tags it returns and assigns the chosen ones (F-19). */
   async addTags(): Promise<void> {
+    this.pendingTags = this.pickTags();
+    await this.pendingTags;
+  }
+
+  private async pickTags(): Promise<void> {
     const modal = await this.modals.create({
       component: TagPickerComponent,
       componentProps: { tags: this.tags(), selected: this.form.controls.tagIds.value },
@@ -286,6 +292,8 @@ export class CardEditorPage implements OnInit, ViewDidEnter {
   }
 
   async save(): Promise<void> {
+    // Saving right after "Done" must include the tags the picker is still creating.
+    await this.pendingTags;
     const draft = { ...toDraft(this.form.getRawValue(), this.websites()), photos: this.photos() };
     const id = this.id();
     try {

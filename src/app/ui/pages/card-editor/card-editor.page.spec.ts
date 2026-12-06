@@ -439,6 +439,20 @@ describe('CardEditorPage', () => {
       expect(page.form.controls.tagIds.value).toEqual([created.id]);
     });
 
+    it('saves the tags the picker is still creating', async () => {
+      await setUp('c1');
+      await vi.waitFor(() => expect(page.tags()).toHaveLength(1));
+      pickerRole = 'confirm';
+      pickerData = { tagIds: ['t1'], newNames: ['Drugstore'] };
+
+      const adding = page.addTags();
+      await page.save();
+      await adding;
+
+      const drugstore = page.tags().find((tag) => tag.name === 'Drugstore')!;
+      expect((await repository.findById('c1'))?.tagIds).toEqual(['t1', drugstore.id]);
+    });
+
     it('keeps the tags when the picker is cancelled', async () => {
       await setUp('c1');
       pickerRole = 'cancel';
