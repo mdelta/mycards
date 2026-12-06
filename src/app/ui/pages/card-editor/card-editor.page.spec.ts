@@ -453,6 +453,19 @@ describe('CardEditorPage', () => {
       expect((await repository.findById('c1'))?.tagIds).toEqual(['t1', drugstore.id]);
     });
 
+    it('still saves after creating a tag failed', async () => {
+      await setUp('c1');
+      pickerRole = 'confirm';
+      pickerData = { tagIds: [], newNames: ['Drugstore'] };
+      vi.spyOn(TestBed.inject(CardService), 'ensureTag').mockRejectedValueOnce(new Error('disk full'));
+
+      await expect(page.addTags()).rejects.toThrow('disk full');
+      page.form.controls.storeName.setValue('Bakery 2');
+      await page.save();
+
+      expect((await repository.findById('c1'))?.storeName).toBe('Bakery 2');
+    });
+
     it('keeps the tags when the picker is cancelled', async () => {
       await setUp('c1');
       pickerRole = 'cancel';

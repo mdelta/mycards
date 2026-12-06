@@ -268,8 +268,10 @@ export class CardEditorPage implements OnInit, ViewDidEnter {
 
   /** Opens the tag picker; creates the new tags it returns and assigns the chosen ones (F-19). */
   async addTags(): Promise<void> {
-    this.pendingTags = this.pickTags();
-    await this.pendingTags;
+    const picking = this.pickTags();
+    // A failed tag creation is reported by addTags() and must not block later saves.
+    this.pendingTags = picking.catch(() => undefined);
+    await picking;
   }
 
   private async pickTags(): Promise<void> {
