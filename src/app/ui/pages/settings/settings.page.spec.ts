@@ -293,7 +293,8 @@ describe('SettingsPage', () => {
     const url = launcher.open.mock.lastCall?.[0] ?? '';
     expect(url).toMatch(/^mailto:app-mycards@orisian\.de\?subject=MyCards%20feedback&body=/);
     const body = decodeURIComponent(url.split('body=')[1]);
-    expect(body).toContain('App version: 1.0 (1)\nAndroid version: 14');
+    expect(body).toContain('App version: 1.0 (1)\r\nAndroid version: 14');
+    expect(body).not.toMatch(/[^\r]\n/);
 
     sheetRole = 'github';
     await fixture.componentInstance.contact();

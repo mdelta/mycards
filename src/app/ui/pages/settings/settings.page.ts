@@ -167,14 +167,14 @@ export class SettingsPage {
     }
   }
 
-  /** The versions are visible in the new email, so the user can delete them before sending. */
+  /** The versions are visible in the new email, so the user can delete them; line breaks are CRLF (RFC 6068). */
   private async contactMailUrl(): Promise<string> {
     const subject = this.transloco.translate('settings.help.contactSubject');
     const body = this.transloco.translate('settings.help.contactBody', {
       appVersion: this.version() ?? this.transloco.translate('settings.about.versionBrowser'),
       androidVersion: (await this.appInfo.androidVersion()) ?? '–',
     });
-    return `mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+    return `mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body.replace(/\r?\n/g, '\r\n'))}`;
   }
 
   private async open(url: string): Promise<void> {
