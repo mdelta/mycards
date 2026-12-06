@@ -206,6 +206,9 @@ describe('SentryReportSender', () => {
       barcodeTypes: { QR_CODE: 2 },
       tags: 0,
       photos: 0,
+      cardsWithBalance: 0,
+      cardsWithExpiry: 0,
+      cardsWithValidFrom: 0,
       features: {
         scan: 1,
         addManually: 0,

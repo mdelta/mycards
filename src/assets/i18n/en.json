@@ -283,7 +283,7 @@
       },
       "usageDataConsent": {
         "header": "Send usage data?",
-        "message": "Once a week, MyCards sends a summary to Sentry (sentry.io, EU data region):\n• number of cards, cards per barcode type, number of tags and photos\n• how often you scanned, added, showed, exported and imported cards\n• app version, Android version and phone model\n\nNo card content and no IP address are sent. You can see every report under \"Sent data\"."
+        "message": "Once a week, MyCards sends a summary to Sentry (sentry.io, EU data region):\n• number of cards, cards per barcode type, number of tags and photos\n• number of cards with a balance, with an expiry date and with a valid-from date\n• how often you scanned, added, showed, exported and imported cards\n• app version, Android version and phone model\n\nNo card content and no IP address are sent. You can see every report under \"Sent data\"."
       }
     }
   },

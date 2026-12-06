@@ -52,8 +52,21 @@ describe('TelemetryService', () => {
     store = new FakeStore();
     repository = new InMemoryCardRepository(
       [
-        aCard({ id: '1', storeName: 'Coffee Corner', barcodeType: 'QR_CODE', photos: [{ id: 'p', role: 'front' }] }),
-        aCard({ id: '2', storeName: 'Book Shop', barcodeType: 'QR_CODE' }),
+        aCard({
+          id: '1',
+          storeName: 'Coffee Corner',
+          barcodeType: 'QR_CODE',
+          photos: [{ id: 'p', role: 'front' }],
+          balance: 0,
+          expiry: '2027-01-31',
+        }),
+        aCard({
+          id: '2',
+          storeName: 'Book Shop',
+          barcodeType: 'QR_CODE',
+          validFrom: '2026-01-01',
+          expiry: '2026-12-31',
+        }),
         aCard({ id: '3', storeName: 'Bakery', barcodeType: undefined }),
       ],
       [{ id: 't', name: 'Food' }],
@@ -147,6 +160,9 @@ describe('TelemetryService', () => {
       barcodeTypes: { QR_CODE: 2, NONE: 1 },
       tags: 1,
       photos: 1,
+      cardsWithBalance: 1,
+      cardsWithExpiry: 2,
+      cardsWithValidFrom: 1,
       features: {
         scan: 2,
         addManually: 0,
