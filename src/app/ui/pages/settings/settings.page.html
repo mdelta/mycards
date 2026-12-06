@@ -93,6 +93,12 @@
           <p>{{ t('help.manualHint') }}</p>
         </ion-label>
       </ion-item>
+      <ion-item [button]="true" [detail]="true" (click)="contact()" data-testid="contact">
+        <ion-label>
+          {{ t('help.contact') }}
+          <p>{{ t('help.contactHint') }}</p>
+        </ion-label>
+      </ion-item>
 
       <ion-list-header>{{ t('about.header') }}</ion-list-header>
       <ion-item [button]="true" [detail]="true" (click)="openSourceCode()">

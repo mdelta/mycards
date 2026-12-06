@@ -146,7 +146,8 @@ Requested by the product owner and clarified before the release step.
 | R-4 | Settings page              | [DECIDED] Theme (system, light, dark), the two switches and "Sent data" (R-1, R-3), privacy notes, source code link, licenses incl. third-party licenses, app version. Privacy policy also on a public page (GitHub Pages), as Google Play requires a URL. |
 | R-5 | App logo                   | [DECIDED] Devin drafts three SVG concepts; the PO picks one; then adaptive icon (incl. monochrome layer), legacy launcher icons, 512 px Play icon and feature graphic.                                                                                     |
 | R-6 | Play store text            | [DECIDED] English, factual and friendly; short (≤ 80 characters) and full description (≤ 4000 characters); drafted after R-1 to R-5 are built so it matches the app.                                                                                       |
-| R-7 | User manual                | [DECIDED] ADR-0019: English, one page `docs/manual.md` on GitHub Pages; Settings links to it and opens the browser (not shown in the app). Screenshots are added by the PO later. |
+| R-7 | User manual                | [DECIDED] ADR-0019: English, one page `docs/manual.md` on GitHub Pages; Settings links to it and opens the browser (not shown in the app). Screenshots are added by the PO later.                                                                          |
+| R-8 | Contact developer          | [DECIDED] ADR-0019: Settings → Help → "Contact developer" asks: email to app-mycards@orisian.de or GitHub issues. The email has the subject "MyCards feedback" and the app and Android version filled in.                                                  |
 
 ### Step R-A – Settings page and privacy notes (R-4)
 
@@ -213,7 +214,7 @@ Requested by the product owner and clarified before the release step.
 - [DECIDED] (PO 2026-12-02): groups Card (store name, card ID, barcode type, barcode value),
   Appearance, Tags, Quick access (favorite, show on lock screen), Photos, Links, More details
   (note, validity, balance). Required fields (store name, card ID) have a red asterisk and the form
-  starts with a "* Required" note. The icon picker starts with a "From the card" row (first letter,
+  starts with a "\* Required" note. The icon picker starts with a "From the card" row (first letter,
   own image), then a divider and the built-in icons.
 - Long switch labels wrap instead of being cut off, e.g. Settings → "Swipe between cards".
 
@@ -227,6 +228,16 @@ Requested by the product owner and clarified before the release step.
   mode); the favorite star uses `CardService.setFavorite`, so the card moves to the end of its new
   group (ADR-0021). No data model or backup change.
 - Built and tested on the emulator after step R-G.
+
+### Step R-I – Contact developer (R-8; ADR-0019)
+
+- [DECIDED] (PO 2026-12-03): row "Contact developer" in Settings → Help, below "User manual", with
+  the hint "Report bugs, give feedback, suggest improvements or get help". It opens a choice:
+  "Send email" (mailto app-mycards@orisian.de, subject "MyCards feedback", app and Android version in
+  the body, visible and deletable) or "GitHub issues". The Android version comes from the WebView
+  (client hints, else the user agent), without a new library.
+- The manual's Contact section keeps pointing to GitHub issues only. The privacy policy says how
+  contact messages are used.
 
 ### Step 10 – Release (N-01, N-03; ADR-0008, ADR-0020)
 
