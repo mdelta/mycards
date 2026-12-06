@@ -113,6 +113,10 @@ Tags group your cards, for example "Groceries" or "Travel". Add tags in the edit
 section; type a name under **New tag** to create one. Below the search bar, tap a tag to show only
 its cards, and tap it again to show all cards.
 
+To combine tags, choose Settings → Card list → **Tag filter** → **Several tags**. Then each tap
+turns a tag on or off, and the list shows only cards that have all selected tags, for example
+"Groceries" and "Organic". Changing this setting clears the selected tags.
+
 ## Card details
 
 All of these are optional. Add them in the card's editor. The editor shows the most important
@@ -206,6 +210,7 @@ depends on your phone's backup settings. An export file is still the safest back
 Tap the settings button (gear) in the toolbar.
 
 - **Appearance:** the theme: system default, light or dark.
+- **Card list:** filter by one tag at a time or by several tags.
 - **Card screen:** turn swiping between cards on or off, and choose how front and back photos
   are shown.
 - **Lock screen:** add the lock-screen tile.
@@ -215,7 +220,7 @@ Tap the settings button (gear) in the toolbar.
 - **Help:** this manual, and **Contact developer** to write to the developer by email or on GitHub.
 - **About:** the source code, the licenses and the app version.
 
-<!-- TODO screenshot: settings.png – Settings screen with the Appearance, Card screen, Lock screen, Privacy, Help and About groups -->
+<!-- TODO screenshot: settings.png – Settings screen with the Appearance, Card list, Card screen, Lock screen, Privacy, Help and About groups -->
 
 ## Troubleshooting
 

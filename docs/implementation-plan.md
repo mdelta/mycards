@@ -252,6 +252,12 @@ Requested by the product owner and clarified before the release step.
   directly. New cards open with the cursor in the store name, for scanned and typed cards alike.
 - Manual: "Scan a card" and "Add a card by hand" start from "+".
 
+### Step R-M – Tag filter with several tags (F-20; ADR-0021)
+
+- [DECIDED] (PO 2026-12-06): Settings → "Card list" → "Tag filter": "One tag" (default, as today) or
+  "Several tags", which shows only cards with all selected tags. Changing the setting clears the
+  selection; no "Clear" chip.
+
 ### Step 10 – Release (N-01, N-03; ADR-0008, ADR-0020)
 
 - Answer Q-14 (tooling, tracks, trigger), signing with the upload key from GitHub Secrets,

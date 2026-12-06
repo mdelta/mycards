@@ -230,6 +230,14 @@
       "light": "Light",
       "dark": "Dark"
     },
+    "cardList": {
+      "header": "Card list",
+      "tagFilter": "Tag filter",
+      "tagFilterModes": {
+        "single": "One tag",
+        "all": "Several tags (cards with all of them)"
+      }
+    },
     "cardScreen": {
       "header": "Card screen",
       "swipe": "Swipe between cards",

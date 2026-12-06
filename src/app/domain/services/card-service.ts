@@ -34,8 +34,8 @@ export class CardService {
     private readonly ids: IdGenerator,
   ) {}
 
-  async list(query = '', tagId?: string): Promise<Card[]> {
-    return filterCards(await this.repository.findAll(), query, tagId).sort(compareCards);
+  async list(query = '', tagIds: readonly string[] = []): Promise<Card[]> {
+    return filterCards(await this.repository.findAll(), query, tagIds).sort(compareCards);
   }
 
   /** Tags in use, sorted by name (F-07). */

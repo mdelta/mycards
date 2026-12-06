@@ -7,14 +7,15 @@ import { Injectable, signal } from '@angular/core';
 @Injectable({ providedIn: 'root' })
 export class CardListFilter {
   readonly query = signal('');
-  readonly tagId = signal<string | undefined>(undefined);
+  /** Selected tags; a card must have all of them (F-20). In `single` mode at most one. */
+  readonly tagIds = signal<readonly string[]>([]);
 
   get active(): boolean {
-    return !!this.query().trim() || this.tagId() !== undefined;
+    return !!this.query().trim() || this.tagIds().length > 0;
   }
 
   clear(): void {
     this.query.set('');
-    this.tagId.set(undefined);
+    this.tagIds.set([]);
   }
 }

@@ -39,10 +39,11 @@ import {
 
 import type { Card, Tag } from '../../../domain/model/card';
 import { photoOf } from '../../../domain/model/photo';
+import type { TagFilterMode } from '../../../domain/model/settings';
 import { ScannerNotReadyError } from '../../../domain/ports/barcode-scanner';
 import { filterCards } from '../../../domain/services/card-filter';
 import { CardService } from '../../../domain/services/card-service';
-import { BARCODE_SCANNER, TELEMETRY } from '../../../infrastructure/providers';
+import { BARCODE_SCANNER, SETTINGS_STORE, TELEMETRY } from '../../../infrastructure/providers';
 import { CardAvatarComponent } from '../../components/card-avatar/card-avatar.component';
 import { PhotoUrlPipe } from '../../photo-url.pipe';
 import { CardListFilter } from '../../state/card-list-filter';
@@ -92,13 +93,15 @@ export class HomePage implements ViewWillEnter {
   readonly scanner = inject(BARCODE_SCANNER);
   private readonly telemetry = inject(TELEMETRY);
   private readonly filter = inject(CardListFilter);
+  private readonly settings = inject(SETTINGS_STORE);
 
   readonly cards = signal<Card[]>([]);
   readonly loaded = signal(false);
   readonly tags = signal<Tag[]>([]);
   readonly query = this.filter.query;
-  readonly selectedTag = this.filter.tagId;
-  readonly visibleCards = computed(() => filterCards(this.cards(), this.query(), this.selectedTag()));
+  readonly selectedTags = this.filter.tagIds;
+  readonly tagFilterMode = signal<TagFilterMode>('single');
+  readonly visibleCards = computed(() => filterCards(this.cards(), this.query(), this.selectedTags()));
   readonly sorting = signal(false);
   readonly favorites = computed(() => this.cards().filter((card) => card.favorite));
   readonly otherCards = computed(() => this.cards().filter((card) => !card.favorite));
@@ -108,11 +111,17 @@ export class HomePage implements ViewWillEnter {
   }
 
   async ionViewWillEnter(): Promise<void> {
-    const [cards, tags] = await Promise.all([this.cardService.list(), this.cardService.listTags()]);
+    const [cards, tags, mode] = await Promise.all([
+      this.cardService.list(),
+      this.cardService.listTags(),
+      this.settings.tagFilterMode(),
+    ]);
     this.cards.set(cards);
     this.tags.set(tags);
-    if (!tags.some((tag) => tag.id === this.selectedTag())) {
-      this.selectedTag.set(undefined);
+    this.tagFilterMode.set(mode);
+    const known = new Set(tags.map((tag) => tag.id));
+    if (this.selectedTags().some((id) => !known.has(id))) {
+      this.selectedTags.update((ids) => ids.filter((id) => known.has(id)));
     }
     this.loaded.set(true);
   }
@@ -144,8 +153,18 @@ export class HomePage implements ViewWillEnter {
     }
   }
 
+  isTagSelected(id: string): boolean {
+    return this.selectedTags().includes(id);
+  }
+
+  /** `single`: the tapped tag replaces the selection; `all`: each tap adds or removes a tag (F-20). */
   toggleTag(id: string): void {
-    this.selectedTag.update((selected) => (selected === id ? undefined : id));
+    this.selectedTags.update((ids) => {
+      if (ids.includes(id)) {
+        return ids.filter((other) => other !== id);
+      }
+      return this.tagFilterMode() === 'all' ? [...ids, id] : [id];
+    });
   }
 
   onSearch(event: CustomEvent<{ value?: string | null }>): void {

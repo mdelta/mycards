@@ -24,10 +24,11 @@ import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import { addIcons } from 'ionicons';
 import { logoGithub, mailOutline } from 'ionicons/icons';
 
-import type { CardPhotos, Theme } from '../../../domain/model/settings';
-import { CARD_PHOTOS, THEMES } from '../../../domain/model/settings';
+import type { CardPhotos, TagFilterMode, Theme } from '../../../domain/model/settings';
+import { CARD_PHOTOS, TAG_FILTER_MODES, THEMES } from '../../../domain/model/settings';
 import type { TelemetryConsent } from '../../../domain/model/telemetry';
 import { APP_INFO, EXTERNAL_LAUNCHER, LOCK_SCREEN, SETTINGS_STORE, TELEMETRY } from '../../../infrastructure/providers';
+import { CardListFilter } from '../../state/card-list-filter';
 import { ThemeService } from '../../theme.service';
 
 export const SOURCE_CODE_URL = 'https://github.com/mdelta/mycards';
@@ -36,7 +37,7 @@ export const ISSUES_URL = 'https://github.com/mdelta/mycards/issues';
 export const CONTACT_EMAIL = 'app-mycards@orisian.de';
 
 /**
- * App settings in groups: appearance, card screen, lock screen, privacy, help, about
+ * App settings in groups: appearance, card list, card screen, lock screen, privacy, help, about
  * (R-4, R-7, R-8, ADR-0019).
  */
 @Component({
@@ -79,10 +80,14 @@ export class SettingsPage {
   readonly swipeBetweenCards = signal(true);
   readonly cardPhotoOptions = CARD_PHOTOS;
   readonly cardPhotos = signal<CardPhotos>('inline');
+  private readonly filter = inject(CardListFilter);
+  readonly tagFilterModes = TAG_FILTER_MODES;
+  readonly tagFilterMode = signal<TagFilterMode>('single');
 
   constructor() {
     void this.settings.swipeBetweenCards().then((enabled) => this.swipeBetweenCards.set(enabled));
     void this.settings.cardPhotos().then((display) => this.cardPhotos.set(display));
+    void this.settings.tagFilterMode().then((mode) => this.tagFilterMode.set(mode));
     addIcons({ logoGithub, mailOutline });
     void this.appInfo.version().then((version) => this.version.set(version));
     if (this.telemetry.available) {
@@ -102,6 +107,16 @@ export class SettingsPage {
   async onCardPhotos(event: CustomEvent<{ value: CardPhotos }>): Promise<void> {
     this.cardPhotos.set(event.detail.value);
     await this.settings.setCardPhotos(event.detail.value);
+  }
+
+  /** Changing the mode clears the tags selected in the card list, so all cards show (F-20). */
+  async onTagFilterMode(event: CustomEvent<{ value: TagFilterMode }>): Promise<void> {
+    if (event.detail.value === this.tagFilterMode()) {
+      return;
+    }
+    this.tagFilterMode.set(event.detail.value);
+    this.filter.tagIds.set([]);
+    await this.settings.setTagFilterMode(event.detail.value);
   }
 
   /** Turning a switch on first shows which data is sent (ADR-0018). */

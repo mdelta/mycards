@@ -5,9 +5,10 @@ import { ActionSheetController, AlertController, ToastController } from '@ionic/
 import { TranslocoTestingModule } from '@jsverse/transloco';
 
 import en from '../../../../assets/i18n/en.json';
-import type { CardPhotos, Theme } from '../../../domain/model/settings';
+import type { CardPhotos, TagFilterMode, Theme } from '../../../domain/model/settings';
 import type { TelemetryConsent } from '../../../domain/model/telemetry';
 import { APP_INFO, EXTERNAL_LAUNCHER, LOCK_SCREEN, SETTINGS_STORE, TELEMETRY } from '../../../infrastructure/providers';
+import { CardListFilter } from '../../state/card-list-filter';
 
 import { MANUAL_URL, SOURCE_CODE_URL, SettingsPage } from './settings.page';
 
@@ -16,6 +17,7 @@ describe('SettingsPage', () => {
   let stored: Theme;
   let swipe: boolean;
   let photos: CardPhotos;
+  let tagMode: TagFilterMode;
   let version: string | undefined;
   const launcher = { open: vi.fn(async (_url: string) => true) };
   const toastController = { create: vi.fn(async () => ({ present: vi.fn() })) };
@@ -54,6 +56,8 @@ describe('SettingsPage', () => {
             setSwipeBetweenCards: async (enabled: boolean) => (swipe = enabled),
             cardPhotos: async () => photos,
             setCardPhotos: async (display: CardPhotos) => (photos = display),
+            tagFilterMode: async () => tagMode,
+            setTagFilterMode: async (mode: TagFilterMode) => (tagMode = mode),
           },
         },
         { provide: APP_INFO, useValue: { version: async () => version, androidVersion: async () => '14' } },
@@ -80,6 +84,7 @@ describe('SettingsPage', () => {
     stored = 'system';
     swipe = true;
     photos = 'inline';
+    tagMode = 'single';
     version = '1.0 (1)';
     alertRole = 'confirm';
     telemetry = {
@@ -156,13 +161,13 @@ describe('SettingsPage', () => {
 
   it('shows the groups in order, with lock screen and reports only where available', async () => {
     await create();
-    expect(headers()).toEqual(['Appearance', 'Card screen', 'Privacy', 'Help', 'About']);
+    expect(headers()).toEqual(['Appearance', 'Card list', 'Card screen', 'Privacy', 'Help', 'About']);
 
     TestBed.resetTestingModule();
     telemetry.available = true;
     lockScreen.available = true;
     await create();
-    expect(headers()).toEqual(['Appearance', 'Card screen', 'Lock screen', 'Privacy', 'Help', 'About']);
+    expect(headers()).toEqual(['Appearance', 'Card list', 'Card screen', 'Lock screen', 'Privacy', 'Help', 'About']);
     const order = ['Privacy', 'Send crash reports', 'Sent data', 'Privacy policy', 'Help'].map((label) =>
       text().indexOf(label),
     );
@@ -282,6 +287,22 @@ describe('SettingsPage', () => {
 
     expect(photos).toBe('button');
     expect(select().value).toBe('button');
+  });
+
+  it('chooses the tag filter of the card list, one tag by default, and clears the selected tags', async () => {
+    await create();
+    const select = (): HTMLIonSelectElement => fixture.nativeElement.querySelector('[data-testid="tag-filter-mode"]');
+    expect(select().value).toBe('single');
+    expect(select().label).toBe('Tag filter');
+    const filter = TestBed.inject(CardListFilter);
+    filter.tagIds.set(['t1']);
+
+    await fixture.componentInstance.onTagFilterMode(new CustomEvent('ionChange', { detail: { value: 'all' } }));
+    fixture.detectChanges();
+
+    expect(tagMode).toBe('all');
+    expect(select().value).toBe('all');
+    expect(filter.tagIds()).toEqual([]);
   });
 
   it('contacts the developer by email with the versions filled in, or via GitHub issues', async () => {

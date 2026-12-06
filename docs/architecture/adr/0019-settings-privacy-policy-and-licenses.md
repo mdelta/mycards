@@ -23,7 +23,7 @@ libraries (ML Kit, AndroidX, SQLCipher etc.), which Angular's license list doesn
 - [DECIDED] **Settings in `@capacitor/preferences`** (MIT, no permissions), separate from card data.
   Settings are **not** part of MyCards or Catima exports. Android Auto Backup still includes them.
 - [DECIDED] **Groups (PO 2026-12-01),** each with a header, in this order: **Appearance** (theme),
-  **Card screen** (swipe between cards), **Lock screen** (add tile; Android only), **Privacy** (crash
+  **Card list** (tag filter, ADR-0021), **Card screen** (swipe between cards), **Lock screen** (add tile; Android only), **Privacy** (crash
   report and usage data switches and "Sent data", only in builds with a Sentry DSN; privacy policy),
   **Help** (user manual, contact developer), **About** (source code, licenses, version).
 - [DECIDED] **Theme:** system (default), light or dark, via Ionic's `ion-palette-dark` class;
