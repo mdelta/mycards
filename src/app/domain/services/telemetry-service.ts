@@ -112,6 +112,9 @@ export class TelemetryService {
       barcodeTypes,
       tags: tags.length,
       photos: cards.reduce((sum, card) => sum + card.photos.length, 0),
+      cardsWithBalance: cards.filter((card) => card.balance != null).length,
+      cardsWithExpiry: cards.filter((card) => card.expiry).length,
+      cardsWithValidFrom: cards.filter((card) => card.validFrom).length,
       features: Object.fromEntries(USAGE_FEATURES.map((f) => [f, counts[f] ?? 0])) as UsageSummary['features'],
     };
   }

@@ -72,8 +72,9 @@ IP addresses.
   content, quoted text and longer numbers removed; where in the app's code the error happened; app
   version, Android version, phone model and manufacturer.
 - **Usage data:** once a week: number of cards, cards per barcode type, number of tags and photos,
-  how often you scanned, added, showed, exported and imported cards; app version, Android version,
-  phone model and manufacturer.
+  number of cards with a balance, with an expiry date and with a valid-from date; how often you
+  scanned, added, showed, exported and imported cards; app version, Android version, phone model and
+  manufacturer.
 
 Never sent: store names, card IDs, barcode values, notes, photos, tag names, websites or any other
 card content, and no account or advertising identifier. Every report MyCards sends is kept on your

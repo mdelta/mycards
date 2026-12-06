@@ -1,7 +1,7 @@
 # ADR-0018: Opt-in crash reports and usage data via Sentry
 
 - Status: accepted
-- Date: 2026-11-23, implementation details 2026-11-26
+- Date: 2026-11-23, implementation details 2026-11-26, card field counts 2026-12-06
 - arc42 reference: 1.2, 3.2, 8, 11
 
 ## Context
@@ -28,8 +28,9 @@ device. Users must know what is sent and should be able to see it.
   project).
 - **Crash reports:** error message, stack trace, app version, Android version, device model.
 - **Usage data:** at most one summary per week with app version, Android version, device model,
-  number of cards, cards per barcode type, number of tags and photos, and which features were used
-  (e.g. scan, export, Catima import), as counts.
+  number of cards, cards per barcode type, number of tags and photos, number of cards with a
+  balance, with an expiry date and with a valid-from date (PO 2026-12-06), and which features were
+  used (e.g. scan, export, Catima import), as counts.
 - **Visible to the user:** the app keeps a local copy of every report it sends and shows it under
   Settings → "Sent data".
 - Nothing is sent and the Sentry SDK is not started while both switches are off.
@@ -53,10 +54,11 @@ device. Users must know what is sent and should be able to see it.
   (≥ 3 characters, ignoring case), quoted text and numbers with ≥ 4 digits in error messages, and
   cuts them at 500 characters. If the cards can't be read, the messages are removed.
 - **Usage summary:** one Sentry info event per week, counts only: cards, cards per barcode type,
-  tags, photos and uses of scan, add manually, show card, MyCards/Catima export and MyCards/Catima
-  import. Counting only runs while usage data is on; turning it on starts a new, empty week. The
-  check runs at app start and whenever the app returns to the foreground. The week ends only when
-  Sentry accepted the summary; otherwise it is sent again at the next check.
+  tags, photos, cards with a balance, with an expiry date and with a valid-from date (no values),
+  and uses of scan, add manually, show card, MyCards/Catima export and MyCards/Catima import.
+  Counting only runs while usage data is on; turning it on starts a new, empty week. The check runs
+  at app start and whenever the app returns to the foreground. The week ends only when Sentry
+  accepted the summary; otherwise it is sent again at the next check.
 - **"Sent data":** the final event, exactly as sent, is stored locally once Sentry accepted it
   (newest 20) with
   `@capacitor/preferences`, like the consent and the counters. None of this is exported.

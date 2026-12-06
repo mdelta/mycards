@@ -140,7 +140,7 @@ Requested by the product owner and clarified before the release step.
 
 | #   | Feature                    | Decision                                                                                                                                                                                                                                                   |
 | --- | -------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| R-1 | Opt-in usage data (Sentry) | [DECIDED] ADR-0018: Sentry on sentry.io, EU region; own switch, off by default; weekly summary of counts (cards, barcode types, tags, photos, used features), no card content; sent reports visible in the app.                                            |
+| R-1 | Opt-in usage data (Sentry) | [DECIDED] ADR-0018: Sentry on sentry.io, EU region; own switch, off by default; weekly summary of counts (cards, barcode types, tags, photos, cards with balance/expiry/valid-from, used features), no card content; sent reports visible in the app.      |
 | R-2 | "Buy me a coffee"          | [DEFERRED] Skipped for now (PO). Google Play's payments policy requires Play Billing for payments in the app and forbids in-app links to other payment methods, except tax-exempt donations.                                                               |
 | R-3 | Opt-in crash reports       | [DECIDED] ADR-0018: same Sentry setup as R-1, separate switch, off by default; errors of the app's own code only (no native crashes, PO 2026-11-26).                                                                                                       |
 | R-4 | Settings page              | [DECIDED] Theme (system, light, dark), the two switches and "Sent data" (R-1, R-3), privacy notes, source code link, licenses incl. third-party licenses, app version. Privacy policy also on a public page (GitHub Pages), as Google Play requires a URL. |
@@ -238,6 +238,12 @@ Requested by the product owner and clarified before the release step.
   (client hints, else the user agent), without a new library.
 - The manual's Contact section keeps pointing to GitHub issues only. The privacy policy says how
   contact messages are used.
+
+### Step R-J – Usage data: cards with balance and dates (R-1; ADR-0018)
+
+- [DECIDED] (PO 2026-12-06): the weekly usage summary also counts cards with a balance, cards with
+  an expiry date and cards with a valid-from date (two separate date counts). Counts only, no values.
+- Privacy policy lists the new counts.
 
 ### Step 10 – Release (N-01, N-03; ADR-0008, ADR-0020)
 

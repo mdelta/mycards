@@ -28,6 +28,9 @@ export interface UsageSummary {
   barcodeTypes: Record<string, number>;
   tags: number;
   photos: number;
+  cardsWithBalance: number;
+  cardsWithExpiry: number;
+  cardsWithValidFrom: number;
   features: Record<UsageFeature, number>;
 }
 
