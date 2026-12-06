@@ -252,6 +252,12 @@ Requested by the product owner and clarified before the release step.
   directly. New cards open with the cursor in the store name, for scanned and typed cards alike.
 - Manual: "Scan a card" and "Add a card by hand" start from "+".
 
+### Step R-L – Assign existing tags from a filtered list (F-19; ADR-0024)
+
+- [DECIDED] (PO 2026-12-06): the tag row in the editor ("Add tags") opens a dialog with a name field
+  and all tags as checkboxes, filtered by the typed name; an unknown name can be created there. The
+  multi-select stays. Changes apply on "Done".
+
 ### Step R-M – Tag filter with several tags (F-20; ADR-0021)
 
 - [DECIDED] (PO 2026-12-06): Settings → "Card list" → "Tag filter": "One tag" (default, as today) or

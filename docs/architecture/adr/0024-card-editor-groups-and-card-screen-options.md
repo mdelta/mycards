@@ -1,8 +1,8 @@
 # ADR-0024: Card editor groups and card screen options
 
 - Status: accepted
-- Date: 2026-12-02
-- arc42 reference: 1.1 (F-16, F-17), 5
+- Date: 2026-12-02, tag picker added 2026-12-06
+- arc42 reference: 1.1 (F-16, F-17, F-19), 5
 
 ## Context
 
@@ -48,6 +48,14 @@ All (a), PO decision 2026-12-02:
   exported.
 - Step R-G (editor, wrapping) and step R-H (card screen) are separate PRs, each tested on the
   emulator before the next.
+
+Tag picker (F-19, PO 2026-12-06):
+
+- The Tags group keeps the multi-select "Tags". The row below, renamed from "New tag" to
+  "Add tags", opens a dialog: a "Tag name" field, then all tags with checkboxes (assigned ones
+  checked), sorted A–Z. Typing filters the list (contains, ignoring case). If no tag has exactly
+  the typed name, a "Create tag "…"" row adds it as a new, checked tag.
+- Changes apply only on "Done"; new tags are created then, so "Cancel" leaves no unused tags.
 
 ## Consequences
 

@@ -31,6 +31,7 @@ Source: initial request by the product owner (2026-11-08).
 | F-16 | Card editor in groups by importance; required fields and the special icon choices are marked (ADR-0024) | Must      |
 | F-17 | Card screen: star to make a card a favorite; setting to show front/back photos directly, via a button or not at all (ADR-0024) | Must      |
 | F-18 | "+" is the only way to add a card and asks "Scan barcode" or "Enter manually"; a new card opens with the cursor in the store name (ADR-0017) | Must      |
+| F-19 | Card editor: "Add tags" opens a list of all tags with checkboxes, filtered by the typed name; a name no tag has yet can be created there (ADR-0024) | Must      |
 | F-20 | Settings → Card list → "Tag filter": "One tag" (default, as before) or "Several tags", where the list shows only cards with all selected tags (ADR-0021) | Must      |
 | F-08 | Show barcodes of cards marked "show on lock screen" without unlocking; swipe between them, in list order (favorites first) | Optional  |
 | N-01 | Android app, distributed via Google Play Store                                                        | Must      |

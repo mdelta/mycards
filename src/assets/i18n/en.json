@@ -30,6 +30,15 @@
     "sortFailed": "The new order could not be saved."
   },
   "cardEditor": {
+    "tagPicker": {
+      "title": "Add tags",
+      "name": "Tag name",
+      "create": "Create tag \"{{ name }}\"",
+      "done": "Done",
+      "cancel": "Cancel",
+      "empty": "No tags yet. Type a name to create one.",
+      "noMatch": "No tags match."
+    },
     "newTitle": "New card",
     "editTitle": "Edit card",
     "save": "Save",
@@ -58,8 +67,7 @@
       "icon": "Icon",
       "iconLetter": "First letter",
       "tags": "Tags",
-      "newTag": "New tag",
-      "newTagPlaceholder": "Tag name",
+      "addTags": "Add tags",
       "homepageUrl": "Homepage (https://…)",
       "shopSearchTerm": "Shop search term",
       "shopSearchTermHint": "Searched in your map app. Empty: the store name.",
