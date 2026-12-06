@@ -1,0 +1,62 @@
+<ng-container *transloco="let t; prefix: 'cardEditor.tagPicker'">
+  <ion-header>
+    <ion-toolbar>
+      <ion-buttons slot="start">
+        <ion-button (click)="cancel()">{{ t('cancel') }}</ion-button>
+      </ion-buttons>
+      <ion-title>{{ t('title') }}</ion-title>
+      <ion-buttons slot="end">
+        <ion-button strong (click)="done()" data-testid="tag-picker-done">{{ t('done') }}</ion-button>
+      </ion-buttons>
+    </ion-toolbar>
+  </ion-header>
+
+  <ion-content>
+    <ion-list>
+      <ion-item>
+        <ion-input
+          [label]="t('name')"
+          labelPlacement="floating"
+          [value]="query()"
+          (ionInput)="onInput($event)"
+          (keyup.enter)="create()"
+          data-testid="tag-picker-name"
+        />
+      </ion-item>
+      @if (creatableName(); as name) {
+        <ion-item button [detail]="false" (click)="create()" data-testid="tag-picker-create">
+          <ion-icon slot="start" name="add" aria-hidden="true" />
+          <ion-label>{{ t('create', { name }) }}</ion-label>
+        </ion-item>
+      }
+      @for (name of filteredNewNames(); track name) {
+        <ion-item data-testid="tag-picker-option">
+          <ion-checkbox [checked]="true" (ionChange)="removeNew(name)" justify="start" labelPlacement="end">
+            {{ name }}
+          </ion-checkbox>
+        </ion-item>
+      }
+      @for (tag of filteredTags(); track tag.id) {
+        <ion-item data-testid="tag-picker-option">
+          <ion-checkbox
+            [checked]="isSelected(tag)"
+            (ionChange)="toggle(tag, $event.detail.checked)"
+            justify="start"
+            labelPlacement="end"
+          >
+            {{ tag.name }}
+          </ion-checkbox>
+        </ion-item>
+      }
+      @if (!allTags().length && !newNames().length) {
+        <ion-text color="medium"
+          ><p class="ion-padding">{{ t('empty') }}</p></ion-text
+        >
+      } @else if (!filteredTags().length && !filteredNewNames().length && !creatableName()) {
+        <ion-text color="medium"
+          ><p class="ion-padding">{{ t('noMatch') }}</p></ion-text
+        >
+      }
+    </ion-list>
+  </ion-content>
+</ng-container>

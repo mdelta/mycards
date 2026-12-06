@@ -1,6 +1,13 @@
 import type { ComponentFixture } from '@angular/core/testing';
 import { TestBed } from '@angular/core/testing';
-import { ActionSheetController, AlertController, IonInput, NavController, ToastController } from '@ionic/angular';
+import {
+  ActionSheetController,
+  AlertController,
+  IonInput,
+  ModalController,
+  NavController,
+  ToastController,
+} from '@ionic/angular';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 
 import en from '../../../../assets/i18n/en.json';
@@ -10,6 +17,8 @@ import { InMemoryPhotoStore } from '../../../../testing/in-memory-photo-store';
 import { CardService } from '../../../domain/services/card-service';
 import { PhotoService } from '../../../domain/services/photo-service';
 import { CARD_REPOSITORY, PHOTO_STORE, cardServiceProvider } from '../../../infrastructure/providers';
+import type { TagPickerResult } from '../../components/tag-picker/tag-picker.component';
+import { TagPickerComponent } from '../../components/tag-picker/tag-picker.component';
 
 import { CardEditorPage } from './card-editor.page';
 
@@ -32,6 +41,14 @@ describe('CardEditorPage', () => {
     create: vi.fn(async (_options: { buttons: { text: string }[] }) => ({
       present: async () => undefined,
       onDidDismiss: async () => ({ data: sheetData }),
+    })),
+  };
+  let pickerRole: string;
+  let pickerData: TagPickerResult | undefined;
+  const modals = {
+    create: vi.fn(async (_options: unknown) => ({
+      present: async () => undefined,
+      onDidDismiss: async () => ({ role: pickerRole, data: pickerData }),
     })),
   };
   const toast = { present: vi.fn() };
@@ -59,6 +76,7 @@ describe('CardEditorPage', () => {
         { provide: AlertController, useValue: alertController },
         { provide: ActionSheetController, useValue: actionSheets },
         { provide: ToastController, useValue: toasts },
+        { provide: ModalController, useValue: modals },
         { provide: PhotoService, useValue: photoService },
         { provide: PHOTO_STORE, useValue: photoStore },
       ],
@@ -81,6 +99,7 @@ describe('CardEditorPage', () => {
     repository = new InMemoryCardRepository();
     photoStore = new InMemoryPhotoStore({ p1: new Uint8Array([0xff, 0xd8]) });
     sheetData = undefined;
+    pickerData = undefined;
     dismissData = undefined;
     vi.clearAllMocks();
   });
@@ -393,41 +412,42 @@ describe('CardEditorPage', () => {
       expect(page.websiteError()).toBe(false);
     });
 
-    it('creates a new tag and selects it', async () => {
+    it('opens the tag picker with all tags and the assigned ones', async () => {
       await setUp('c1');
-      dismissRole = 'confirm';
-      dismissData = { values: { name: ' Drugstore ' } };
+      await vi.waitFor(() => expect(page.tags()).toHaveLength(1));
+      pickerRole = 'cancel';
 
-      await page.addTag();
+      await page.addTags();
 
-      expect(page.tags().map((tag) => tag.name)).toEqual(['Drugstore', 'Food']);
-      const created = page.tags().find((tag) => tag.name === 'Drugstore')!;
-      expect(page.form.controls.tagIds.value).toEqual(['t1', created.id]);
-    });
-
-    it('selects an existing tag instead of creating a duplicate', async () => {
-      await setUp('c1');
-      page.form.controls.tagIds.setValue([]);
-      dismissRole = 'confirm';
-      dismissData = { values: { name: 'food' } };
-
-      await page.addTag();
-      await page.addTag();
-
-      expect(page.tags()).toEqual([{ id: 't1', name: 'Food' }]);
+      expect(modals.create).toHaveBeenCalledWith({
+        component: TagPickerComponent,
+        componentProps: { tags: [{ id: 't1', name: 'Food' }], selected: ['t1'] },
+      });
       expect(page.form.controls.tagIds.value).toEqual(['t1']);
     });
 
-    it('ignores a cancelled or empty new tag', async () => {
+    it('creates new tags and assigns the chosen ones', async () => {
       await setUp('c1');
-      dismissRole = 'cancel';
-      dismissData = { values: { name: 'Drugstore' } };
-      await page.addTag();
-      dismissRole = 'confirm';
-      dismissData = { values: { name: '  ' } };
-      await page.addTag();
+      await vi.waitFor(() => expect(page.tags()).toHaveLength(1));
+      pickerRole = 'confirm';
+      pickerData = { tagIds: [], newNames: ['Drugstore'] };
+
+      await page.addTags();
+
+      expect(page.tags().map((tag) => tag.name)).toEqual(['Drugstore', 'Food']);
+      const created = page.tags().find((tag) => tag.name === 'Drugstore')!;
+      expect(page.form.controls.tagIds.value).toEqual([created.id]);
+    });
+
+    it('keeps the tags when the picker is cancelled', async () => {
+      await setUp('c1');
+      pickerRole = 'cancel';
+      pickerData = { tagIds: [], newNames: ['Drugstore'] };
+
+      await page.addTags();
 
       expect(page.tags()).toHaveLength(1);
+      expect(page.form.controls.tagIds.value).toEqual(['t1']);
     });
   });
 

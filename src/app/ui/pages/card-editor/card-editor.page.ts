@@ -28,6 +28,7 @@ import {
   IonToggle,
   IonToolbar,
   NavController,
+  ModalController,
   ToastController,
 } from '@ionic/angular';
 import type { ViewDidEnter } from '@ionic/angular';
@@ -48,6 +49,8 @@ import { PhotoService } from '../../../domain/services/photo-service';
 import { TELEMETRY } from '../../../infrastructure/providers';
 import { CARD_ICONS, CARD_ICON_KEYS } from '../../card-icons';
 import { CardAvatarComponent } from '../../components/card-avatar/card-avatar.component';
+import type { TagPickerResult } from '../../components/tag-picker/tag-picker.component';
+import { TagPickerComponent } from '../../components/tag-picker/tag-picker.component';
 import { PhotoUrlPipe } from '../../photo-url.pipe';
 
 /**
@@ -93,6 +96,7 @@ export class CardEditorPage implements OnInit, ViewDidEnter {
   private readonly alerts = inject(AlertController);
   private readonly actionSheets = inject(ActionSheetController);
   private readonly toasts = inject(ToastController);
+  private readonly modals = inject(ModalController);
   private readonly photoService = inject(PhotoService);
   private readonly transloco = inject(TranslocoService);
   private readonly telemetry = inject(TELEMETRY);
@@ -261,30 +265,24 @@ export class CardEditorPage implements OnInit, ViewDidEnter {
     this.websiteError.set(false);
   }
 
-  /** Asks for a tag name, creates the tag if it is new and selects it. */
-  async addTag(): Promise<void> {
-    const alert = await this.alerts.create({
-      header: this.translate('fields.newTag'),
-      inputs: [{ name: 'name', placeholder: this.translate('fields.newTagPlaceholder') }],
-      buttons: [
-        { text: this.translate('cancel'), role: 'cancel' },
-        { text: this.translate('ok'), role: 'confirm' },
-      ],
+  /** Opens the tag picker; creates the new tags it returns and assigns the chosen ones (F-19). */
+  async addTags(): Promise<void> {
+    const modal = await this.modals.create({
+      component: TagPickerComponent,
+      componentProps: { tags: this.tags(), selected: this.form.controls.tagIds.value },
     });
-    await alert.present();
-    const { role, data } = await alert.onDidDismiss<{ values: { name: string } }>();
-    const name = data?.values.name.trim();
-    if (role !== 'confirm' || !name) {
+    await modal.present();
+    const { role, data } = await modal.onDidDismiss<TagPickerResult>();
+    if (role !== 'confirm' || !data) {
       return;
     }
-    const tag = await this.cardService.ensureTag(name);
-    if (!this.tags().some((other) => other.id === tag.id)) {
-      this.tags.update((tags) => [...tags, tag].sort((a, b) => a.name.localeCompare(b.name)));
+    const created = await Promise.all(data.newNames.map((name) => this.cardService.ensureTag(name)));
+    const known = new Set(this.tags().map((tag) => tag.id));
+    const added = created.filter((tag) => !known.has(tag.id));
+    if (added.length) {
+      this.tags.update((tags) => [...tags, ...added].sort((a, b) => a.name.localeCompare(b.name)));
     }
-    const selected = this.form.controls.tagIds.value;
-    if (!selected.includes(tag.id)) {
-      this.form.controls.tagIds.setValue([...selected, tag.id]);
-    }
+    this.form.controls.tagIds.setValue([...new Set([...data.tagIds, ...created.map((tag) => tag.id)])]);
   }
 
   async save(): Promise<void> {

@@ -1,8 +1,8 @@
 # ADR-0024: Card editor groups and card screen options
 
 - Status: accepted
-- Date: 2026-12-02
-- arc42 reference: 1.1 (F-16, F-17), 5
+- Date: 2026-12-02, tag picker added 2026-12-06
+- arc42 reference: 1.1 (F-16, F-17, F-19), 5
 
 ## Context
 
@@ -16,7 +16,7 @@ and a setting should decide whether the front and back photos are shown.
 
 - Names of the new groups: (a) "Card", "Quick access", "More details"; (b) "Basics", "Options",
   "Additional information".
-- Required fields: (a) asterisk after the label and a "* Required" note at the top; (b) "(required)"
+- Required fields: (a) asterisk after the label and a "\* Required" note at the top; (b) "(required)"
   after the label.
 - Special icon choices: (a) their own row labelled "From the card", a divider, then the built-in
   icons; (b) same row with a highlighted background.
@@ -34,7 +34,7 @@ All (a), PO decision 2026-12-02:
   **Photos**, **Links** (homepage, websites, shop search term), **More details** (note, valid from,
   expiry date, balance, balance unit).
 - Store name and card ID, the only required fields, get a red asterisk after their label and the
-  form starts with a "* Required" note. Screen readers hear "required" instead of the asterisk.
+  form starts with a "\* Required" note. Screen readers hear "required" instead of the asterisk.
   Validation itself is unchanged: errors still show when saving.
 - The icon picker starts with a row labelled "From the card" (first letter, own image), followed by
   a divider and the built-in icons. All choices stay one radio group.
@@ -48,6 +48,14 @@ All (a), PO decision 2026-12-02:
   exported.
 - Step R-G (editor, wrapping) and step R-H (card screen) are separate PRs, each tested on the
   emulator before the next.
+
+Tag picker (F-19, PO 2026-12-06):
+
+- The Tags group keeps the multi-select "Tags". The row below, renamed from "New tag" to
+  "Add tags", opens a dialog: a "Tag name" field, then all tags with checkboxes (assigned ones
+  checked), sorted A–Z. Typing filters the list (contains, ignoring case). If no tag has exactly
+  the typed name, a "Create tag "…"" row adds it as a new, checked tag.
+- Changes apply only on "Done"; new tags are created then, so "Cancel" leaves no unused tags.
 
 ## Consequences
 

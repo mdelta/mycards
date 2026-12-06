@@ -109,9 +109,13 @@ list.
 
 Type in the search bar to find cards by store name, card ID or note.
 
-Tags group your cards, for example "Groceries" or "Travel". Add tags in the editor's **Tags**
-section; type a name under **New tag** to create one. Below the search bar, tap a tag to show only
-its cards, and tap it again to show all cards.
+Tags group your cards, for example "Groceries" or "Travel". In the editor's **Tags** section, tap
+**Add tags**: you see all your tags, and the ones the card has are checked. Type to filter the
+list, and check or uncheck tags. If no tag has the name you typed, tap **Create tag** to add it.
+Tap **Done** to apply. Below the search bar on the home screen, tap a tag to show only its cards,
+and tap it again to show all cards.
+
+<!-- TODO screenshot: tag-picker.png – "Add tags" dialog: "Tag name" field with a few letters typed, the filtered tag list with checkboxes and the "Create tag" row -->
 
 ## Card details
 
