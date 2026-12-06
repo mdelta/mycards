@@ -1,6 +1,6 @@
 import type { ComponentFixture } from '@angular/core/testing';
 import { TestBed } from '@angular/core/testing';
-import { ModalController } from '@ionic/angular';
+import { IonInput, ModalController } from '@ionic/angular';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 
 import en from '../../../../assets/i18n/en.json';
@@ -92,6 +92,15 @@ describe('TagPickerComponent', () => {
     await picker.done();
 
     expect(modal.dismiss).toHaveBeenCalledWith({ tagIds: ['t1'], newNames: ['Drugstore'] }, 'confirm');
+  });
+
+  it('puts the cursor in the name field when the dialog is shown', async () => {
+    await setUp();
+    const setFocus = vi.spyOn(IonInput.prototype, 'setFocus').mockResolvedValue(undefined);
+
+    await picker.ionViewDidEnter();
+
+    expect(setFocus).toHaveBeenCalledTimes(1);
   });
 
   it('drops a new tag that is unchecked again', async () => {

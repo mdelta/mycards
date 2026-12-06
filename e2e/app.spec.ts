@@ -237,6 +237,7 @@ test('adds tags, color, icon and links, filters by tag and opens links', async (
   await page.getByRole('radio', { name: 'Cafe' }).click();
   await page.getByTestId('add-tags').click();
   await expect(page.getByText('No tags yet. Type a name to create one.')).toBeVisible();
+  await expect(field(page, 'Tag name')).toBeFocused();
   await field(page, 'Tag name').fill('Food');
   await page.getByTestId('tag-picker-create').click();
   await page.getByTestId('tag-picker-done').click();

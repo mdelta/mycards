@@ -256,7 +256,7 @@ Requested by the product owner and clarified before the release step.
 
 - [DECIDED] (PO 2026-12-06): the tag row in the editor ("Add tags") opens a dialog with a name field
   and all tags as checkboxes, filtered by the typed name; an unknown name can be created there. The
-  multi-select stays. Changes apply on "Done".
+  multi-select stays. Changes apply on "Done". The dialog opens with the cursor in the name field.
 
 ### Step R-M – Tag filter with several tags (F-20; ADR-0021)
 

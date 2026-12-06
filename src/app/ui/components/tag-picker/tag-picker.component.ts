@@ -1,4 +1,4 @@
-import { Component, Input, computed, inject, signal } from '@angular/core';
+import { Component, Input, computed, inject, signal, viewChild } from '@angular/core';
 import type { OnInit } from '@angular/core';
 import {
   IonButton,
@@ -57,6 +57,7 @@ const sameName = (a: string, b: string): boolean => a.toLocaleLowerCase() === b.
 })
 export class TagPickerComponent implements OnInit {
   private readonly modalController = inject(ModalController);
+  private readonly nameInput = viewChild(IonInput);
 
   readonly allTags = signal<Tag[]>([]);
   private initialIds: string[] = [];
@@ -94,6 +95,11 @@ export class TagPickerComponent implements OnInit {
 
   constructor() {
     addIcons({ add });
+  }
+
+  /** The cursor starts in the name field, so the user can type right away (Ionic fires this for modals). */
+  async ionViewDidEnter(): Promise<void> {
+    await this.nameInput()?.setFocus();
   }
 
   ngOnInit(): void {

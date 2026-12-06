@@ -54,7 +54,8 @@ Tag picker (F-19, PO 2026-12-06):
 - The Tags group keeps the multi-select "Tags". The row below, renamed from "New tag" to
   "Add tags", opens a dialog: a "Tag name" field, then all tags with checkboxes (assigned ones
   checked), sorted A–Z. Typing filters the list (contains, ignoring case). If no tag has exactly
-  the typed name, a "Create tag "…"" row adds it as a new, checked tag.
+  the typed name, a "Create tag "…"" row adds it as a new, checked tag. The dialog opens with the
+  cursor in "Tag name" (PO 2026-12-06).
 - Changes apply only on "Done"; new tags are created then, so "Cancel" leaves no unused tags.
 
 ## Consequences
