@@ -235,9 +235,11 @@ test('adds tags, color, icon and links, filters by tag and opens links', async (
   await page.getByRole('radio', { name: '#1565C0' }).click();
   await page.getByText('Icon', { exact: true }).click();
   await page.getByRole('radio', { name: 'Cafe' }).click();
-  await page.getByTestId('new-tag').click();
-  await page.getByRole('alertdialog').getByPlaceholder('Tag name').fill('Food');
-  await page.getByRole('alertdialog').getByRole('button', { name: 'OK' }).click();
+  await page.getByTestId('add-tags').click();
+  await expect(page.getByText('No tags yet. Type a name to create one.')).toBeVisible();
+  await field(page, 'Tag name').fill('Food');
+  await page.getByTestId('tag-picker-create').click();
+  await page.getByTestId('tag-picker-done').click();
   await field(page, 'Homepage (https://…)').fill('bakery.example.com');
   await page.getByTestId('add-website').click();
   await field(page, 'Label (optional)').fill('Coupons');
@@ -262,6 +264,37 @@ test('adds tags, color, icon and links, filters by tag and opens links', async (
   const mapPopup = page.waitForEvent('popup');
   await detail(page).getByTestId('shop-search').click();
   await (await mapPopup).waitForURL('https://www.openstreetmap.org/search?query=Bakery');
+});
+
+test('assigns an existing tag from the filtered tag list', async ({ page }) => {
+  await page.goto('/');
+  await page.getByTestId('add-card').click();
+  await field(page, 'Store name').fill('Bakery');
+  await field(page, 'Card ID').fill('111');
+  await page.getByTestId('add-tags').click();
+  for (const name of ['Food', 'Travel']) {
+    await field(page, 'Tag name').fill(name);
+    await page.getByTestId('tag-picker-create').click();
+  }
+  await page.getByTestId('tag-picker-done').click();
+  await page.getByRole('button', { name: 'Save' }).click();
+  await addCard(page, 'Hotel', '222');
+
+  await openEditor(page, 'Hotel');
+  await page.getByTestId('add-tags').click();
+  await field(page, 'Tag name').fill('tra');
+  await expect(page.getByTestId('tag-picker-option')).toHaveText(['Travel']);
+  await page.getByTestId('tag-picker-option').getByText('Travel').click();
+  await page.getByTestId('tag-picker-done').click();
+  await page.getByRole('button', { name: 'Save' }).click();
+  await expect(detail(page).getByRole('listitem').filter({ hasText: 'Travel' })).toBeVisible();
+  await detail(page).getByRole('button', { name: 'back' }).click();
+
+  await page.getByTestId('tag-filter').filter({ hasText: 'Travel' }).click();
+  await expect(cardNames(page)).toHaveText(['Bakery', 'Hotel']);
+  await page.getByTestId('tag-filter').filter({ hasText: 'Travel' }).click();
+  await page.getByTestId('tag-filter').filter({ hasText: 'Food' }).click();
+  await expect(cardNames(page)).toHaveText(['Bakery']);
 });
 
 /** A 4 × 2 px PNG (left half red, right half blue). */
