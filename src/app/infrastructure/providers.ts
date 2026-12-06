@@ -84,7 +84,7 @@ export const SETTINGS_STORE = new InjectionToken<SettingsStore>('SettingsStore',
 
 export const APP_INFO = new InjectionToken<AppInfo>('AppInfo', {
   providedIn: 'root',
-  factory: () => new CapacitorAppInfo(App, Capacitor.isNativePlatform()),
+  factory: () => new CapacitorAppInfo(App, Capacitor.isNativePlatform(), navigator),
 });
 
 /** Opt-in crash reports and usage data via Sentry (R-1, R-3, ADR-0018). */

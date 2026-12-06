@@ -1,7 +1,7 @@
 import type { ComponentFixture } from '@angular/core/testing';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
-import { AlertController, ToastController } from '@ionic/angular';
+import { ActionSheetController, AlertController, ToastController } from '@ionic/angular';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 
 import en from '../../../../assets/i18n/en.json';
@@ -17,9 +17,13 @@ describe('SettingsPage', () => {
   let swipe: boolean;
   let photos: CardPhotos;
   let version: string | undefined;
-  const launcher = { open: vi.fn(async () => true) };
+  const launcher = { open: vi.fn(async (_url: string) => true) };
   const toastController = { create: vi.fn(async () => ({ present: vi.fn() })) };
   let alertRole: string;
+  let sheetRole: string;
+  const actionSheetController = {
+    create: vi.fn(async () => ({ present: vi.fn(), onDidDismiss: async () => ({ role: sheetRole }) })),
+  };
   const alertController = {
     create: vi.fn(async () => ({ present: vi.fn(), onDidDismiss: async () => ({ role: alertRole }) })),
   };
@@ -52,7 +56,8 @@ describe('SettingsPage', () => {
             setCardPhotos: async (display: CardPhotos) => (photos = display),
           },
         },
-        { provide: APP_INFO, useValue: { version: async () => version } },
+        { provide: APP_INFO, useValue: { version: async () => version, androidVersion: async () => '14' } },
+        { provide: ActionSheetController, useValue: actionSheetController },
         { provide: EXTERNAL_LAUNCHER, useValue: launcher },
         { provide: ToastController, useValue: toastController },
         { provide: AlertController, useValue: alertController },
@@ -277,5 +282,27 @@ describe('SettingsPage', () => {
 
     expect(photos).toBe('button');
     expect(select().value).toBe('button');
+  });
+
+  it('contacts the developer by email with the versions filled in, or via GitHub issues', async () => {
+    await create();
+    expect(text()).toContain('Contact developer');
+
+    sheetRole = 'email';
+    await fixture.componentInstance.contact();
+    const url = launcher.open.mock.lastCall?.[0] ?? '';
+    expect(url).toMatch(/^mailto:app-mycards@orisian\.de\?subject=MyCards%20feedback&body=/);
+    const body = decodeURIComponent(url.split('body=')[1]);
+    expect(body).toContain('App version: 1.0 (1)\nAndroid version: 14');
+
+    sheetRole = 'github';
+    await fixture.componentInstance.contact();
+    expect(launcher.open).toHaveBeenLastCalledWith('https://github.com/mdelta/mycards/issues');
+
+    launcher.open.mockClear();
+    sheetRole = 'cancel';
+    await fixture.componentInstance.contact();
+    expect(launcher.open).not.toHaveBeenCalled();
+    expect(actionSheetController.create).toHaveBeenCalledWith(expect.objectContaining({ header: 'Contact developer' }));
   });
 });

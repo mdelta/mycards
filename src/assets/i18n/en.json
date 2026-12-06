@@ -252,7 +252,15 @@
     "help": {
       "header": "Help",
       "manual": "User manual",
-      "manualHint": "Opens the manual on the web."
+      "manualHint": "Opens the manual on the web.",
+      "contact": "Contact developer",
+      "contactHint": "Report bugs, give feedback, suggest improvements or get help.",
+      "contactHeader": "Contact developer",
+      "contactEmail": "Send email",
+      "contactGitHub": "GitHub issues",
+      "contactCancel": "Cancel",
+      "contactSubject": "MyCards feedback",
+      "contactBody": "\n\n\n---\nApp version: {{ appVersion }}\nAndroid version: {{ androidVersion }}\n"
     },
     "about": {
       "header": "About",

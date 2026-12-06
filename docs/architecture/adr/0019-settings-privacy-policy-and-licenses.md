@@ -25,7 +25,7 @@ libraries (ML Kit, AndroidX, SQLCipher etc.), which Angular's license list doesn
 - [DECIDED] **Groups (PO 2026-12-01),** each with a header, in this order: **Appearance** (theme),
   **Card screen** (swipe between cards), **Lock screen** (add tile; Android only), **Privacy** (crash
   report and usage data switches and "Sent data", only in builds with a Sentry DSN; privacy policy),
-  **Help** (user manual), **About** (source code, licenses, version).
+  **Help** (user manual, contact developer), **About** (source code, licenses, version).
 - [DECIDED] **Theme:** system (default), light or dark, via Ionic's `ion-palette-dark` class;
   chosen with a picker (`ion-select`, popover) in one row.
 - [DECIDED] **App version** from `@capacitor/app` (MIT, no permissions).
@@ -41,6 +41,14 @@ libraries (ML Kit, AndroidX, SQLCipher etc.), which Angular's license list doesn
   and opens it in the browser, so it isn't bundled with the app: the app stays small, screenshots
   are easy to add, and the manual can be updated without a release. It needs internet. Missing
   screenshots are marked with hidden `TODO screenshot` comments, files go to `docs/images/manual/`.
+
+- [DECIDED] **Contact developer (R-8, PO 2026-12-03):** Settings → Help → "Contact developer" opens
+  a choice between **Send email** and **GitHub issues** (<https://github.com/mdelta/mycards/issues>),
+  so users without a GitHub account can write too. The email goes to app-mycards@orisian.de with the
+  subject "MyCards feedback" and the app and Android version in the body; the user sees them and can
+  delete them. The app sends nothing itself: the email app or browser does. The Android version
+  comes from the WebView's client hints (`navigator.userAgentData`), else from the user agent, so no
+  new library is needed.
 
 ## Consequences
 

@@ -1,6 +1,6 @@
 # MyCards privacy policy
 
-Last updated: 2026-11-26
+Last updated: 2026-12-06
 
 MyCards is a free, open-source Android app for loyalty cards. This policy explains which data the
 app handles and where it goes.
@@ -95,3 +95,9 @@ Changes to this policy are published on this page and in the app. The full histo
 ## Contact
 
 Questions about privacy: <mailto:privacy-policy@orisian.de>
+
+Settings → Help → "Contact developer" lets you write to us by email or open an issue on GitHub. The
+app itself sends nothing: your email app or browser does, after you tap send. The new email already
+contains the app and Android version; you can delete them before sending. We use your email address
+and message only to answer you. GitHub issues are public and handled by GitHub under its
+[privacy statement](https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement).

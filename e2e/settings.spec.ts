@@ -47,3 +47,16 @@ test('wraps long switch labels instead of cutting them off', async ({ page }) =>
   expect(await label.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true);
   expect((await label.boundingBox())!.height).toBeGreaterThan(40);
 });
+
+test('contacts the developer via GitHub issues or by email', async ({ page }) => {
+  await page.goto('/settings');
+  await page.getByTestId('contact').click();
+  const popup = page.waitForEvent('popup');
+  await page.getByRole('button', { name: 'GitHub issues' }).click();
+  await (await popup).waitForURL('https://github.com/mdelta/mycards/issues');
+
+  await page.getByTestId('contact').click();
+  await page.getByRole('button', { name: 'Send email' }).click();
+  // The browser build cannot open an email app.
+  await expect(page.getByText('No app found to open this link.')).toBeVisible();
+});

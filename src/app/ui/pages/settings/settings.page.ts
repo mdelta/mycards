@@ -1,6 +1,7 @@
 import { Component, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import {
+  ActionSheetController,
   AlertController,
   IonBackButton,
   IonButtons,
@@ -20,6 +21,8 @@ import {
   ToastController,
 } from '@ionic/angular';
 import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
+import { addIcons } from 'ionicons';
+import { logoGithub, mailOutline } from 'ionicons/icons';
 
 import type { CardPhotos, Theme } from '../../../domain/model/settings';
 import { CARD_PHOTOS, THEMES } from '../../../domain/model/settings';
@@ -29,10 +32,12 @@ import { ThemeService } from '../../theme.service';
 
 export const SOURCE_CODE_URL = 'https://github.com/mdelta/mycards';
 export const MANUAL_URL = 'https://mdelta.github.io/mycards/manual';
+export const ISSUES_URL = 'https://github.com/mdelta/mycards/issues';
+export const CONTACT_EMAIL = 'app-mycards@orisian.de';
 
 /**
  * App settings in groups: appearance, card screen, lock screen, privacy, help, about
- * (R-4, R-7, ADR-0019).
+ * (R-4, R-7, R-8, ADR-0019).
  */
 @Component({
   selector: 'app-settings',
@@ -62,6 +67,8 @@ export class SettingsPage {
   private readonly toasts = inject(ToastController);
   private readonly transloco = inject(TranslocoService);
   private readonly alerts = inject(AlertController);
+  private readonly actionSheets = inject(ActionSheetController);
+  private readonly appInfo = inject(APP_INFO);
   readonly telemetry = inject(TELEMETRY);
   readonly lockScreen = inject(LOCK_SCREEN);
   readonly consent = signal<TelemetryConsent>({ crashReports: false, usageData: false });
@@ -76,9 +83,8 @@ export class SettingsPage {
   constructor() {
     void this.settings.swipeBetweenCards().then((enabled) => this.swipeBetweenCards.set(enabled));
     void this.settings.cardPhotos().then((display) => this.cardPhotos.set(display));
-    void inject(APP_INFO)
-      .version()
-      .then((version) => this.version.set(version));
+    addIcons({ logoGithub, mailOutline });
+    void this.appInfo.version().then((version) => this.version.set(version));
     if (this.telemetry.available) {
       void this.telemetry.consent().then((consent) => this.consent.set(consent));
     }
@@ -139,6 +145,36 @@ export class SettingsPage {
   /** The manual lives on GitHub Pages only, so it can change without a release (ADR-0019). */
   openManual(): Promise<void> {
     return this.open(MANUAL_URL);
+  }
+
+  /** Bug reports, feedback, ideas and help: by email or as a GitHub issue (R-8, ADR-0019). */
+  async contact(): Promise<void> {
+    const t = (key: string): string => this.transloco.translate(`settings.help.${key}`);
+    const sheet = await this.actionSheets.create({
+      header: t('contactHeader'),
+      buttons: [
+        { text: t('contactEmail'), icon: 'mail-outline', role: 'email' },
+        { text: t('contactGitHub'), icon: 'logo-github', role: 'github' },
+        { text: t('contactCancel'), role: 'cancel' },
+      ],
+    });
+    await sheet.present();
+    const { role } = await sheet.onDidDismiss();
+    if (role === 'email') {
+      await this.open(await this.contactMailUrl());
+    } else if (role === 'github') {
+      await this.open(ISSUES_URL);
+    }
+  }
+
+  /** The versions are visible in the new email, so the user can delete them before sending. */
+  private async contactMailUrl(): Promise<string> {
+    const subject = this.transloco.translate('settings.help.contactSubject');
+    const body = this.transloco.translate('settings.help.contactBody', {
+      appVersion: this.version() ?? this.transloco.translate('settings.about.versionBrowser'),
+      androidVersion: (await this.appInfo.androidVersion()) ?? '–',
+    });
+    return `mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
   }
 
   private async open(url: string): Promise<void> {

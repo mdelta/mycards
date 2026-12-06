@@ -210,7 +210,7 @@ Tap the settings button (gear) in the toolbar.
 - **Privacy:** two switches to send crash reports and usage data. Both are off until you turn them
   on, and the app shows what is sent first. They never contain your cards. **Sent data** lists the
   last 20 reports exactly as they were sent. Below them is the privacy policy.
-- **Help:** this manual.
+- **Help:** this manual, and **Contact developer** to write to the developer by email or on GitHub.
 - **About:** the source code, the licenses and the app version.
 
 <!-- TODO screenshot: settings.png – Settings screen with the Appearance, Card screen, Lock screen, Privacy, Help and About groups -->
