@@ -1,6 +1,6 @@
 import { AsyncPipe } from '@angular/common';
 import type { OnInit } from '@angular/core';
-import { Component, inject, input, signal } from '@angular/core';
+import { Component, inject, input, signal, viewChild } from '@angular/core';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { FormControl, NonNullableFormBuilder, ReactiveFormsModule } from '@angular/forms';
 import {
@@ -30,6 +30,7 @@ import {
   NavController,
   ToastController,
 } from '@ionic/angular';
+import type { ViewDidEnter } from '@ionic/angular';
 import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import { addIcons } from 'ionicons';
 import { add, cameraOutline, closeCircleOutline, colorWandOutline, imageOutline, trash } from 'ionicons/icons';
@@ -86,7 +87,7 @@ import { PhotoUrlPipe } from '../../photo-url.pipe';
     TranslocoDirective,
   ],
 })
-export class CardEditorPage implements OnInit {
+export class CardEditorPage implements OnInit, ViewDidEnter {
   private readonly cardService = inject(CardService);
   private readonly nav = inject(NavController);
   private readonly alerts = inject(AlertController);
@@ -101,6 +102,7 @@ export class CardEditorPage implements OnInit {
   /** Query parameters set after a camera scan (F-02); pre-fill a new card. */
   readonly scannedType = input<string>();
   readonly scannedValue = input<string>();
+  private readonly storeNameInput = viewChild<IonInput>('storeName');
 
   readonly barcodeTypes = BARCODE_TYPES;
   readonly colors = CARD_COLORS;
@@ -154,6 +156,13 @@ export class CardEditorPage implements OnInit {
   async ngOnInit(): Promise<void> {
     await this.loadCard();
     this.tags.set(await this.cardService.listTags());
+  }
+
+  /** A new card starts in the store name, so the user can type right away (F-18). */
+  async ionViewDidEnter(): Promise<void> {
+    if (!this.id()) {
+      await this.storeNameInput()?.setFocus();
+    }
   }
 
   private async loadCard(): Promise<void> {

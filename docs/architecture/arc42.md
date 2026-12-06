@@ -30,6 +30,7 @@ Source: initial request by the product owner (2026-11-08).
 | F-15 | Swipe left/right on the card screen to show the next/previous card in list order; can be turned off in Settings, on by default (ADR-0021) | Must      |
 | F-16 | Card editor in groups by importance; required fields and the special icon choices are marked (ADR-0024) | Must      |
 | F-17 | Card screen: star to make a card a favorite; setting to show front/back photos directly, via a button or not at all (ADR-0024) | Must      |
+| F-18 | "+" is the only way to add a card and asks "Scan barcode" or "Enter manually"; a new card opens with the cursor in the store name (ADR-0017) | Must      |
 | F-08 | Show barcodes of cards marked "show on lock screen" without unlocking; swipe between them, in list order (favorites first) | Optional  |
 | N-01 | Android app, distributed via Google Play Store                                                        | Must      |
 | N-02 | Prefer TypeScript / web technology, avoid Java/Kotlin where possible                                  | Should    |
@@ -270,7 +271,7 @@ sequenceDiagram
   participant S as BarcodeScanner (ML Kit)
   participant GMS as Google scanner UI (Play services)
   participant Edit as Card editor
-  User->>List: tap scan
+  User->>List: tap + → "Scan barcode"
   List->>S: scan()
   alt scanner module missing
     S->>GMS: start module download
@@ -280,12 +281,13 @@ sequenceDiagram
     GMS-->>S: barcode / cancel
     S-->>List: { type, value } / undefined
     List->>Edit: /cards/new?scannedType&scannedValue
-    Edit->>User: form pre-filled with barcode type and card ID
+    Edit->>User: form pre-filled with barcode type and card ID, cursor in store name
   end
 ```
 
 The scanner UI runs in Google Play services, so the app needs no camera permission (ADR-0010).
-In the browser the scan action is hidden; manual entry (F-10) is always available.
+Where no scanner is available (browser), "+" opens the empty editor directly; manual entry (F-10)
+is always available (F-18).
 
 ---
 

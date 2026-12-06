@@ -22,11 +22,20 @@ import {
   IonSearchbar,
   IonTitle,
   IonToolbar,
+  ActionSheetController,
   ToastController,
 } from '@ionic/angular';
 import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import { addIcons } from 'ionicons';
-import { add, reorderThreeOutline, scanOutline, settingsOutline, star, swapVerticalOutline } from 'ionicons/icons';
+import {
+  add,
+  createOutline,
+  reorderThreeOutline,
+  scanOutline,
+  settingsOutline,
+  star,
+  swapVerticalOutline,
+} from 'ionicons/icons';
 
 import type { Card, Tag } from '../../../domain/model/card';
 import { photoOf } from '../../../domain/model/photo';
@@ -40,7 +49,7 @@ import { CardListFilter } from '../../state/card-list-filter';
 
 /**
  * Card list: favorites first in manual order, search, tag filter (F-04, F-07, F-12, F-14); entry
- * point for scanning (F-02). In sort mode, cards are dragged within their group (ADR-0021).
+ * point for adding cards by scan or by hand (F-02, F-10, F-18). In sort mode, cards are dragged within their group (ADR-0021).
  */
 @Component({
   selector: 'app-home',
@@ -78,6 +87,7 @@ export class HomePage implements ViewWillEnter {
   readonly iconPhotoOf = (card: Card): string | undefined => photoOf(card.photos, 'icon')?.id;
   private readonly router = inject(Router);
   private readonly toasts = inject(ToastController);
+  private readonly actionSheets = inject(ActionSheetController);
   private readonly transloco = inject(TranslocoService);
   readonly scanner = inject(BARCODE_SCANNER);
   private readonly telemetry = inject(TELEMETRY);
@@ -94,7 +104,7 @@ export class HomePage implements ViewWillEnter {
   readonly otherCards = computed(() => this.cards().filter((card) => !card.favorite));
 
   constructor() {
-    addIcons({ add, reorderThreeOutline, scanOutline, settingsOutline, star, swapVerticalOutline });
+    addIcons({ add, createOutline, reorderThreeOutline, scanOutline, settingsOutline, star, swapVerticalOutline });
   }
 
   async ionViewWillEnter(): Promise<void> {
@@ -140,6 +150,30 @@ export class HomePage implements ViewWillEnter {
 
   onSearch(event: CustomEvent<{ value?: string | null }>): void {
     this.query.set(event.detail.value ?? '');
+  }
+
+  /** "+" asks whether to scan or to type the card in; without a scanner it opens the editor directly (F-18). */
+  async add(): Promise<void> {
+    if (!this.scanner.available) {
+      await this.router.navigate(['/cards/new']);
+      return;
+    }
+    const t = (key: string): string => this.transloco.translate(`cardList.addChoice.${key}`);
+    const sheet = await this.actionSheets.create({
+      header: t('header'),
+      buttons: [
+        { text: t('scan'), icon: 'scan-outline', role: 'scan' },
+        { text: t('manual'), icon: 'create-outline', role: 'manual' },
+        { text: t('cancel'), role: 'cancel' },
+      ],
+    });
+    await sheet.present();
+    const { role } = await sheet.onDidDismiss();
+    if (role === 'scan') {
+      await this.scan();
+    } else if (role === 'manual') {
+      await this.router.navigate(['/cards/new']);
+    }
   }
 
   /** Scans a barcode and opens the editor pre-filled with its type and value. */
