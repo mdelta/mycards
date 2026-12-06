@@ -9,7 +9,12 @@
     "search": "Search cards",
     "add": "Add card",
     "favorite": "Favorite",
-    "scan": "Scan card",
+    "addChoice": {
+      "header": "Add card",
+      "scan": "Scan barcode",
+      "manual": "Enter manually",
+      "cancel": "Cancel"
+    },
     "scannerNotReady": "The scanner is being downloaded. Try again in a moment.",
     "scanFailed": "Scanning failed. Try again or add the card manually.",
     "backup": "Export and import",

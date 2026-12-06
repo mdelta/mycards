@@ -1,7 +1,7 @@
 import type { ComponentFixture } from '@angular/core/testing';
 import { TestBed } from '@angular/core/testing';
 import { Router, provideRouter } from '@angular/router';
-import { ToastController } from '@ionic/angular';
+import { ActionSheetController, ToastController } from '@ionic/angular';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import type { Mock } from 'vitest';
 
@@ -20,9 +20,17 @@ describe('HomePage', () => {
   let scanner: { available: boolean; scan: Mock<BarcodeScanner['scan']> };
   const toast = { present: vi.fn() };
   const toasts = { create: vi.fn(async () => toast) };
+  let sheetRole: string | undefined;
+  const actionSheets = {
+    create: vi.fn(async (_options: { header: string; buttons: { text: string; role: string }[] }) => ({
+      present: async () => undefined,
+      onDidDismiss: async () => ({ role: sheetRole }),
+    })),
+  };
 
   beforeEach(() => {
     scanner = { available: false, scan: vi.fn<BarcodeScanner['scan']>() };
+    sheetRole = undefined;
     vi.clearAllMocks();
   });
 
@@ -41,6 +49,7 @@ describe('HomePage', () => {
         cardServiceProvider(),
         { provide: BARCODE_SCANNER, useValue: scanner satisfies BarcodeScanner },
         { provide: ToastController, useValue: toasts },
+        { provide: ActionSheetController, useValue: actionSheets },
       ],
     }).compileComponents();
     fixture = TestBed.createComponent(HomePage);
@@ -99,21 +108,67 @@ describe('HomePage', () => {
     expect(storeNames(element)).toHaveLength(2);
   });
 
-  describe('scanning', () => {
-    const scanButton = (element: HTMLElement): Element | null => element.querySelector('[aria-label="Scan card"]');
+  describe('adding a card', () => {
+    it('has no scan button in the toolbar', async () => {
+      scanner.available = true;
+      const element = await render(new InMemoryCardRepository());
 
-    it('hides the scan button where no scanner is available', async () => {
-      expect(scanButton(await render(new InMemoryCardRepository()))).toBeNull();
+      expect(element.querySelector('ion-toolbar ion-icon[name="scan-outline"]')).toBeNull();
     });
 
-    it('opens the editor pre-filled with the scanned barcode', async () => {
-      scanner.available = true;
-      scanner.scan.mockResolvedValue({ type: 'EAN_13', value: '5901234123457' });
-      const element = await render(new InMemoryCardRepository());
+    it('opens the empty editor directly where no scanner is available', async () => {
+      await render(new InMemoryCardRepository());
       const navigate = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
 
-      expect(scanButton(element)).not.toBeNull();
-      await fixture.componentInstance.scan();
+      await fixture.componentInstance.add();
+
+      expect(actionSheets.create).not.toHaveBeenCalled();
+      expect(navigate).toHaveBeenCalledWith(['/cards/new']);
+    });
+
+    it('asks whether to scan or to enter the card manually', async () => {
+      scanner.available = true;
+      await render(new InMemoryCardRepository());
+
+      await fixture.componentInstance.add();
+
+      const options = actionSheets.create.mock.lastCall?.[0];
+      expect(options?.header).toBe('Add card');
+      expect(options?.buttons.map((b) => b.text)).toEqual(['Scan barcode', 'Enter manually', 'Cancel']);
+    });
+
+    it('opens the empty editor when "Enter manually" is chosen', async () => {
+      scanner.available = true;
+      sheetRole = 'manual';
+      await render(new InMemoryCardRepository());
+      const navigate = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
+
+      await fixture.componentInstance.add();
+
+      expect(scanner.scan).not.toHaveBeenCalled();
+      expect(navigate).toHaveBeenCalledWith(['/cards/new']);
+    });
+
+    it('does nothing when the choice is cancelled', async () => {
+      scanner.available = true;
+      sheetRole = 'cancel';
+      await render(new InMemoryCardRepository());
+      const navigate = vi.spyOn(TestBed.inject(Router), 'navigate');
+
+      await fixture.componentInstance.add();
+
+      expect(scanner.scan).not.toHaveBeenCalled();
+      expect(navigate).not.toHaveBeenCalled();
+    });
+
+    it('scans and opens the editor pre-filled with the barcode when "Scan barcode" is chosen', async () => {
+      scanner.available = true;
+      sheetRole = 'scan';
+      scanner.scan.mockResolvedValue({ type: 'EAN_13', value: '5901234123457' });
+      await render(new InMemoryCardRepository());
+      const navigate = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
+
+      await fixture.componentInstance.add();
 
       expect(navigate).toHaveBeenCalledWith(['/cards/new'], {
         queryParams: { scannedType: 'EAN_13', scannedValue: '5901234123457' },

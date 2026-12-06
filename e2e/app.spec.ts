@@ -6,7 +6,7 @@ const field = (page: Page, label: string) =>
   page.getByLabel(label, { exact: true }).and(page.locator(':not(.cloned-input)'));
 
 async function addCard(page: Page, storeName: string, cardId: string, favorite = false): Promise<void> {
-  await page.getByRole('link', { name: 'Add card' }).click();
+  await page.getByTestId('add-card').click();
   await expect(page.getByText('New card')).toBeVisible();
   await field(page, 'Store name').fill(storeName);
   await field(page, 'Card ID').fill(cardId);
@@ -142,7 +142,7 @@ test('sorts cards by hand within their group and swipes between them', async ({ 
 
 test('validates the barcode value and shows the barcode', async ({ page }) => {
   await page.goto('/');
-  await page.getByRole('link', { name: 'Add card' }).click();
+  await page.getByTestId('add-card').click();
   await field(page, 'Store name').fill('Grocer');
   await field(page, 'Card ID').fill('5901234123458');
   await page.locator('ion-select[formcontrolname="barcodeType"]').click();
@@ -162,10 +162,15 @@ test('validates the barcode value and shows the barcode', async ({ page }) => {
   await expect(detail(page).getByTestId('card-id')).toHaveText('5901234123457');
 });
 
-test('pre-fills a new card from scan results and hides scanning in the browser', async ({ page }) => {
+test('opens the editor directly from + in the browser, with the cursor in the store name', async ({ page }) => {
   await page.goto('/');
-  await expect(page.getByLabel('Scan card')).toHaveCount(0);
+  await page.getByTestId('add-card').click();
+  await expect(page.getByText('New card')).toBeVisible();
+  await expect(page.getByText('Scan barcode')).toHaveCount(0);
+  await expect(field(page, 'Store name')).toBeFocused();
+});
 
+test('pre-fills a new card from scan results', async ({ page }) => {
   await page.goto('/cards/new?scannedType=EAN_13&scannedValue=5901234123457');
   await expect(page.getByLabel('Card ID', { exact: true })).toHaveValue('5901234123457');
   await field(page, 'Store name').fill('Scanned shop');
@@ -224,7 +229,7 @@ test('adds tags, color, icon and links, filters by tag and opens links', async (
   await page.goto('/');
   await addCard(page, 'Pharmacy', '222');
 
-  await page.getByRole('link', { name: 'Add card' }).click();
+  await page.getByTestId('add-card').click();
   await field(page, 'Store name').fill('Bakery');
   await field(page, 'Card ID').fill('111');
   await page.getByRole('radio', { name: '#1565C0' }).click();
@@ -274,7 +279,7 @@ async function chooseImage(page: Page, slot: string): Promise<void> {
 
 test('adds front and back photos and a custom icon image', async ({ page }) => {
   await page.goto('/');
-  await page.getByRole('link', { name: 'Add card' }).click();
+  await page.getByTestId('add-card').click();
   await field(page, 'Store name').fill('Bakery');
   await field(page, 'Card ID').fill('111');
 
@@ -329,7 +334,7 @@ test('shows front and back photos via a button when set so in Settings', async (
 
   await page.goto('/');
   await addCard(page, 'Plain', '1');
-  await page.getByRole('link', { name: 'Add card' }).click();
+  await page.getByTestId('add-card').click();
   await field(page, 'Store name').fill('Bakery');
   await field(page, 'Card ID').fill('2');
   await chooseImage(page, 'photo-front');
@@ -356,7 +361,7 @@ test('shows front and back photos via a button when set so in Settings', async (
 
 test('exports in Catima format and imports the file as new cards', async ({ page }) => {
   await page.goto('/');
-  await page.getByRole('link', { name: 'Add card' }).click();
+  await page.getByTestId('add-card').click();
   await field(page, 'Store name').fill('Bakery');
   await field(page, 'Card ID').fill('111');
   await field(page, 'Homepage (https://…)').fill('https://bakery.example.com/');

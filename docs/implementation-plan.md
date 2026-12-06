@@ -245,6 +245,13 @@ Requested by the product owner and clarified before the release step.
   an expiry date and cards with a valid-from date (two separate date counts). Counts only, no values.
 - Privacy policy lists the new counts.
 
+### Step R-K – Add card: scan or manual, focus on store name (F-18; ADR-0017)
+
+- [DECIDED] (PO 2026-12-06): "+" asks "Scan barcode" / "Enter manually" / "Cancel" and is the only
+  way to add a card; the toolbar scan button goes. Without a scanner (browser), "+" opens the editor
+  directly. New cards open with the cursor in the store name, for scanned and typed cards alike.
+- Manual: "Scan a card" and "Add a card by hand" start from "+".
+
 ### Step 10 – Release (N-01, N-03; ADR-0008, ADR-0020)
 
 - Answer Q-14 (tooling, tracks, trigger), signing with the upload key from GitHub Secrets,

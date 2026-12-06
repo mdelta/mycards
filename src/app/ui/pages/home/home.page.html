@@ -15,10 +15,6 @@
         <ion-button (click)="startSorting()" [attr.aria-label]="t('cardList.sort')" data-testid="sort">
           <ion-icon slot="icon-only" name="reorder-three-outline" />
         </ion-button>
-        } @if (scanner.available) {
-        <ion-button (click)="scan()">
-          <ion-icon slot="icon-only" name="scan-outline" [attr.aria-label]="t('cardList.scan')" />
-        </ion-button>
         }
         <ion-button routerLink="/backup" [attr.aria-label]="t('cardList.backup')">
           <ion-icon slot="icon-only" name="swap-vertical-outline" />
@@ -108,7 +104,7 @@
     </ion-list>
     } @if (!sorting()) {
     <ion-fab slot="fixed" vertical="bottom" horizontal="end">
-      <ion-fab-button routerLink="/cards/new">
+      <ion-fab-button (click)="add()" data-testid="add-card">
         <ion-icon name="add" [attr.aria-label]="t('cardList.add')" />
       </ion-fab-button>
     </ion-fab>

@@ -24,14 +24,16 @@ Replace the comment with ![Short description](images/manual/<file name>) once th
 MyCards needs Android 14 or newer. There is no account to create: your cards are stored on your
 phone only.
 
-<!-- TODO screenshot: home-empty.png – Home screen without cards: "No cards yet" message, the scan, export/import and settings buttons in the toolbar and the + button at the bottom right -->
+<!-- TODO screenshot: home-empty.png – Home screen without cards: "No cards yet" message, the export/import and settings buttons in the toolbar and the + button at the bottom right -->
 
 ### Scan a card
 
-1. On the home screen, tap the scan button in the toolbar.
+1. On the home screen, tap the **+** button at the bottom right and choose **Scan barcode**.
 2. Point your camera at the card's barcode. Google's code scanner recognizes it by itself.
-3. MyCards opens a new card with the number and barcode type already filled in. Enter the store
-   name and tap **Save**.
+3. MyCards opens a new card with the number and barcode type already filled in, and the cursor in
+   the store name. Type the store name and tap **Save**.
+
+<!-- TODO screenshot: add-choice.png – Home screen after tapping +: the choice "Scan barcode", "Enter manually" and "Cancel" -->
 
 The scanner runs in Google Play services, so MyCards needs no camera permission. The first time
 you scan, Google Play services may need to download the scanner. Wait a moment and try again.
@@ -42,7 +44,7 @@ you scan, Google Play services may need to download the scanner. Wait a moment a
 
 If a card has no barcode, or the barcode won't scan:
 
-1. Tap the **+** button at the bottom right.
+1. Tap the **+** button at the bottom right and choose **Enter manually**.
 2. Enter the store name and the card ID, the number printed on the card. These two fields are
    required and marked with a red asterisk (\*).
 3. Choose the barcode type. Choose **None** if the card has no barcode; MyCards then shows only the

@@ -1,8 +1,8 @@
 # ADR-0017: Barcode types and input
 
 - Status: accepted
-- Date: 2026-11-08
-- arc42 reference: 1.1 (F-02, F-10, F-13), 4.2
+- Date: 2026-11-08, adding cards updated 2026-12-06
+- arc42 reference: 1.1 (F-02, F-10, F-13, F-18), 4.2, 6.2
 
 ## Decision
 
@@ -10,6 +10,10 @@
   screenshots or PDFs.
 - Manual card creation (F-10) remains possible: the user enters the card ID and selects the
   barcode type.
+- [DECIDED] Adding a card (F-18, PO 2026-12-06): the "+" button is the only way to add a card. It
+  asks "Scan barcode", "Enter manually" or "Cancel"; the separate scan button in the home toolbar is
+  removed. Where no scanner is available (browser build), "+" opens the empty editor directly. A new
+  card, scanned or typed, opens with the cursor in the store name, so the user can type right away.
 - **All barcode types** are supported – i.e. every type ML Kit can scan. According to ML Kit's
   documentation these are: Codabar, Code 39, Code 93, Code 128, EAN-8, EAN-13, ITF, UPC-A, UPC-E,
   Aztec, Data Matrix, PDF417, QR Code. [DECIDED] Verified against `@capacitor-mlkit/barcode-scanning`:

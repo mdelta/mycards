@@ -1,6 +1,6 @@
 import type { ComponentFixture } from '@angular/core/testing';
 import { TestBed } from '@angular/core/testing';
-import { ActionSheetController, AlertController, NavController, ToastController } from '@ionic/angular';
+import { ActionSheetController, AlertController, IonInput, NavController, ToastController } from '@ionic/angular';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 
 import en from '../../../../assets/i18n/en.json';
@@ -147,6 +147,27 @@ describe('CardEditorPage', () => {
       await page.confirmDelete();
 
       expect(alertController.create).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('focus', () => {
+    it('puts the cursor in the store name of a new card', async () => {
+      await setUp(undefined, { scannedType: 'EAN_13', scannedValue: '5901234123457' });
+      const setFocus = vi.spyOn(IonInput.prototype, 'setFocus').mockResolvedValue(undefined);
+
+      await page.ionViewDidEnter();
+
+      expect(setFocus).toHaveBeenCalledTimes(1);
+    });
+
+    it('leaves the focus alone when editing a card', async () => {
+      repository = new InMemoryCardRepository([aCard({ id: 'a' })]);
+      await setUp('a');
+      const setFocus = vi.spyOn(IonInput.prototype, 'setFocus').mockResolvedValue(undefined);
+
+      await page.ionViewDidEnter();
+
+      expect(setFocus).not.toHaveBeenCalled();
     });
   });
 
