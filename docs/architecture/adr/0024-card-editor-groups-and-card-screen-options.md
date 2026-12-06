@@ -16,7 +16,7 @@ and a setting should decide whether the front and back photos are shown.
 
 - Names of the new groups: (a) "Card", "Quick access", "More details"; (b) "Basics", "Options",
   "Additional information".
-- Required fields: (a) asterisk after the label and a "\* Required" note at the top; (b) "(required)"
+- Required fields: (a) asterisk after the label and a "* Required" note at the top; (b) "(required)"
   after the label.
 - Special icon choices: (a) their own row labelled "From the card", a divider, then the built-in
   icons; (b) same row with a highlighted background.
@@ -34,7 +34,7 @@ All (a), PO decision 2026-12-02:
   **Photos**, **Links** (homepage, websites, shop search term), **More details** (note, valid from,
   expiry date, balance, balance unit).
 - Store name and card ID, the only required fields, get a red asterisk after their label and the
-  form starts with a "\* Required" note. Screen readers hear "required" instead of the asterisk.
+  form starts with a "* Required" note. Screen readers hear "required" instead of the asterisk.
   Validation itself is unchanged: errors still show when saving.
 - The icon picker starts with a row labelled "From the card" (first letter, own image), followed by
   a divider and the built-in icons. All choices stay one radio group.
