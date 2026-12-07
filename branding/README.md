@@ -12,4 +12,5 @@ App logo (implementation plan R-5, concept A: two loyalty cards, the front one w
 | `src/assets/icon/favicon.png`                         | Web favicon                                               |
 
 The PNG files show the visible 72 × 72 middle of the grid. Colors: `#14B8A6` to `#0F766E`
-(background gradient), `#99F6E4`, `#5EEAD4`, `#FFFFFF`.
+(background gradient), `#99F6E4`, `#5EEAD4`, `#FFFFFF`. The app's main color is `#0F766E`
+(`#14B8A6` in dark mode, ADR-0009).

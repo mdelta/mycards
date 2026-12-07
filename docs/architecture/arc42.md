@@ -320,6 +320,7 @@ is always available (F-18).
 - Error handling, logging (no remote telemetry?)
 - Internationalization: English only at first, all UI texts externalized for later translation (ADR-0012)
 - Accessibility, dark mode
+- Colors: main color is the logo teal, lighter in dark mode; no green "valid" highlight on fields; group titles in the main color (ADR-0009)
 - Testing strategy and development practices (TDD, SOLID, ≥ 80 % unit line coverage as soft goal): see [implementation plan](../implementation-plan.md) §1
 - Security: vulnerability management with Dependabot alerts (npm and submitted Gradle dependencies), CodeQL, dependency review on PRs and secret scanning; reports via `SECURITY.md` (ADR-0022)
 - Android Auto Backup enabled (ADR-0014); regenerable files (lock-screen folder `files/lockscreen/`, ADR-0006) excluded

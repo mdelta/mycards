@@ -1,2 +1,36 @@
-// For information on how to create your own theme, please refer to:
-// https://ionicframework.com/docs/theming/
+// MyCards colors (ADR-0009): the main color is the logo teal (branding/README.md).
+// https://ionicframework.com/docs/theming/colors
+
+:root {
+  --ion-color-primary: #0f766e;
+  --ion-color-primary-rgb: 15, 118, 110;
+  --ion-color-primary-contrast: #ffffff;
+  --ion-color-primary-contrast-rgb: 255, 255, 255;
+  --ion-color-primary-shade: #0d6861;
+  --ion-color-primary-tint: #27847d;
+}
+
+// Lighter teal for contrast on dark backgrounds; follows `dark.class.css` in global.scss.
+.ion-palette-dark {
+  --ion-color-primary: #14b8a6;
+  --ion-color-primary-rgb: 20, 184, 166;
+  --ion-color-primary-contrast: #000000;
+  --ion-color-primary-contrast-rgb: 0, 0, 0;
+  --ion-color-primary-shade: #12a292;
+  --ion-color-primary-tint: #2cbfaf;
+}
+
+// Ionic marks fields with a passing form check green; fields use the main color instead, red stays for errors.
+// `.ion-valid` outranks Ionic's scoped component styles.
+ion-input.ion-valid,
+ion-textarea.ion-valid,
+ion-select.ion-valid {
+  --highlight-color-valid: var(--ion-color-primary);
+}
+
+// Group titles in the main color, like Android's own settings.
+ion-list-header {
+  --color: var(--ion-color-primary);
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
