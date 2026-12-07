@@ -1,7 +1,7 @@
 # ADR-0009: UI components – Ionic Framework
 
 - Status: accepted
-- Date: 2026-11-08
+- Date: 2026-11-08, colors added 2026-12-07
 - arc42 reference: 4.2
 
 ## Context
@@ -15,6 +15,14 @@ Ionic Framework (`@ionic/angular`), Angular Material, own design.
 ## Decision
 
 Use **Ionic Framework components first**. Own components only where Ionic has no suitable one.
+
+Colors (PO 2026-12-07):
+
+- The main Ionic color (`primary`) is the logo teal: `#0F766E` in the light theme and the lighter
+  `#14B8A6` in the dark theme, set in `src/theme/variables.scss`. Fields, buttons, switches, chips
+  and "+" use it.
+- Fields don't turn green when their form check passes (Ionic's `success` highlight); they use the
+  main color while active. Red (`danger`) still marks errors.
 
 ## Consequences
 
