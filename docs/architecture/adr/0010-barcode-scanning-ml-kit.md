@@ -37,4 +37,4 @@ Use **Google ML Kit** barcode scanning via a Capacitor plugin.
   [Android data disclosure](https://developers.google.com/ml-kit/android-data-disclosure)).
   There is no documented opt-out; blocking the transport via manifest removal is unsupported and
   not done. The scanner's auto-zoom option (which sends extra data) is not enabled. The privacy
-  policy and the Play Data-safety form must declare these metrics (implementation plan step 10).
+  policy and the Play Data-safety form must declare these metrics (implementation plan step 11).

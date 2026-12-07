@@ -125,16 +125,7 @@ presentation, privacy, data safety, maintainability, offline).
   text; "Add tile" button in Settings using Android's prompt, adding the tile by hand also works.
   No separate spike: one PR with the full feature, tested by the PO on an emulator before merging.
 
-### Step 9a – Manual order and swiping between cards (F-14, F-15; ADR-0021)
-
-- [DECIDED] (PO 2026-11-27): "Sort" button in the list toolbar shows drag handles, "Done" ends it;
-  favorites and other cards are sorted separately, favorites always on top. New cards and favorite
-  changes go to the end of their group. Sorting only without search or tag filter; swiping on the
-  card screen follows the list as shown and stops at the first and last card. MyCards export
-  stores the order and import restores it; Catima export uses it; Catima imports go to the end.
-- [DECIDED] (PO 2026-11-29): swiping can be turned off in Settings, on by default.
-
-### Before step 10 – New features (clarified)
+### Step 10 – New features (F-14 to F-20, R-1 to R-8)
 
 Requested by the product owner and clarified before the release step.
 
@@ -149,7 +140,16 @@ Requested by the product owner and clarified before the release step.
 | R-7 | User manual                | [DECIDED] ADR-0019: English, one page `docs/manual.md` on GitHub Pages; Settings links to it and opens the browser (not shown in the app). Screenshots are added by the PO later.                                                                          |
 | R-8 | Contact developer          | [DECIDED] ADR-0019: Settings → Help → "Contact developer" asks: email to app-mycards@orisian.de or GitHub issues. The email has the subject "MyCards feedback" and the app and Android version filled in.                                                  |
 
-### Step R-A – Settings page and privacy notes (R-4)
+#### Manual order and swiping between cards (F-14, F-15; ADR-0021)
+
+- [DECIDED] (PO 2026-11-27): "Sort" button in the list toolbar shows drag handles, "Done" ends it;
+  favorites and other cards are sorted separately, favorites always on top. New cards and favorite
+  changes go to the end of their group. Sorting only without search or tag filter; swiping on the
+  card screen follows the list as shown and stops at the first and last card. MyCards export
+  stores the order and import restores it; Catima export uses it; Catima imports go to the end.
+- [DECIDED] (PO 2026-11-29): swiping can be turned off in Settings, on by default.
+
+#### Step R-A – Settings page and privacy notes (R-4)
 
 - Settings page with theme, privacy notes, source code link, licenses and app version.
 - Privacy policy text in the app and on a public page.
@@ -159,27 +159,27 @@ Requested by the product owner and clarified before the release step.
 - [DECIDED] Settings in groups with headers (PO 2026-12-01): Appearance (theme picker), Card screen,
   Lock screen, Privacy, Help, About (ADR-0019).
 
-### Step R-B – Opt-in crash reports and usage data (R-1, R-3; ADR-0018)
+#### Step R-B – Opt-in crash reports and usage data (R-1, R-3; ADR-0018)
 
 - `@sentry/browser`, loaded and started only when a switch is on; Angular `ErrorHandler` reports
   errors of the app's own code; no native crash reporting.
 - Consent dialogs listing the sent data, weekly usage summary, local "Sent data" log (newest 20),
   allow-list and scrubbing tests that prove no card content is sent.
 - [DECIDED] DSN from the `SENTRY_DSN` build variable (GitHub secret); switches hidden without it.
-  Source-map upload follows in step 10. Details in ADR-0018.
+  Source-map upload follows in step 11. Details in ADR-0018.
 
-### Step R-C – Logo and store listing (R-5, R-6)
+#### Step R-C – Logo and store listing (R-5, R-6)
 
 - Logo concepts → chosen logo → all Android and Play sizes.
 - [DECIDED] Store listing in the fastlane metadata layout, `fastlane/metadata/android/en-US/`:
   `title.txt` ("MyCards – Loyalty Cards"), `short_description.txt`, `full_description.txt`,
   `images/icon.png` and `images/featureGraphic.png`. The release tool (Q-14) uploads these files;
-  F-Droid reads the same layout. Screenshots follow in step 10.
+  F-Droid reads the same layout. Screenshots follow in step 11.
 - [DECIDED] Set in the Play Console, not in these files: category Shopping, contact email
   app-mycards@orisian.de, website https://github.com/mdelta/mycards, privacy policy
   https://mdelta.github.io/mycards/privacy.
 
-### Step R-D – Vulnerability management (N-04; ADR-0022)
+#### Step R-D – Vulnerability management (N-04; ADR-0022)
 
 - `.github/dependabot.yml`: security updates as needed, weekly grouped version updates for npm,
   Gradle and GitHub Actions.
@@ -189,7 +189,7 @@ Requested by the product owner and clarified before the release step.
 - `SECURITY.md` with private vulnerability reporting. The repository owner enables the security
   settings and makes the new checks required (ADR-0022, Consequences).
 
-### Step R-F – Capacitor 9 and Gradle 9 (ADR-0023)
+#### Step R-F – Capacitor 9 and Gradle 9 (ADR-0023)
 
 - Replaces Dependabot PRs #24 and #25: Capacitor 9 with the official plugins in version 9, Android
   Gradle plugin 9.4.1, Gradle 9.9.3, compile and target SDK 37, the working npm and Gradle updates
@@ -200,7 +200,7 @@ Requested by the product owner and clarified before the release step.
 - The PO tests on the emulator: card screen brightness, swiping, scanning, the lock-screen tile and
   the edge-to-edge layout.
 
-### Step R-E – User manual (R-7; ADR-0019)
+#### Step R-E – User manual (R-7; ADR-0019)
 
 - `docs/manual.md`: getting started, showing a card, organizing, card details, lock-screen tile
   (including the Android 14 unlock), backup, settings, troubleshooting.
@@ -209,7 +209,7 @@ Requested by the product owner and clarified before the release step.
 - [DECIDED] Missing screenshots are hidden comments `<!-- TODO screenshot: <file> – <what it shows> -->`;
   the PO adds the files to `docs/images/manual/`.
 
-### Step R-G – Card editor groups (F-16; ADR-0024)
+#### Step R-G – Card editor groups (F-16; ADR-0024)
 
 - [DECIDED] (PO 2026-12-02): groups Card (store name, card ID, barcode type, barcode value),
   Appearance, Tags, Quick access (favorite, show on lock screen), Photos, Links, More details
@@ -218,7 +218,7 @@ Requested by the product owner and clarified before the release step.
   own image), then a divider and the built-in icons.
 - Long switch labels wrap instead of being cut off, e.g. Settings → "Swipe between cards".
 
-### Step R-H – Favorite star and photo setting on the card screen (F-17; ADR-0024)
+#### Step R-H – Favorite star and photo setting on the card screen (F-17; ADR-0024)
 
 - [DECIDED] (PO 2026-12-02): star next to Edit, filled for favorites, switches the flag at once.
 - [DECIDED] Settings → Card screen → "Front and back photos": "Don't show", "Show in card view"
@@ -229,7 +229,7 @@ Requested by the product owner and clarified before the release step.
   group (ADR-0021). No data model or backup change.
 - Built and tested on the emulator after step R-G.
 
-### Step R-I – Contact developer (R-8; ADR-0019)
+#### Step R-I – Contact developer (R-8; ADR-0019)
 
 - [DECIDED] (PO 2026-12-03): row "Contact developer" in Settings → Help, below "User manual", with
   the hint "Report bugs, give feedback, suggest improvements or get help". It opens a choice:
@@ -239,38 +239,38 @@ Requested by the product owner and clarified before the release step.
 - The manual's Contact section keeps pointing to GitHub issues only. The privacy policy says how
   contact messages are used.
 
-### Step R-J – Usage data: cards with balance and dates (R-1; ADR-0018)
+#### Step R-J – Usage data: cards with balance and dates (R-1; ADR-0018)
 
 - [DECIDED] (PO 2026-12-06): the weekly usage summary also counts cards with a balance, cards with
   an expiry date and cards with a valid-from date (two separate date counts). Counts only, no values.
 - Privacy policy lists the new counts.
 
-### Step R-K – Add card: scan or manual, focus on store name (F-18; ADR-0017)
+#### Step R-K – Add card: scan or manual, focus on store name (F-18; ADR-0017)
 
 - [DECIDED] (PO 2026-12-06): "+" asks "Scan barcode" / "Enter manually" / "Cancel" and is the only
   way to add a card; the toolbar scan button goes. Without a scanner (browser), "+" opens the editor
   directly. New cards open with the cursor in the store name, for scanned and typed cards alike.
 - Manual: "Scan a card" and "Add a card by hand" start from "+".
 
-### Step R-L – Assign existing tags from a filtered list (F-19; ADR-0024)
+#### Step R-L – Assign existing tags from a filtered list (F-19; ADR-0024)
 
 - [DECIDED] (PO 2026-12-06): the tag row in the editor ("Add tags") opens a dialog with a name field
   and all tags as checkboxes, filtered by the typed name; an unknown name can be created there. The
   multi-select stays. Changes apply on "Done". The dialog opens with the cursor in the name field.
 
-### Step R-M – Tag filter with several tags (F-20; ADR-0021)
+#### Step R-M – Tag filter with several tags (F-20; ADR-0021)
 
 - [DECIDED] (PO 2026-12-06): Settings → "Card list" → "Tag filter": "One tag" (default, as today) or
   "Several tags", which shows only cards with all selected tags. Changing the setting clears the
   selection; no "Clear" chip.
 
-### Step R-N – Consistent colors (ADR-0009)
+#### Step R-N – Consistent colors (ADR-0009)
 
 - [DECIDED] (PO 2026-12-07): the logo teal is the main color everywhere (`#0F766E`, `#14B8A6` in dark
   mode); active fields no longer turn green.
 - [DECIDED] (PO 2026-12-07): group titles on all screens are teal, semi-bold and slightly smaller.
 
-### Step 10 – Release (N-01, N-03; ADR-0008, ADR-0020)
+### Step 11 – Release (N-01, N-03; ADR-0008, ADR-0020)
 
 - Answer Q-14 (tooling, tracks, trigger), signing with the upload key from GitHub Secrets,
   AAB build with `SENTRY_DSN` and source-map upload to Sentry, Play upload, store listing, data safety form, privacy policy (both must declare
@@ -279,9 +279,9 @@ Requested by the product owner and clarified before the release step.
   artifact on every build and attached to every GitHub release.
 - Needs the Google Play developer account.
 
-### Step 11 – Polish
+### Step 12 – Polish
 
-- Accessibility review, not-found route, error handling and user feedback (toasts). Manual sorting moved to step 9a. The settings page and dark mode moved to R-4.
+- Accessibility review, not-found route, error handling and user feedback (toasts). Manual sorting moved to step 10. The settings page and dark mode moved to R-4.
 
 ## 3. Out of scope for now
 

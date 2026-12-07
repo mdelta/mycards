@@ -29,12 +29,12 @@ Capacitor plugins' native code …).
   are excluded.
 - **Published** as a CI artifact on every build and attached to every GitHub release, next to the
   AAB/APK of that release.
-- **Must**, implemented with the release workflow in step 10.
+- **Must**, implemented with the release workflow in step 11.
 
 ## Consequences
 
 - CI gets an SBOM job; the release workflow attaches the file to the GitHub release.
-- Exact tool versions, the merge step and the npm/Gradle scopes are verified when step 10 is built.
+- Exact tool versions, the merge step and the npm/Gradle scopes are verified when step 11 is built.
 - The SBOM lists components and licenses only; it contains no user or card data.
 - The in-app license screen (ADR-0019) stays separate; it serves the license notices, the SBOM
   serves tooling.
