@@ -23,6 +23,8 @@ Colors (PO 2026-12-07):
   and "+" use it.
 - Fields don't turn green when their form check passes (Ionic's `success` highlight); they use the
   main color while active. Red (`danger`) still marks errors.
+- Group titles (`ion-list-header`) on all screens use the main color, semi-bold and slightly
+  smaller, like Android's own settings.
 
 ## Consequences
 

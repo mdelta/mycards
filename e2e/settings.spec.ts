@@ -9,12 +9,16 @@ test('chooses a theme that is kept after a reload', async ({ page }) => {
   await expect(html).not.toHaveClass(/ion-palette-dark/);
   const primary = () => html.evaluate((el) => getComputedStyle(el).getPropertyValue('--ion-color-primary').trim());
   expect(await primary()).toBe('#0f766e');
+  const groupTitle = page.locator('ion-list-header').first();
+  await expect(groupTitle).toHaveCSS('color', 'rgb(15, 118, 110)');
+  await expect(groupTitle).toHaveCSS('font-weight', '600');
 
   const theme = page.getByTestId('theme');
   await theme.click();
   await page.getByRole('radio', { name: 'Dark' }).click();
   await expect(html).toHaveClass(/ion-palette-dark/);
   expect(await primary()).toBe('#14b8a6');
+  await expect(groupTitle).toHaveCSS('color', 'rgb(20, 184, 166)');
   await page.reload();
   await expect(html).toHaveClass(/ion-palette-dark/);
   await expect(theme).toContainText('Dark');

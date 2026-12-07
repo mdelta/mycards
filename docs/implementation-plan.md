@@ -268,6 +268,7 @@ Requested by the product owner and clarified before the release step.
 
 - [DECIDED] (PO 2026-12-07): the logo teal is the main color everywhere (`#0F766E`, `#14B8A6` in dark
   mode); active fields no longer turn green.
+- [DECIDED] (PO 2026-12-07): group titles on all screens are teal, semi-bold and slightly smaller.
 
 ### Step 10 – Release (N-01, N-03; ADR-0008, ADR-0020)
 

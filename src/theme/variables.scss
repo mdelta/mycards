@@ -27,3 +27,10 @@ ion-textarea.ion-valid,
 ion-select.ion-valid {
   --highlight-color-valid: var(--ion-color-primary);
 }
+
+// Group titles in the main color, like Android's own settings.
+ion-list-header {
+  --color: var(--ion-color-primary);
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
