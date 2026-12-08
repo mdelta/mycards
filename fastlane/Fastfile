@@ -9,7 +9,8 @@ platform :android do
       track: "internal",
       aab: options[:aab],
       # "draft" until Google has reviewed the app once; Play rejects "completed" for a draft app.
-      release_status: ENV.fetch("PLAY_RELEASE_STATUS", "completed"),
+      # An unset GitHub variable arrives as an empty string.
+      release_status: ENV["PLAY_RELEASE_STATUS"].to_s.empty? ? "completed" : ENV["PLAY_RELEASE_STATUS"],
       skip_upload_apk: true
     )
   end
