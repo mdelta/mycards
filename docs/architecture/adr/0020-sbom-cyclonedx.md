@@ -25,16 +25,20 @@ Capacitor plugins' native code …).
   ecosystems: `@cyclonedx/cyclonedx-npm` for npm and the `org.cyclonedx.bom` Gradle plugin for
   Android.
 - **One combined SBOM** covering npm and the Android app's runtime dependencies (release runtime
-  classpath), e.g. merged with the CycloneDX CLI. Development-only tools (test runners, linters)
-  are excluded.
+  classpath). Development-only tools (test runners, linters) are excluded.
 - **Published** as a CI artifact on every build and attached to every GitHub release, next to the
   AAB/APK of that release.
 - **Must**, implemented with the release workflow in step 11.
+- **Implementation (step 11):** `npm run sbom` (`scripts/sbom.mjs`) runs `@cyclonedx/cyclonedx-npm`
+  7 (`--omit dev`) and the Gradle plugin `org.cyclonedx.bom` 3.6.1 (`:app:cyclonedxDirectBom`,
+  configuration `releaseRuntimeClasspath`) and merges both into `dist/sbom/mycards.cdx.json`
+  (CycloneDX 1.6). The merge is a small Node script instead of the CycloneDX CLI, which would add a
+  .NET tool to the build: it joins the component and dependency lists by `bom-ref` and makes the
+  npm app component the root, with the release version from the tag.
 
 ## Consequences
 
 - CI gets an SBOM job; the release workflow attaches the file to the GitHub release.
-- Exact tool versions, the merge step and the npm/Gradle scopes are verified when step 11 is built.
 - The SBOM lists components and licenses only; it contains no user or card data.
 - The in-app license screen (ADR-0019) stays separate; it serves the license notices, the SBOM
   serves tooling.

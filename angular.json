@@ -77,6 +77,9 @@
             },
             "ci": {
               "progress": false
+            },
+            "sourcemaps": {
+              "sourceMap": { "scripts": true, "styles": false, "vendor": true, "hidden": true }
             }
           },
           "defaultConfiguration": "production"
@@ -117,21 +120,14 @@
         "lint": {
           "builder": "@angular-eslint/builder:lint",
           "options": {
-            "lintFilePatterns": [
-              "src/**/*.ts",
-              "src/**/*.html",
-              "e2e/**/*.ts",
-              "playwright.config.ts"
-            ]
+            "lintFilePatterns": ["src/**/*.ts", "src/**/*.html", "e2e/**/*.ts", "playwright.config.ts"]
           }
         }
       }
     }
   },
   "cli": {
-    "schematicCollections": [
-      "@ionic/angular-toolkit"
-    ],
+    "schematicCollections": ["@ionic/angular-toolkit"],
     "analytics": false
   },
   "schematics": {

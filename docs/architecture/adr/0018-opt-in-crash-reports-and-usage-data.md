@@ -65,8 +65,10 @@ device. Users must know what is sent and should be able to see it.
 - **DSN:** from the build environment variable `SENTRY_DSN` (GitHub secret), passed to Angular as a
   build-time define. Builds without it (local builds, CI debug builds, forks) hide both switches
   and never start the SDK.
-- **Source maps:** uploaded with the release workflow in step 11; until then stack traces are
-  minified.
+- **Source maps:** the release workflow builds hidden source maps, uploads them with the Sentry CLI
+  (`npx sentry sourcemap upload`, debug IDs) to the release `mycards@<version>+<build>` and keeps
+  them out of the app (ADR-0008). Needs the `SENTRY_AUTH_TOKEN` secret and the `SENTRY_ORG` and
+  `SENTRY_PROJECT` variables. Local and debug builds stay minified.
 
 ## Consequences
 

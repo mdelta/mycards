@@ -6,12 +6,19 @@ buildscript {
         google()
         mavenCentral()
         gradlePluginPortal()
+        // CycloneDX 3.x is published only on the Gradle Plugin Portal.
+        exclusiveContent {
+            forRepository { gradlePluginPortal() }
+            filter { includeModule 'org.cyclonedx', 'cyclonedx-gradle-plugin' }
+        }
     }
     dependencies {
         // Android Gradle plugin 9 includes Kotlin support for the lock-screen tile (ADR-0006, ADR-0023).
         classpath 'com.android.tools.build:gradle:9.4.1'
         classpath 'com.mikepenz.aboutlibraries.plugin:aboutlibraries-plugin:15.3.0'
         classpath 'com.google.gms:google-services:4.6.0'
+        // CycloneDX SBOM of the Android libraries (N-03, ADR-0020).
+        classpath 'org.cyclonedx:cyclonedx-gradle-plugin:3.6.1'
 
         // NOTE: Do not place your application dependencies here; they belong
         // in the individual module build.gradle files

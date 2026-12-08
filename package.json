@@ -26,7 +26,8 @@
     "test:e2e": "playwright test",
     "licenses:android": "node scripts/gradlew.mjs -q :app:exportLibraryDefinitions",
     "android:sync": "npm run build && cap sync android",
-    "android:build:debug": "npm run android:sync && node scripts/gradlew.mjs assembleDebug"
+    "android:build:debug": "npm run android:sync && node scripts/gradlew.mjs assembleDebug",
+    "sbom": "node scripts/sbom.mjs"
   },
   "dependencies": {
     "@angular/common": "22.3.0",
@@ -64,10 +65,12 @@
     "@angular/compiler-cli": "22.3.0",
     "@angular/language-service": "22.3.0",
     "@capacitor/cli": "^9.0.0",
+    "@cyclonedx/cyclonedx-npm": "7.0.1",
     "@ionic/angular-toolkit": "^13.0.0",
     "@ionic/eslint-config": "^0.5.0",
     "@ionic/prettier-config": "^4.0.0",
     "@playwright/test": "^1.65.1",
+    "@sentry/cli": "4.7.0",
     "@types/node": "^26.6.11",
     "@types/sql.js": "1.16.1",
     "@vitest/coverage-v8": "5.1.2",

@@ -9,14 +9,20 @@ def junitVersion = rootProject.ext.junitVersion
 def androidxJunitVersion = rootProject.ext.androidxJunitVersion
 def androidxEspressoCoreVersion = rootProject.ext.androidxEspressoCoreVersion
 
+// Version and upload key come from the release workflow (ADR-0008); local builds use the defaults
+// and stay unsigned.
+def releaseVersionName = System.getenv('MYCARDS_VERSION_NAME') ?: '0.0.0-dev'
+def releaseVersionCode = (System.getenv('MYCARDS_VERSION_CODE') ?: '1') as Integer
+def uploadKeystore = System.getenv('MYCARDS_UPLOAD_KEYSTORE')
+
 android {
     namespace = "de.orisian.apps.mycards"
     compileSdk = rootProject.ext.compileSdkVersion
     defaultConfig {
         applicationId "de.orisian.apps.mycards"
         minSdkVersion rootProject.ext.minSdkVersion
-        versionCode 1
-        versionName "1.0"
+        versionCode releaseVersionCode
+        versionName releaseVersionName
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {
              // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.
@@ -24,8 +30,21 @@ android {
             ignoreAssetsPattern = '!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~'
         }
     }
+    signingConfigs {
+        if (uploadKeystore) {
+            release {
+                storeFile file(uploadKeystore)
+                storePassword System.getenv('MYCARDS_UPLOAD_KEYSTORE_PASSWORD')
+                keyAlias System.getenv('MYCARDS_UPLOAD_KEY_ALIAS')
+                keyPassword System.getenv('MYCARDS_UPLOAD_KEY_PASSWORD')
+            }
+        }
+    }
     buildTypes {
         release {
+            if (uploadKeystore) {
+                signingConfig signingConfigs.release
+            }
             // R8 stays off until release builds are tested with it (ADR-0023).
             minifyEnabled false
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
@@ -61,6 +80,12 @@ aboutLibraries {
         prettyPrint = true
         excludeFields.addAll('developers', 'funding', 'scm', 'organization')
     }
+}
+
+// SBOM of the libraries in the release app (ADR-0020), merged with the npm SBOM by `npm run sbom`.
+apply plugin: 'org.cyclonedx.bom'
+tasks.named('cyclonedxDirectBom') {
+    includeConfigs = ['releaseRuntimeClasspath']
 }
 
 try {

@@ -1,0 +1,106 @@
+# Release (ADR-0008): pushing a tag like v1.2.3 builds the signed app bundle and APK, uploads the
+# source maps to Sentry, the app bundle and store listing to Google Play internal testing, and
+# creates the GitHub release with the app bundle, APK and SBOM. Setup: docs/release.md.
+name: Release
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    name: Build and publish
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      HAS_SENTRY_TOKEN: ${{ secrets.SENTRY_AUTH_TOKEN != '' }}
+      HAS_PLAY_KEY: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON != '' }}
+    steps:
+      - uses: actions/checkout@v7
+      - name: Version from the tag
+        run: node scripts/release-version.mjs "$GITHUB_REF_NAME" >> "$GITHUB_ENV"
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: gradle
+      - uses: ruby/setup-ruby@7eaac3fe3108dfb746bef3a3c1a21344d57923c7 # v1.348.0
+        with:
+          ruby-version: '3.4'
+          bundler-cache: true
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run test:unit
+
+      - name: Web app with hidden source maps
+        run: npm run build -- --configuration production,sourcemaps
+        env:
+          SENTRY_DSN: ${{ secrets.SENTRY_DSN }}
+      - name: Upload source maps to Sentry (ADR-0018)
+        if: env.HAS_SENTRY_TOKEN == 'true'
+        run: npx sentry sourcemap upload www --release "mycards@$MYCARDS_VERSION_NAME+$MYCARDS_VERSION_CODE"
+        env:
+          SENTRY_AUTH_TOKEN: ${{ secrets.SENTRY_AUTH_TOKEN }}
+          SENTRY_ORG: ${{ vars.SENTRY_ORG }}
+          SENTRY_PROJECT: ${{ vars.SENTRY_PROJECT }}
+      - name: Source maps skipped
+        if: env.HAS_SENTRY_TOKEN != 'true'
+        run: echo "::warning::No SENTRY_AUTH_TOKEN secret, source maps were not uploaded."
+      - name: Keep source maps out of the app
+        run: find www -name '*.map' -delete
+      - run: npx cap sync android
+
+      - name: Upload key from GitHub Secrets
+        run: |
+          if [ -z "$KEYSTORE_BASE64" ]; then
+            echo "::error::The ANDROID_UPLOAD_KEYSTORE_BASE64 secret is missing (docs/release.md)."
+            exit 1
+          fi
+          echo "$KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/upload.jks"
+          echo "MYCARDS_UPLOAD_KEYSTORE=$RUNNER_TEMP/upload.jks" >> "$GITHUB_ENV"
+        env:
+          KEYSTORE_BASE64: ${{ secrets.ANDROID_UPLOAD_KEYSTORE_BASE64 }}
+      - name: Signed app bundle and APK
+        run: ./gradlew bundleRelease assembleRelease
+        working-directory: android
+        env:
+          MYCARDS_UPLOAD_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_UPLOAD_KEYSTORE_PASSWORD }}
+          MYCARDS_UPLOAD_KEY_ALIAS: ${{ secrets.ANDROID_UPLOAD_KEY_ALIAS }}
+          MYCARDS_UPLOAD_KEY_PASSWORD: ${{ secrets.ANDROID_UPLOAD_KEY_PASSWORD }}
+      - name: SBOM (N-03, ADR-0020)
+        run: npm run sbom
+      - name: Release files
+        run: |
+          mkdir -p dist/release
+          cp android/app/build/outputs/bundle/release/app-release.aab "dist/release/mycards-$MYCARDS_VERSION_NAME.aab"
+          cp android/app/build/outputs/apk/release/app-release.apk "dist/release/mycards-$MYCARDS_VERSION_NAME.apk"
+          cp dist/sbom/mycards.cdx.json "dist/release/mycards-$MYCARDS_VERSION_NAME-sbom.cdx.json"
+
+      - name: Upload to Google Play internal testing (fastlane supply)
+        if: env.HAS_PLAY_KEY == 'true'
+        run: bundle exec fastlane android internal aab:"dist/release/mycards-$MYCARDS_VERSION_NAME.aab"
+        env:
+          SUPPLY_JSON_KEY_DATA: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+          PLAY_RELEASE_STATUS: ${{ vars.PLAY_RELEASE_STATUS }}
+      - name: Google Play skipped
+        if: env.HAS_PLAY_KEY != 'true'
+        run: echo "::warning::No PLAY_SERVICE_ACCOUNT_JSON secret, nothing was uploaded to Google Play."
+      - name: GitHub release
+        run: gh release create "$GITHUB_REF_NAME" dist/release/* --verify-tag --generate-notes --title "MyCards $MYCARDS_VERSION_NAME"
+        env:
+          GH_TOKEN: ${{ github.token }}
+      - name: Remove the upload key
+        if: always()
+        run: rm -f "$RUNNER_TEMP/upload.jks"

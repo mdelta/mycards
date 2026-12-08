@@ -173,7 +173,7 @@ Requested by the product owner and clarified before the release step.
 - Logo concepts → chosen logo → all Android and Play sizes.
 - [DECIDED] Store listing in the fastlane metadata layout, `fastlane/metadata/android/en-US/`:
   `title.txt` ("MyCards – Loyalty Cards"), `short_description.txt`, `full_description.txt`,
-  `images/icon.png` and `images/featureGraphic.png`. The release tool (Q-14) uploads these files;
+  `images/icon.png` and `images/featureGraphic.png`. The release workflow (fastlane supply, ADR-0008) uploads these files;
   F-Droid reads the same layout. Screenshots follow in step 11.
 - [DECIDED] Set in the Play Console, not in these files: category Shopping, contact email
   app-mycards@orisian.de, website https://github.com/mdelta/mycards, privacy policy
@@ -272,12 +272,17 @@ Requested by the product owner and clarified before the release step.
 
 ### Step 11 – Release (N-01, N-03; ADR-0008, ADR-0020)
 
-- Answer Q-14 (tooling, tracks, trigger), signing with the upload key from GitHub Secrets,
-  AAB build with `SENTRY_DSN` and source-map upload to Sentry, Play upload, store listing, data safety form, privacy policy (both must declare
-  Google ML Kit's usage metrics, ADR-0010, and the opt-in Sentry reports, ADR-0018).
-- SBOM (N-03, ADR-0020): one combined CycloneDX JSON for npm and Gradle runtime dependencies, as CI
-  artifact on every build and attached to every GitHub release.
-- Needs the Google Play developer account.
+- [x] Q-14 decided (ADR-0008): fastlane supply, tag `vX.Y.Z` as trigger and version source
+  (`v1.0.0` → `1.0.0` / `10000`), internal testing track only, GitHub release with signed APK, AAB
+  and SBOM, Sentry source maps, the PO's personal developer account.
+- [x] Release workflow (`.github/workflows/release.yml`): signing with the upload key from GitHub
+  Secrets, AAB and APK build with `SENTRY_DSN`, hidden source maps uploaded to Sentry, fastlane
+  supply upload of the AAB and store listing, GitHub release.
+- [x] SBOM (N-03, ADR-0020): `npm run sbom` merges the CycloneDX SBOMs of the npm packages and the
+  Android release libraries into one JSON; CI artifact on every build, attached to every release.
+- [x] Release checklist with Play Console setup, secrets and a data safety draft (`docs/release.md`).
+- [ ] PO: upload key and GitHub secrets, Play Console app entry and first manual upload, data
+  safety form, content rating, phone screenshots, then the first tag `v1.0.0`.
 
 ### Step 12 – Polish
 

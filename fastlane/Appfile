@@ -1,0 +1,2 @@
+# Google Play app (ADR-0008). The service-account key comes from the SUPPLY_JSON_KEY_DATA secret.
+package_name("de.orisian.apps.mycards")

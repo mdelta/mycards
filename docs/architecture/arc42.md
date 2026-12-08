@@ -141,7 +141,7 @@ pure-TypeScript way on Android to render on/over the lock screen.
 | Export format | User chooses: own format (ZIP, optional password) or Catima format; import replaces (own format) or adds new cards (Catima), no merge | [DECIDED] ADR-0004 |
 | Nearby shop search | Open external map app with search query – no location permission, no API key | [DECIDED] ADR-0005 |
 | Lock-screen display | Quick-Settings tile → separate native Activity with pre-rendered barcode images, marked cards only, swipe, favorites first | [DECIDED] ADR-0006 |
-| Build & release | GitHub Actions building signed AAB + upload to Google Play | [DECIDED] ADR-0008. Tooling open [OPEN Q-14] |
+| Build & release | Tag `vX.Y.Z` → GitHub Actions builds signed AAB + APK, fastlane supply uploads to Play internal testing, GitHub release with AAB, APK and SBOM | [DECIDED] ADR-0008 |
 
 ---
 
@@ -299,15 +299,17 @@ is always available (F-18).
 
 - [DECIDED] Application ID: `de.orisian.apps.mycards` (cannot change after the first Play upload).
 - Artifact: Android App Bundle (AAB), signed with an upload key; Play App Signing.
-- Channels: internal testing → closed testing → production. (Google requires closed testing with a
-  minimum number of testers for new personal developer accounts before production – verify current
-  rules.)
+- Channels: internal testing → closed testing → production. New personal developer accounts need
+  a closed test with at least 12 testers for 14 days before production.
 - Source hosting: GitHub repository `mycards`.
-- CI/CD: GitHub Actions – build, test, sign (upload key from GitHub Secrets), upload AAB to a Play
-  track (ADR-0008). Every build also creates a CycloneDX SBOM as artifact; releases attach it to
-  the GitHub release (N-03, ADR-0020). Dependabot, CodeQL and dependency review find known
-  vulnerabilities daily and on every PR (N-04, ADR-0022). Note: the very first upload of a new app is usually done manually in the Play
-  Console – verify when the developer account exists.
+- CI/CD: GitHub Actions – every push and PR builds and tests a debug APK and creates a combined
+  CycloneDX SBOM as artifact (N-03, ADR-0020). Pushing a tag `vX.Y.Z` runs the release workflow
+  (ADR-0008): version name `X.Y.Z` and version code `X×10000+Y×100+Z` from the tag, signed AAB and
+  APK (upload key from GitHub Secrets), Sentry source-map upload (ADR-0018), fastlane supply upload
+  of the AAB and the store listing to the **internal testing** track, and a GitHub release with
+  AAB, APK and SBOM. Promotion to closed testing and production is manual in Play Console.
+  Dependabot, CodeQL and dependency review find known vulnerabilities daily and on every PR (N-04,
+  ADR-0022). The very first upload of the app is done manually in Play Console (`docs/release.md`).
 
 ---
 
@@ -395,7 +397,6 @@ Answered questions are removed and recorded as ADRs.
 
 | ID | Question |
 |----|----------|
-| Q-14 | Release tooling: Gradle Play Publisher, fastlane supply, or a GitHub Action (the store listing is in the fastlane metadata layout, step R-C); which tracks get automatic uploads (internal only / production)? Release trigger (tag, manual)? |
 
 ---
 
