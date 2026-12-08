@@ -1,6 +1,6 @@
 // Builds one CycloneDX SBOM for the npm packages and the Android libraries of the app (N-03, ADR-0020):
 // dist/sbom/mycards.cdx.json. Run `npm run android:sync` first, so Gradle sees the Capacitor plugins.
-// The release workflow sets MYCARDS_VERSION_NAME, which becomes the version of the app component.
+// The release workflow sets MYCARDS_VERSION_NAME, the version of the app component; otherwise 0.0.0-dev.
 import { spawnSync } from 'node:child_process';
 import { randomUUID } from 'node:crypto';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
@@ -24,11 +24,16 @@ run(['scripts/gradlew.mjs', '-q', ':app:cyclonedxDirectBom']);
 const npmBom = JSON.parse(readFileSync(npmBomFile, 'utf8'));
 const androidBom = JSON.parse(readFileSync(androidBomFile, 'utf8'));
 const app = npmBom.metadata.component;
-app.version = process.env.MYCARDS_VERSION_NAME ?? app.version;
+const npmApp = app['bom-ref'];
 const androidApp = androidBom.metadata.component['bom-ref'];
+// The same version as the Android app (android/app/build.gradle).
+const version = process.env.MYCARDS_VERSION_NAME ?? '0.0.0-dev';
+app.purl = app.purl?.replace(`@${app.version}`, `@${version}`);
+app.version = version;
+app['bom-ref'] = `mycards@${version}`;
 
 // Merges entries with the same bom-ref; the Android app project becomes part of the npm app component.
-const refOf = (ref) => (ref === androidApp ? app['bom-ref'] : ref);
+const refOf = (ref) => (ref === androidApp || ref === npmApp ? app['bom-ref'] : ref);
 const components = new Map();
 for (const component of [...(npmBom.components ?? []), ...(androidBom.components ?? [])]) {
   if (component['bom-ref'] !== androidApp && !components.has(component['bom-ref'])) {
