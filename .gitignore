@@ -74,3 +74,6 @@ Thumbs.db
 /playwright-report/
 /blob-report/
 /playwright/.cache/
+
+# Ruby gems that bundler installs in the release workflow (ruby/setup-ruby bundler-cache)
+/vendor
