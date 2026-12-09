@@ -1,0 +1,17 @@
+# Google Play upload with fastlane supply (ADR-0008), run by .github/workflows/release.yml.
+# Uploads only to internal testing; promotion to closed testing or production is done in Play Console.
+default_platform(:android)
+
+platform :android do
+  desc "Upload the signed app bundle and the store listing (fastlane/metadata) to internal testing"
+  lane :internal do |options|
+    upload_to_play_store(
+      track: "internal",
+      aab: options[:aab],
+      # "draft" until Google has reviewed the app once; Play rejects "completed" for a draft app.
+      # An unset GitHub variable arrives as an empty string.
+      release_status: ENV["PLAY_RELEASE_STATUS"].to_s.empty? ? "completed" : ENV["PLAY_RELEASE_STATUS"],
+      skip_upload_apk: true
+    )
+  end
+end
