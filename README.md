@@ -27,6 +27,7 @@ newer.
 
 ## Documentation
 
+- [Website](https://apps.orisian.de/mycards) (source: [mdelta/mycards-www](https://github.com/mdelta/mycards-www), ADR-0025)
 - [User manual](https://mdelta.github.io/mycards/manual) (source: [docs/manual.md](docs/manual.md))
 - [Privacy policy](https://mdelta.github.io/mycards/privacy) (source: [docs/privacy.md](docs/privacy.md))
 - Google Play store listing: [fastlane/metadata/android/en-US/](fastlane/metadata/android/en-US/)
