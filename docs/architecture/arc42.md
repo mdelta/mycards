@@ -317,6 +317,7 @@ is always available (F-18).
 
 - Privacy & permissions: no camera permission (Google scanner UI, ADR-0010); no location permission (ADR-0005); internet kept (ADR-0015); no app lock and no biometric permissions (ADR-0013); Google ML Kit usage metrics disclosed in privacy policy / Data-safety form (ADR-0010); opt-in Sentry crash reports and usage data, each sent report visible in the app (ADR-0018); privacy policy in `docs/privacy.md`, shown in the app and on GitHub Pages (ADR-0019)
 - User manual: `docs/manual.md` on GitHub Pages, linked from Settings and opened in the browser (R-7, ADR-0019)
+- Project website: static page at <https://apps.orisian.de/mycards> from the repository `mdelta/mycards-www`, without tracking or third-party requests; links to the privacy policy and the manual on GitHub Pages (ADR-0025)
 - Contact: Settings → Help → "Contact developer" offers an email to app-mycards@orisian.de (subject, app and Android version filled in) or GitHub issues (R-8, ADR-0019)
 - Data model versioning & migrations, export format versioning
 - Error handling, logging (no remote telemetry?)
@@ -359,6 +360,7 @@ Decisions are recorded as ADRs in [`adr/`](adr/) (template: [`0000-template.md`]
 | [0022](adr/0022-vulnerability-management.md) | Vulnerability management with GitHub's security features | accepted |
 | [0023](adr/0023-capacitor-9-and-gradle-9.md) | Capacitor 9, Android Gradle plugin 9 and Gradle 9 | accepted |
 | [0024](adr/0024-card-editor-groups-and-card-screen-options.md) | Card editor groups and card screen options | accepted |
+| [0025](adr/0025-project-website.md) | Project website in its own repository | accepted |
 
 ---
 
