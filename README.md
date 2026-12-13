@@ -63,6 +63,7 @@ Architecture documents:
   layout in section 5.2
 - Architecture decisions: [docs/architecture/adr/](docs/architecture/adr/)
 - Implementation plan: [docs/implementation-plan.md](docs/implementation-plan.md)
+- Roadmap for releases after 1.0: [docs/roadmap.md](docs/roadmap.md)
 - File formats: [MyCards backup](docs/formats/mycards-backup.md),
   [Catima export](docs/formats/catima-export.md)
 - Security policy and vulnerability reporting: [SECURITY.md](SECURITY.md); vulnerability management
