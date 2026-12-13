@@ -33,8 +33,15 @@ Never commit the key file.
    the first GitHub release (or a local build signed with the upload key). Add yourself as tester.
 5. Service account for the workflow: in Google Cloud Console, create a project and a service account
    and download its JSON key. Enable the "Google Play Android Developer API". In Play Console →
-   Users and permissions, invite the service account's email with the "Release to testing tracks"
-   and "Manage store presence" permissions for MyCards.
+   Users and permissions, invite the service account's email with these app permissions for MyCards:
+   - "Release apps to testing tracks"
+   - "Manage testing tracks and edit tester lists"
+   - "Manage store presence" (older name: "Edit store listing, pricing and distribution"): fastlane
+     uploads the store texts, graphics and screenshots together with the app bundle.
+
+   New permissions can take hours to reach the API. Until then the upload fails with "The caller
+   does not have permission". For the first release, the service account had to be made Admin. Try
+   the permissions above on a later release and fall back to Admin if the upload still fails.
 
 Personal developer accounts created after November 2023 must run a closed test with at least 12
 testers for 14 days before they can publish to production.
