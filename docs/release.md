@@ -40,8 +40,10 @@ Never commit the key file.
      uploads the store texts, graphics and screenshots together with the app bundle.
 
    New permissions can take hours to reach the API. Until then the upload fails with "The caller
-   does not have permission". For the first release, the service account had to be made Admin. Try
-   the permissions above on a later release and fall back to Admin if the upload still fails.
+   does not have permission". For the first release, the service account had to be made Admin. If
+   the permissions above still fail, grant Admin for the MyCards app only, never for the whole
+   account, and go back to the permissions above once an upload with them works. The JSON key then
+   controls the app in Play Console, so keep it only in the GitHub secret.
 
 Personal developer accounts created after November 2023 must run a closed test with at least 12
 testers for 14 days before they can publish to production.
