@@ -50,7 +50,7 @@ tile. The app has no way to set the flag yet, and the card list still shows arch
 **Idea:** send one card to another device, for example to share a family loyalty card, without
 exporting and importing a whole backup.
 
-**Affected decisions:** MyCards has no backend (arc42 section 3), so sharing has to work directly
+**Affected decisions:** MyCards has no backend of its own (arc42 section 2), so sharing has to work directly
 between the devices or through another app.
 
 **Open questions:**
@@ -61,3 +61,28 @@ between the devices or through another app.
 - Which fields are included: photos, tags, notes and balance, or only store name and barcode.
 - What happens when the receiver already has the card: add a copy, update it, or ask.
 - Whether a shared card needs a password, like the encrypted backup.
+
+## RM-4: Card templates from a backend
+
+**Idea:** MyCards downloads card templates from a backend, for example store name, logo, color,
+barcode type and homepage of known shops. Adding a card then takes a few taps. Under advanced
+settings, the user can enter the address of their own backend server instead of the default one.
+
+**Affected decisions:** MyCards has no backend of its own (arc42 sections 1 and 2). ADR-0015 kept the
+internet permission with this idea in mind. A backend changes the privacy policy and the Play data
+safety form, and needs an ADR for the server, its API and its hosting.
+
+**Open questions:**
+
+- Who runs the default backend and who maintains the templates, or whether there is no default and
+  only an own server.
+- Which data a template contains, and who may use shop logos (trademarks).
+- When templates are downloaded: all at once and kept on the phone, or searched online when adding
+  a card. Whether MyCards still works fully offline.
+- What the server learns about the user (IP address, searched shop names) and whether the feature is
+  off by default.
+- Whether card data is ever sent to the server. Today no card data leaves the phone except through
+  export and Android Auto Backup.
+- API format of the server, so own servers can be built, and how MyCards checks that a server is
+  trustworthy (HTTPS only).
+- Whether the backend is part of this repository or a separate project, and its license.
