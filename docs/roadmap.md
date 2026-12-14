@@ -11,6 +11,7 @@ the product owner and recorded in [arc42](architecture/arc42.md), an ADR and the
 | RM-3 | Quick share a single card                | Not planned |
 | RM-4 | Card templates from a backend            | Not planned |
 | RM-5 | Home-screen widget                       | Not planned |
+| RM-6 | More languages, German first             | Not planned |
 
 ## RM-1: Show the right card at a shop's location
 
@@ -109,3 +110,24 @@ barcode images and card list the app already writes for the tile.
 - How fast the widget updates after a card changes.
 - Whether the widget respects "show on lock screen", since home screens are visible to anyone
   holding the unlocked phone.
+
+## RM-6: More languages, German first
+
+**Idea:** MyCards is available in German as well as English, and further languages can be added
+later.
+
+**Already there:** the app is English only, but all texts are in `src/assets/i18n/en.json` and are
+loaded with Transloco (ADR-0012). A new language is mostly a new translation file. This feature
+replaces the "English only" part of ADR-0012.
+
+**Open questions:**
+
+- How the language is chosen: from the phone's language, with Android's per-app language setting,
+  or also with a setting in MyCards.
+- What else is translated: the user manual, the privacy policy, the store listing and screenshots,
+  and the texts of the lock-screen tile, which are in Kotlin.
+- Who translates and checks new languages: the product owner for German, and whether others can
+  contribute, for example through a translation platform like Weblate.
+- What a language shows for texts that aren't translated yet: English, or the language is only
+  released when complete.
+- Whether dates, numbers and balances follow the language or the phone's region settings.
