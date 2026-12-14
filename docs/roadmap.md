@@ -10,6 +10,7 @@ the product owner and recorded in [arc42](architecture/arc42.md), an ADR and the
 | RM-2 | Archive cards                            | Not planned |
 | RM-3 | Quick share a single card                | Not planned |
 | RM-4 | Card templates from a backend            | Not planned |
+| RM-5 | Home-screen widget                       | Not planned |
 
 ## RM-1: Show the right card at a shop's location
 
@@ -87,3 +88,24 @@ safety form, and needs an ADR for the server, its API and its hosting.
 - API format of the server, so own servers can be built, and how MyCards checks that a server is
   trustworthy (HTTPS only).
 - Whether the backend is part of this repository or a separate project, and its license.
+
+## RM-5: Home-screen widget
+
+**Idea:** a widget on the Android home screen shows either one card or a list of the cards with a
+chosen tag. Tapping a card shows its barcode without searching for it in the app.
+
+**Affected decisions:** Android widgets can't be built in TypeScript. Like the Quick Settings tile
+(ADR-0006), a widget needs native Kotlin code that reads data the app prepares, for example the
+barcode images and card list the app already writes for the tile.
+
+**Open questions:**
+
+- What the widget shows: the barcode itself, so it can be scanned from the home screen, or only the
+  store name and icon, with a tap opening the card in MyCards.
+- Which cards the list shows: one tag, or several tags with the tag filter setting (F-20). Whether
+  archived cards (RM-2) are left out.
+- Sizes: whether the widget can be resized, and how many cards a list shows before it scrolls.
+- Whether a tap opens the card in the app or a small barcode screen like the tile's.
+- How fast the widget updates after a card changes.
+- Whether the widget respects "show on lock screen", since home screens are visible to anyone
+  holding the unlocked phone.
