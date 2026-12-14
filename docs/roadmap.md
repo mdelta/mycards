@@ -9,6 +9,7 @@ the product owner and recorded in [arc42](architecture/arc42.md), an ADR and the
 | RM-1 | Show the right card at a shop's location | Not planned |
 | RM-2 | Archive cards                            | Not planned |
 | RM-3 | Quick share a single card                | Not planned |
+| RM-4 | Card templates from a backend            | Not planned |
 
 ## RM-1: Show the right card at a shop's location
 
