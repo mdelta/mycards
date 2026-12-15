@@ -4,14 +4,15 @@ Ideas for releases after 1.0. An idea gets a version number only after it has be
 the product owner and recorded in [arc42](architecture/arc42.md), an ADR and the
 [implementation plan](implementation-plan.md).
 
-| ID   | Feature                                  | Version     |
-| ---- | ---------------------------------------- | ----------- |
-| RM-1 | Show the right card at a shop's location | Not planned |
-| RM-2 | Archive cards                            | Not planned |
-| RM-3 | Quick share a single card                | Not planned |
-| RM-4 | Card templates from a backend            | Not planned |
-| RM-5 | Home-screen widget                       | Not planned |
-| RM-6 | More languages, German first             | Not planned |
+| ID   | Feature                                   | Version     |
+| ---- | ----------------------------------------- | ----------- |
+| RM-1 | Show the right card at a shop's location  | Not planned |
+| RM-2 | Archive cards                             | Not planned |
+| RM-3 | Quick share a single card                 | Not planned |
+| RM-4 | Card templates from a backend             | Not planned |
+| RM-5 | Home-screen widget                        | Not planned |
+| RM-6 | More languages, German first              | Not planned |
+| RM-7 | Smaller, optimized app (R8, ML Kit model) | Not planned |
 
 ## RM-1: Show the right card at a shop's location
 
@@ -131,3 +132,33 @@ replaces the "English only" part of ADR-0012.
 - What a language shows for texts that aren't translated yet: English, or the language is only
   released when complete.
 - Whether dates, numbers and balances follow the language or the phone's region settings.
+
+## RM-7: Smaller, optimized app (R8, ML Kit model)
+
+**Idea:** clear Google Play Console's warnings about the app bundle and make the app smaller and
+faster to start.
+
+**Background:** Play Console shows three warnings for the 1.0 bundle:
+
+- "No deobfuscation file": the code isn't obfuscated, because R8 is off (ADR-0023). Nothing to
+  upload until R8 is turned on.
+- "Native code without debug symbols": the native libraries come from plugins (SQLCipher, the ML Kit
+  barcode model, CameraX) and are already stripped. No symbols can be produced, so this warning
+  stays.
+- "DEX code optimization: Low": about 18.7 MB of code is packaged without R8 optimization.
+
+**Possible changes:**
+
+- Turn on R8 (`minifyEnabled` and `shrinkResources`). AGP then puts the mapping file into the
+  bundle, and fastlane uploads it with it. This replaces the "R8 off" part of ADR-0023.
+- Replace the bundled ML Kit model (`com.google.mlkit:barcode-scanning`, about 5 MB per device)
+  with Google's unbundled variant `play-services-mlkit-barcode-scanning`. Only the plugin's
+  camera-preview mode uses this model. MyCards uses the Google scanner from Play services.
+
+**Open questions:**
+
+- Which keep rules the Capacitor plugins need. They are called through reflection, so R8 can break
+  features in release builds only. A release APK needs a full test on a device: scanning,
+  import/export, the tile, file picker, photos and Sentry reports.
+- Whether R8 is also used in CI's debug builds or only in release builds.
+- Whether the unbundled model changes anything for devices without Google Play services.
