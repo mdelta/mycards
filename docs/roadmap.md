@@ -4,15 +4,21 @@ Ideas for releases after 1.0. An idea gets a version number only after it has be
 the product owner and recorded in [arc42](architecture/arc42.md), an ADR and the
 [implementation plan](implementation-plan.md).
 
-| ID   | Feature                                   | Version     |
-| ---- | ----------------------------------------- | ----------- |
-| RM-1 | Show the right card at a shop's location  | Not planned |
-| RM-2 | Archive cards                             | Not planned |
-| RM-3 | Quick share a single card                 | Not planned |
-| RM-4 | Card templates from a backend             | Not planned |
-| RM-5 | Home-screen widget                        | Not planned |
-| RM-6 | More languages, German first              | Not planned |
-| RM-7 | Smaller, optimized app (R8, ML Kit model) | Not planned |
+| ID    | Feature                                   | Version     |
+| ----- | ----------------------------------------- | ----------- |
+| RM-1  | Show the right card at a shop's location  | Not planned |
+| RM-2  | Archive cards                             | Not planned |
+| RM-3  | Quick share a single card                 | Not planned |
+| RM-4  | Card templates from a backend             | Not planned |
+| RM-5  | Home-screen widget                        | Not planned |
+| RM-6  | More languages, German first              | Not planned |
+| RM-7  | Smaller, optimized app (R8, ML Kit model) | Not planned |
+| RM-8  | Select several cards at once              | Not planned |
+| RM-9  | Zoom into card photos                     | Not planned |
+| RM-10 | App shortcuts to cards                    | Not planned |
+| RM-11 | Automatic backup to a folder              | Not planned |
+| RM-12 | Import Apple Wallet passes (.pkpass)      | Not planned |
+| RM-13 | Read a barcode from an image or PDF       | Not planned |
 
 ## RM-1: Show the right card at a shop's location
 
@@ -162,3 +168,99 @@ faster to start.
   import/export, the tile, file picker, photos and Sentry reports.
 - Whether R8 is also used in CI's debug builds or only in release builds.
 - Whether the unbundled model changes anything for devices without Google Play services.
+
+## RM-8: Select several cards at once
+
+**Idea:** in the card list, the user selects several cards (for example with a long press) and
+deletes, tags or archives (RM-2) them in one step. This is useful after an import or for cleaning
+up.
+
+**Open questions:**
+
+- How selection starts: long press, or a "Select" entry in the menu. Long press is free today,
+  because sorting uses drag handles in a separate sort mode.
+- Which actions: delete, add or remove tags, archive, favorite, export only the selected cards
+  (which would also cover part of RM-3).
+- How deleting several cards is confirmed, and whether it can be undone.
+
+## RM-9: Zoom into card photos
+
+**Idea:** tapping a front or back photo opens it full screen, where it can be zoomed and moved, for
+example to read the small print on the back of a card.
+
+**Open questions:**
+
+- Whether zoom works on the card screen, on the photo page ("Show via button", ADR-0024) or both.
+- Whether swiping switches between front and back photo in the zoomed view.
+- Pinch zoom only, or also a double tap.
+
+## RM-10: App shortcuts to cards
+
+**Idea:** a long press on the MyCards icon shows some cards to open directly, and a single card can
+be pinned to the home screen as its own icon. This is cheaper than a widget (RM-5).
+
+**Affected decisions:** Android app shortcuts need native code or a Capacitor plugin, and the app
+has to open the card screen when started from a shortcut.
+
+**Open questions:**
+
+- Which cards the long press shows (Android allows about four): favorites, the most used cards, or
+  cards chosen by the user.
+- Whether pinned shortcuts use the card's icon and color.
+- What happens to a pinned shortcut when its card is deleted or archived.
+- Whether the shortcut opens the card in the app or the barcode screen of the lock-screen tile
+  (ADR-0006).
+
+## RM-11: Automatic backup to a folder
+
+**Idea:** MyCards saves a backup regularly, for example weekly, into a folder the user has chosen
+once. If the folder is synced by another app (for example Nextcloud or a cloud drive app), the
+backup leaves the phone without MyCards having a server.
+
+**Affected decisions:** today, export always goes through the share sheet, and there is no "Save
+as" dialog (ADR-0004). Writing into a chosen folder needs Android's folder access, which may need
+Kotlin or another plugin.
+
+**Open questions:**
+
+- When the backup runs: only when the app is opened and the last backup is old enough, or in the
+  background (needs Android's background jobs and Kotlin).
+- How many old backups are kept in the folder.
+- Whether automatic backups have a password. The password would then have to be stored on the
+  phone.
+- Format: MyCards backup only, or also Catima.
+- How the user notices that backups stopped working, for example because the folder was deleted.
+
+## RM-12: Import Apple Wallet passes (.pkpass)
+
+**Idea:** shops, cinemas and airlines often send passes for Apple Wallet. MyCards imports such a
+`.pkpass` file as a card: name, barcode, colors, logo and expiry date. Catima supports this too.
+
+**Affected decisions:** a new import format next to the MyCards and Catima formats (ADR-0004), and a
+new format specification under `docs/formats/`.
+
+**Open questions:**
+
+- How the file reaches MyCards: through the import screen, by opening it from an email or a files
+  app, or both. Opening files from other apps needs an entry in the Android manifest.
+- Which pass fields are taken over, for example logo as icon, colors, expiry date, other fields as
+  note. Passes with several barcodes.
+- Whether passes that change (for example tickets updated by the issuer) are kept up to date. That
+  would need internet access to the issuer and changes the privacy policy.
+- Whether `.pkpasses` files (several passes in one file) are supported.
+
+## RM-13: Read a barcode from an image or PDF
+
+**Idea:** the user adds a card from a screenshot, a photo in the gallery or a PDF, for example a
+ticket or voucher sent by email.
+
+**Affected decisions:** ADR-0017 and F-02 say the camera is the only scan source. This feature
+changes that decision. The ML Kit plugin can read barcodes from images, but uses ML Kit's own
+barcode model for it, which RM-7 wants to make smaller.
+
+**Open questions:**
+
+- Sources: gallery image, any image file, PDF, or sharing an image to MyCards from another app.
+- What happens when an image contains several barcodes: choose one, or create several cards.
+- Whether the image itself is saved as the card's front photo.
+- PDF support needs a PDF renderer, which adds code and possibly native libraries.
