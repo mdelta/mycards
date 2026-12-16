@@ -30,9 +30,13 @@ libraries (ML Kit, AndroidX, SQLCipher etc.), which Angular's license list doesn
   chosen with a picker (`ion-select`, popover) in one row.
 - [DECIDED] **App version** from `@capacitor/app` (MIT, no permissions).
 - [DECIDED] **Licenses on one screen:** the AboutLibraries Gradle plugin (Apache-2.0) exports the
-  native libraries of the release variant to `src/assets/licenses/android-libraries.json`
-  (`npm run licenses:android`, committed; CI fails if it is outdated). JavaScript libraries come
-  from Angular's `3rdpartylicenses.txt`, written by production builds only.
+  native libraries of the release variant to `assets/licenses/android-libraries.json`. JavaScript
+  libraries come from Angular's `3rdpartylicenses.txt`, written by production builds only.
+- [DECIDED] **Native license list generated on every Android build (PO 2026-12-16),** not
+  committed: Gradle writes it into the app's web assets before each build, so the list always
+  matches the bundled libraries, and Dependabot updates need no extra step. CI checks that the
+  debug APK contains it. Browser builds (`ng serve`, browser tests) have no native libraries and
+  therefore no list; the licenses page shows only the JavaScript libraries there.
 - [DECIDED] **Privacy policy:** single source `docs/privacy.md`, published with GitHub Pages from
   `docs/` on `main` (only this file, see `docs/_config.yml`) and shown in the app from the same
   file. Contact: privacy-policy@orisian.de.
@@ -54,7 +58,6 @@ libraries (ML Kit, AndroidX, SQLCipher etc.), which Angular's license list doesn
 
 - The manual describes the newest version of the app; it must be updated with every user-visible
   change.
-- Upgrading native dependencies requires running `npm run licenses:android`.
 - The in-app policy renders a small Markdown subset (headings, paragraphs, lists, links) without
   HTML, so `docs/privacy.md` must stay within that subset.
 - The policy must be updated with every change to data handling, e.g. R-B (Sentry, ADR-0018).

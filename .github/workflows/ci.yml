@@ -48,10 +48,10 @@ jobs:
           cache: gradle
       - run: npm ci
       - run: npm run android:sync
-      - name: Native license list is up to date (ADR-0019)
-        run: npm run licenses:android && git diff --exit-code src/assets/licenses/
       - run: ./gradlew assembleDebug testDebugUnitTest
         working-directory: android
+      - name: APK contains the native license list (ADR-0019)
+        run: unzip -l android/app/build/outputs/apk/debug/*.apk | grep -q 'assets/public/assets/licenses/android-libraries.json'
       - uses: actions/upload-artifact@v7
         with:
           name: mycards-debug-apk
