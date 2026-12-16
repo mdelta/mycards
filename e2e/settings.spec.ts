@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { join } from 'node:path';
 
 test('chooses a theme that is kept after a reload', async ({ page }) => {
   await page.emulateMedia({ colorScheme: 'light' });
@@ -39,6 +40,10 @@ test('shows the privacy policy, licenses and version', async ({ page }) => {
   await expect(page.getByRole('link', { name: 'privacy-policy@orisian.de' })).toBeVisible();
   await page.locator('app-privacy ion-back-button').click();
 
+  // Only Android builds contain the native license list (ADR-0019).
+  await page.route('**/assets/licenses/android-libraries.json', (route) =>
+    route.fulfill({ path: join(__dirname, 'fixtures', 'android-libraries.json') }),
+  );
   await page.getByText('Licenses').click();
   const android = page.getByTestId('android');
   await expect(android).toContainText('com.google.mlkit:barcode-scanning');
