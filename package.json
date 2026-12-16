@@ -24,7 +24,6 @@
     "test:coverage": "ng test --no-watch --coverage",
     "test:unit:watch": "ng test --watch",
     "test:e2e": "playwright test",
-    "licenses:android": "node scripts/gradlew.mjs -q :app:exportLibraryDefinitions",
     "android:sync": "npm run build && cap sync android",
     "android:build:debug": "npm run android:sync && node scripts/gradlew.mjs assembleDebug",
     "sbom": "node scripts/sbom.mjs"

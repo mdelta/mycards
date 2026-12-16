@@ -59,6 +59,5 @@ Option 2 with (a), and R8 off (3b) (PO decision, 2026-12-02):
   emulator. With Android System WebView 140 or newer, the app draws behind the navigation bar, and
   Ionic adds its height only to footers. So `global.scss` adds it (`--ion-safe-area-bottom`) below
   the scrolling content of every page and to the "+" button; `e2e/safe-area.spec.ts` checks both.
-- Native library updates change the generated license list (ADR-0019); Dependabot doesn't
-  regenerate it, so its Gradle PRs fail that CI check until `npm run licenses:android` is run and
-  committed.
+- Native library updates change the native license list (ADR-0019). Since 2026-12-16 it is
+  generated on every Android build, so Dependabot PRs no longer need a manual update.

@@ -72,10 +72,18 @@ dependencies {
 
 apply from: 'capacitor.build.gradle'
 
-// Licenses of the native libraries, shown on the app's licenses page: `npm run licenses:android`.
+// Licenses of the native libraries, shown on the app's licenses page (ADR-0019). Generated on every
+// build into the web assets, so the list always matches the bundled libraries.
+def generatedLicenseAssets = layout.buildDirectory.dir('generated/licenses/assets').get()
+android.sourceSets.main.assets.srcDir(generatedLicenseAssets.asFile)
+// Web assets copied by an older Capacitor sync may still contain the list, which would be a duplicate.
+def removeCopiedLicenseList = tasks.register('removeCopiedLicenseList', Delete) {
+    delete 'src/main/assets/public/assets/licenses/android-libraries.json'
+}
+tasks.named('preBuild') { dependsOn removeCopiedLicenseList, 'exportLibraryDefinitions' }
 aboutLibraries {
     export {
-        outputFile = file('../../src/assets/licenses/android-libraries.json')
+        outputFile = generatedLicenseAssets.file('public/assets/licenses/android-libraries.json')
         variant = 'release'
         prettyPrint = true
         excludeFields.addAll('developers', 'funding', 'scm', 'organization')
