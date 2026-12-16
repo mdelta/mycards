@@ -76,7 +76,11 @@ apply from: 'capacitor.build.gradle'
 // build into the web assets, so the list always matches the bundled libraries.
 def generatedLicenseAssets = layout.buildDirectory.dir('generated/licenses/assets').get()
 android.sourceSets.main.assets.srcDir(generatedLicenseAssets.asFile)
-tasks.named('preBuild') { dependsOn 'exportLibraryDefinitions' }
+// Web assets copied by an older Capacitor sync may still contain the list, which would be a duplicate.
+def removeCopiedLicenseList = tasks.register('removeCopiedLicenseList', Delete) {
+    delete 'src/main/assets/public/assets/licenses/android-libraries.json'
+}
+tasks.named('preBuild') { dependsOn removeCopiedLicenseList, 'exportLibraryDefinitions' }
 aboutLibraries {
     export {
         outputFile = generatedLicenseAssets.file('public/assets/licenses/android-libraries.json')
