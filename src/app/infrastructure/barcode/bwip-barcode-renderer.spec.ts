@@ -135,6 +135,14 @@ describe('BwipBarcodeRenderer', () => {
     await expect(renderer.toSvg('RMQR', '1'.repeat(1000))).rejects.toThrow();
   });
 
+  it('restores the Mailmark header padding that saving trims off', async () => {
+    const trimmed = EXPERIMENTAL_SAMPLES.MAILMARK.trimEnd();
+
+    expect(await renderer.toSvg('MAILMARK', trimmed)).toBe(
+      await renderer.toSvg('MAILMARK', EXPERIMENTAL_SAMPLES.MAILMARK),
+    );
+  });
+
   it('rejects values an experimental symbology cannot encode', async () => {
     await expect(renderer.toSvg('GS1_128', 'not GS1')).rejects.toThrow();
   });

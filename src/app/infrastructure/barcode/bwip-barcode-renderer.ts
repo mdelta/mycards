@@ -190,11 +190,17 @@ function options(type: BarcodeType, value: string): BwipJs.RenderOptions {
 
 const ECI_TYPES: ReadonlySet<BarcodeType> = new Set(['AZTEC', 'DATA_MATRIX', 'PDF_417', 'QR_CODE']);
 
+const MAILMARK_HEADER_LENGTH = 45;
+
 /** Text and parse flag for bwip-js. */
 function encode(type: BarcodeType, value: string): { text: string; parsefnc?: boolean } {
   if (type === 'CODABAR') {
     const upper = value.toUpperCase();
     return { text: /^[A-D]/.test(upper) ? upper : `A${upper}A` };
+  }
+  if (type === 'MAILMARK') {
+    // The fixed header is 45 characters and ends in spaces, which saving trims off.
+    return { text: value.padEnd(MAILMARK_HEADER_LENGTH) };
   }
   if (ECI_TYPES.has(type) && /[\u0080-\uFFFF]/.test(value)) {
     // bwip-js encodes text as UTF-8; ECI 26 tells readers so instead of letting them assume ISO-8859-1.
