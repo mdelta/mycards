@@ -38,7 +38,7 @@ import { add, cameraOutline, closeCircleOutline, colorWandOutline, imageOutline,
 import { map } from 'rxjs';
 
 import type { BarcodeType } from '../../../domain/model/barcode-type';
-import { BARCODE_TYPES, isBarcodeType } from '../../../domain/model/barcode-type';
+import { BARCODE_TYPE_NAMES, isRecommendedBarcodeType } from '../../../domain/model/barcode-type';
 import type { Card, Photo, PhotoRole, Tag, WebsiteLink } from '../../../domain/model/card';
 import { CARD_COLORS, cardInitialOf, isCardColor } from '../../../domain/model/card-appearance';
 import { photoOf, withPhoto } from '../../../domain/model/photo';
@@ -48,6 +48,8 @@ import { CardService, InvalidCardError } from '../../../domain/services/card-ser
 import { PhotoService } from '../../../domain/services/photo-service';
 import { TELEMETRY } from '../../../infrastructure/providers';
 import { CARD_ICONS, CARD_ICON_KEYS } from '../../card-icons';
+import type { BarcodeTypeChoice } from '../../components/barcode-type-picker/barcode-type-picker.component';
+import { BarcodeTypePickerComponent } from '../../components/barcode-type-picker/barcode-type-picker.component';
 import { CardAvatarComponent } from '../../components/card-avatar/card-avatar.component';
 import type { TagPickerResult } from '../../components/tag-picker/tag-picker.component';
 import { TagPickerComponent } from '../../components/tag-picker/tag-picker.component';
@@ -109,7 +111,6 @@ export class CardEditorPage implements OnInit, ViewDidEnter {
   readonly scannedValue = input<string>();
   private readonly storeNameInput = viewChild<IonInput>('storeName');
 
-  readonly barcodeTypes = BARCODE_TYPES;
   readonly colors = CARD_COLORS;
   readonly icons = CARD_ICONS;
   readonly iconKeys = CARD_ICON_KEYS;
@@ -189,7 +190,7 @@ export class CardEditorPage implements OnInit, ViewDidEnter {
   private prefillScan(): void {
     const type = this.scannedType();
     const value = this.scannedValue();
-    if (type && isBarcodeType(type) && value) {
+    if (type && isRecommendedBarcodeType(type) && value) {
       this.form.patchValue({ barcodeType: type, cardId: value });
     }
   }
@@ -264,6 +265,25 @@ export class CardEditorPage implements OnInit, ViewDidEnter {
     const value = event.detail.value ?? '';
     this.websites.update((sites) => sites.map((site, i) => (i === index ? { ...site, [field]: value } : site)));
     this.websiteError.set(false);
+  }
+
+  /** Shown name of a barcode type, e.g. "Code 128" for `CODE_128` (F-21). */
+  barcodeTypeName(type: BarcodeTypeChoice): string {
+    return type ? BARCODE_TYPE_NAMES[type] : this.transloco.translate('cardEditor.fields.barcodeTypeNone');
+  }
+
+  /** Opens the barcode type picker (F-21, ADR-0017) and sets the chosen type. */
+  async pickBarcodeType(): Promise<void> {
+    const modal = await this.modals.create({
+      component: BarcodeTypePickerComponent,
+      componentProps: { selected: this.form.controls.barcodeType.value },
+    });
+    await modal.present();
+    const { role, data } = await modal.onDidDismiss<BarcodeTypeChoice>();
+    if (role === 'confirm' && data !== undefined) {
+      this.form.controls.barcodeType.setValue(data);
+      this.form.controls.barcodeType.markAsDirty();
+    }
   }
 
   /** Opens the tag picker; creates the new tags it returns and assigns the chosen ones (F-19). */

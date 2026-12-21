@@ -1,6 +1,6 @@
 import type { BarcodeFormat, BarcodeScannerPlugin } from '@capacitor-mlkit/barcode-scanning';
 
-import { BARCODE_TYPES, isBarcodeType } from '../../domain/model/barcode-type';
+import { RECOMMENDED_BARCODE_TYPES, isRecommendedBarcodeType } from '../../domain/model/barcode-type';
 import type { BarcodeScanner, ScannedBarcode } from '../../domain/ports/barcode-scanner';
 import { ScannerNotReadyError } from '../../domain/ports/barcode-scanner';
 
@@ -13,7 +13,8 @@ type ScannerPlugin = Pick<
 const SCAN_CANCELED = 'scan canceled.';
 
 /** Domain barcode types and ML Kit formats share their names (ADR-0017). */
-const FORMATS = BARCODE_TYPES as readonly string[] as BarcodeFormat[];
+/** ML Kit reads only the recommended types (ADR-0017). */
+const FORMATS = RECOMMENDED_BARCODE_TYPES as readonly string[] as BarcodeFormat[];
 
 /**
  * `BarcodeScanner` with Google's ready-made ML Kit scanner (`scan()`): it runs in Google Play
@@ -45,7 +46,7 @@ export class MlKitBarcodeScanner implements BarcodeScanner {
     if (!barcode) {
       return undefined;
     }
-    if (!isBarcodeType(barcode.format)) {
+    if (!isRecommendedBarcodeType(barcode.format)) {
       throw new Error(`Unsupported barcode format: ${barcode.format}`);
     }
     return { type: barcode.format, value: barcode.rawValue || latin1(barcode.bytes ?? []) };

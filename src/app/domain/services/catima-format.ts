@@ -1,5 +1,5 @@
 import { BackupError } from '../model/backup-error';
-import { isBarcodeType } from '../model/barcode-type';
+import { isRecommendedBarcodeType } from '../model/barcode-type';
 import type { Card, Photo, PhotoRole, Tag } from '../model/card';
 import { cardColorOf } from '../model/card-appearance';
 
@@ -117,7 +117,7 @@ export function fromCatima(
       storeName: row.store,
       cardId: row.cardid,
       barcodeValue: row.barcodeid,
-      barcodeType: isBarcodeType(row.barcodetype) ? row.barcodetype : undefined,
+      barcodeType: isRecommendedBarcodeType(row.barcodetype) ? row.barcodetype : undefined,
       note: row.note,
       validFrom: dateOf(row.validfrom),
       expiry: dateOf(row.expiry),
@@ -161,10 +161,22 @@ export function fromCatima(
   return { content: { cards, tags }, photoEntries, unsupportedBarcodes };
 }
 
+/**
+ * What a Catima export writes for experimental barcode types, which Catima doesn't know (ADR-0017):
+ * QR Code with the same value, or no barcode type.
+ */
+export type CatimaBarcodeFallback = 'qrCode' | 'none';
+
+/** Whether cards have barcode types Catima doesn't know, so the export must ask for a fallback. */
+export function hasCatimaUnknownBarcodes(cards: readonly Card[]): boolean {
+  return cards.some((card) => card.barcodeType && !isRecommendedBarcodeType(card.barcodeType));
+}
+
 /** Writes `catima.csv`; Catima ids are numbered from 1 in card order. */
 export function toCatima(
   cards: readonly Card[],
   tags: readonly Tag[],
+  fallback: CatimaBarcodeFallback = 'none',
 ): { csv: string; photos: { id: string; entry: string }[] } {
   const tagNames = new Map(tags.map((tag) => [tag.id, tag.name]));
   const rows: string[][] = [[CATIMA_VERSION], [], ['_id'], ...tags.map((tag) => [tag.name]), [], [...CARD_COLUMNS]];
@@ -183,7 +195,7 @@ export function toCatima(
       card.balanceType ?? '',
       card.cardId,
       card.barcodeValue ?? '',
-      card.barcodeType ?? '',
+      catimaBarcodeType(card, fallback),
       [...value].every((char) => char.codePointAt(0)! <= 0xff) ? 'ISO-8859-1' : 'UTF-8',
       String(0xff000000 | parseInt(cardColorOf(card).slice(1), 16)),
       card.favorite ? '1' : '0',
@@ -199,6 +211,13 @@ export function toCatima(
   });
   rows.push([], [...LINK_COLUMNS], ...links);
   return { csv: toCsv(rows), photos };
+}
+
+function catimaBarcodeType({ barcodeType }: Card, fallback: CatimaBarcodeFallback): string {
+  if (!barcodeType || isRecommendedBarcodeType(barcodeType)) {
+    return barcodeType ?? '';
+  }
+  return fallback === 'qrCode' ? 'QR_CODE' : '';
 }
 
 export function catimaLosses(cards: readonly Card[]): CatimaLoss[] {

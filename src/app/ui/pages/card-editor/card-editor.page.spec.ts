@@ -17,6 +17,8 @@ import { InMemoryPhotoStore } from '../../../../testing/in-memory-photo-store';
 import { CardService } from '../../../domain/services/card-service';
 import { PhotoService } from '../../../domain/services/photo-service';
 import { CARD_REPOSITORY, PHOTO_STORE, cardServiceProvider } from '../../../infrastructure/providers';
+import type { BarcodeTypeChoice } from '../../components/barcode-type-picker/barcode-type-picker.component';
+import { BarcodeTypePickerComponent } from '../../components/barcode-type-picker/barcode-type-picker.component';
 import type { TagPickerResult } from '../../components/tag-picker/tag-picker.component';
 import { TagPickerComponent } from '../../components/tag-picker/tag-picker.component';
 
@@ -44,7 +46,7 @@ describe('CardEditorPage', () => {
     })),
   };
   let pickerRole: string;
-  let pickerData: TagPickerResult | undefined;
+  let pickerData: TagPickerResult | BarcodeTypeChoice | undefined;
   const modals = {
     create: vi.fn(async (_options: unknown) => ({
       present: async () => undefined,
@@ -197,7 +199,7 @@ describe('CardEditorPage', () => {
       expect(page.form.getRawValue()).toMatchObject({ barcodeType: 'EAN_13', cardId: '5901234123457', storeName: '' });
     });
 
-    it('ignores unknown barcode types', async () => {
+    it('ignores barcode types the scanner cannot read', async () => {
       await setUp(undefined, { scannedType: 'MAXICODE', scannedValue: 'x' });
 
       expect(page.form.getRawValue()).toMatchObject({ barcodeType: '', cardId: '' });
@@ -240,6 +242,37 @@ describe('CardEditorPage', () => {
       expect(page.form.controls.cardId.hasError('barcodeValueInvalid')).toBe(false);
       expect(page.hasError('barcodeValueInvalid')).toBe(true);
       expect(nav.navigateBack).not.toHaveBeenCalled();
+    });
+
+    it('names the barcode type in the error and on the field', async () => {
+      page.form.patchValue({ cardId: 'abc' });
+      await page.save();
+      fixture.detectChanges();
+
+      expect(page.barcodeTypeName('EAN_13')).toBe('EAN-13');
+      expect(text()).toContain('EAN-13');
+    });
+
+    it('chooses the barcode type in the picker', async () => {
+      pickerRole = 'confirm';
+      pickerData = 'GS1_DATABAR_EXPANDED';
+
+      await page.pickBarcodeType();
+
+      expect(modals.create).toHaveBeenCalledWith({
+        component: BarcodeTypePickerComponent,
+        componentProps: { selected: 'EAN_13' },
+      });
+      expect(page.form.controls.barcodeType.value).toBe('GS1_DATABAR_EXPANDED');
+
+      pickerData = '';
+      await page.pickBarcodeType();
+      expect(page.form.controls.barcodeType.value).toBe('');
+
+      pickerRole = 'cancel';
+      pickerData = undefined;
+      await page.pickBarcodeType();
+      expect(page.form.controls.barcodeType.value).toBe('');
     });
 
     it('clears barcode value errors when the barcode type changes', async () => {

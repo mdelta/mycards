@@ -1,7 +1,7 @@
 import { aCard } from '../../../testing/card-builder';
 import { BackupError } from '../model/backup-error';
 
-import { catimaLosses, fromCatima, parseCatimaCsv, toCatima } from './catima-format';
+import { catimaLosses, fromCatima, hasCatimaUnknownBarcodes, parseCatimaCsv, toCatima } from './catima-format';
 
 const HEADER =
   '_id,store,note,validfrom,expiry,balance,balancetype,cardid,barcodeid,barcodetype,barcodeencoding,headercolor,starstatus,lastused,archive';
@@ -144,6 +144,37 @@ describe('Catima format', () => {
 
     expect(csv.split('\r\n')[5]).toMatch(new RegExp(`^1,Store,,,,0,,123456,,,ISO-8859-1,-?\\d+,0,1767225600,0$`));
     expect(Number.isInteger(color)).toBe(true);
+  });
+
+  describe('experimental barcode types', () => {
+    const cards = [
+      aCard({ storeName: 'Gift', cardId: '(01)09521234543213', barcodeType: 'GS1_128' }),
+      aCard({ storeName: 'Shop', cardId: '5901234123457', barcodeType: 'EAN_13' }),
+    ];
+    const typeOf = (csv: string, row: number): string => csv.split('\r\n')[5 + row].split(',')[9];
+
+    it('are found only when a card has one', () => {
+      expect(hasCatimaUnknownBarcodes(cards)).toBe(true);
+      expect(hasCatimaUnknownBarcodes([cards[1], aCard()])).toBe(false);
+    });
+
+    it('are written as QR Code with the same value, or without type', () => {
+      const qr = toCatima(cards, [], 'qrCode').csv;
+      expect([typeOf(qr, 0), typeOf(qr, 1)]).toEqual(['QR_CODE', 'EAN_13']);
+      expect(qr).toContain(',(01)09521234543213,');
+
+      const none = toCatima(cards, []).csv;
+      expect([typeOf(none, 0), typeOf(none, 1)]).toEqual(['', 'EAN_13']);
+      expect(cards[0].barcodeType).toBe('GS1_128');
+    });
+
+    it('are not accepted on import', () => {
+      const csv = toCatima([aCard({ cardId: 'x', barcodeType: 'QR_CODE' })], []).csv.replace(',QR_CODE,', ',GS1_128,');
+      const { content, unsupportedBarcodes } = fromCatima(parseCatimaCsv(csv), new Set(), now, newId);
+
+      expect(content.cards[0].barcodeType).toBeUndefined();
+      expect(unsupportedBarcodes).toEqual([{ storeName: content.cards[0].storeName, barcodeType: 'GS1_128' }]);
+    });
   });
 
   it('lists the fields a Catima export loses', () => {

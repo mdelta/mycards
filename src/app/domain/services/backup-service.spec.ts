@@ -349,6 +349,20 @@ describe('BackupService', () => {
       expect(text).toContain('cardId,groupId\r\n1,Food\r\n');
     });
 
+    it('asks for a fallback only with experimental barcode types and writes the chosen one', async () => {
+      repository = new InMemoryCardRepository([aCard({ cardId: '(01)09521234543213', barcodeType: 'GS1_128' })]);
+      service = new BackupService(repository, archive, { now: () => now }, { newId: () => 'x' }, photos, images);
+
+      expect(await service.catimaNeedsBarcodeFallback()).toBe(true);
+      await service.createBackup('', 'catima', 'qrCode');
+      expect(new TextDecoder().decode(archive.packed!.entries[0].data)).toContain(',QR_CODE,');
+      expect((await repository.findAll())[0].barcodeType).toBe('GS1_128');
+
+      repository = new InMemoryCardRepository([aCard({ barcodeType: 'EAN_13', cardId: '5901234123457' })]);
+      service = new BackupService(repository, archive, { now: () => now }, { newId: () => 'x' }, photos, images);
+      expect(await service.catimaNeedsBarcodeFallback()).toBe(false);
+    });
+
     it('lists the fields a Catima export would lose', async () => {
       repository = new InMemoryCardRepository([aCard({ homepageUrl: 'https://a.de', showOnLockScreen: true })]);
       service = new BackupService(repository, archive, { now: () => now }, { newId: () => 'x' }, photos, images);

@@ -47,13 +47,18 @@ If a card has no barcode, or the barcode won't scan:
 1. Tap the **+** button at the bottom right and choose **Enter manually**.
 2. Enter the store name and the card ID, the number printed on the card. These two fields are
    required and marked with a red asterisk (\*).
-3. Choose the barcode type. Choose **None** if the card has no barcode; MyCards then shows only the
-   number.
+3. Tap **Barcode type** and choose the type. You can search by name. Choose **None** if the card
+   has no barcode; MyCards then shows only the number.
 4. If the barcode contains something other than the card ID, enter it under **Barcode value**.
 5. Tap **Save**.
 
-MyCards supports QR Code, Data Matrix, Aztec, PDF417, EAN-13, EAN-8, UPC-A, UPC-E, Code 128,
-Code 39, Code 93, Codabar and ITF.
+The recommended types are listed first: QR Code, Data Matrix, Aztec, PDF417, EAN-13, EAN-8,
+UPC-A, UPC-E, Code 128, Code 39, Code 93, Codabar and ITF. MyCards can scan these, and Catima
+knows them too.
+
+Below them are about 90 **experimental** types, for example GS1 DataBar, GS1-128, Code 11, MSI or
+Micro QR Code. MyCards can show them, but it can't scan them, shop scanners may not read them, and
+Catima doesn't know them. Use them only if no recommended type fits.
 
 <!-- TODO screenshot: card-editor.png – "New card" form with store name, card ID and barcode type filled in -->
 
@@ -188,7 +193,9 @@ change or reset your phone. Tap the export/import button (two arrows) in the too
    - **MyCards format:** all data, including photos, tags and the order of your cards. Use it for
      your own backups.
    - **Catima format:** for the Catima app. Catima has no place for some data, for example extra
-     websites or built-in icons; MyCards lists what is left out before exporting.
+     websites or built-in icons; MyCards lists what is left out before exporting. If cards use an
+     experimental barcode type, MyCards asks whether to change it to QR Code in the file or to
+     export these cards without barcode type. Your cards in MyCards stay unchanged.
 2. Optionally enter a password, twice. The file is then encrypted (AES-256). Without the password,
    it can't be imported again, so keep it safe.
 3. Tap **Export** and choose where to save or send the file, for example a cloud drive.

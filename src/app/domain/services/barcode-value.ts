@@ -1,4 +1,5 @@
-import type { BarcodeType } from '../model/barcode-type';
+import type { BarcodeType, RecommendedBarcodeType } from '../model/barcode-type';
+import { isRecommendedBarcodeType } from '../model/barcode-type';
 import type { Card } from '../model/card';
 
 const DIGITS = /^\d+$/;
@@ -11,7 +12,7 @@ const CODE_39_SINGLE = /[0-9A-Z \-.]/;
 const CODE_39_MAX_SYMBOLS = 500;
 const CODABAR = /^([A-D][0-9\-$:/.+]*[A-D]|[0-9\-$:/.+]+)$/i;
 
-const RULES: Record<BarcodeType, (value: string) => boolean> = {
+const RULES: Record<RecommendedBarcodeType, (value: string) => boolean> = {
   AZTEC: () => true,
   CODABAR: (v) => CODABAR.test(v),
   CODE_39: (v) => PRINTABLE_ASCII.test(v) && code39Symbols(v) <= CODE_39_MAX_SYMBOLS,
@@ -34,10 +35,11 @@ export function barcodeValueOf(card: Pick<Card, 'cardId' | 'barcodeValue'>): str
 
 /**
  * Whether `value` can be encoded as `type` (ADR-0017): allowed characters, length and check digit.
- * Values with an optional check digit may omit it; the renderer then adds it.
+ * Values with an optional check digit may omit it; the renderer then adds it. Experimental types
+ * have no rules here; `CardService` checks them by drawing the barcode.
  */
 export function isValidBarcodeValue(type: BarcodeType, value: string): boolean {
-  return value.length > 0 && RULES[type](value);
+  return value.length > 0 && (!isRecommendedBarcodeType(type) || RULES[type](value));
 }
 
 /**

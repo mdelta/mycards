@@ -1,9 +1,9 @@
-import type { BarcodeType } from '../model/barcode-type';
-import { BARCODE_TYPES } from '../model/barcode-type';
+import type { RecommendedBarcodeType } from '../model/barcode-type';
+import { RECOMMENDED_BARCODE_TYPES } from '../model/barcode-type';
 
 import { barcodeValueOf, isStandardCode39, isValidBarcodeValue } from './barcode-value';
 
-const VALID: Record<BarcodeType, string[]> = {
+const VALID: Record<RecommendedBarcodeType, string[]> = {
   AZTEC: ['Müller €', 'x'],
   CODABAR: ['A123456B', 'c40156d', '1234-5678'],
   CODE_39: ['ABC-123', 'A B.$/+%', 'testnew2', 'a_b!'],
@@ -19,7 +19,7 @@ const VALID: Record<BarcodeType, string[]> = {
   UPC_E: ['0123456', '01234565', '1234567', '04252614', '02345673', '01200003', '01230004', '01234531', '01234543'],
 };
 
-const INVALID: Record<BarcodeType, string[]> = {
+const INVALID: Record<RecommendedBarcodeType, string[]> = {
   AZTEC: [''],
   CODABAR: ['A12', '12E34', 'A12 3B'],
   CODE_39: ['Müller', 'tab\t'],
@@ -36,9 +36,14 @@ const INVALID: Record<BarcodeType, string[]> = {
 };
 
 describe('isValidBarcodeValue', () => {
-  describe.each(BARCODE_TYPES)('%s', (type) => {
+  describe.each(RECOMMENDED_BARCODE_TYPES)('%s', (type) => {
     it.each(VALID[type])('accepts %j', (value) => expect(isValidBarcodeValue(type, value)).toBe(true));
     it.each(INVALID[type])('rejects %j', (value) => expect(isValidBarcodeValue(type, value)).toBe(false));
+  });
+
+  it('leaves experimental types to the renderer and only requires a value', () => {
+    expect(isValidBarcodeValue('GS1_128', 'anything')).toBe(true);
+    expect(isValidBarcodeValue('GS1_128', '')).toBe(false);
   });
 });
 

@@ -191,7 +191,8 @@ export function photoServiceProvider(): Provider {
 export function cardServiceProvider(): Provider {
   return {
     provide: CardService,
-    useFactory: () => new CardService(inject(CARD_REPOSITORY), new SystemClock(), new UuidGenerator()),
+    useFactory: () =>
+      new CardService(inject(CARD_REPOSITORY), new SystemClock(), new UuidGenerator(), new BwipBarcodeRenderer()),
   };
 }
 

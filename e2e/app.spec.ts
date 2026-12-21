@@ -145,11 +145,16 @@ test('validates the barcode value and shows the barcode', async ({ page }) => {
   await page.getByTestId('add-card').click();
   await field(page, 'Store name').fill('Grocer');
   await field(page, 'Card ID').fill('5901234123458');
-  await page.locator('ion-select[formcontrolname="barcodeType"]').click();
-  await page.getByRole('radio', { name: 'EAN_13' }).click();
-  await page.getByRole('button', { name: 'OK' }).click();
+  await page.getByTestId('barcode-type').click();
+  await page.getByTestId('barcode-type-search').locator('input').fill('ean');
+  await expect(page.getByTestId('barcode-type-experimental')).toBeVisible();
+  await page
+    .getByTestId('barcode-type-option')
+    .filter({ hasText: /^EAN-13$/ })
+    .click();
+  await expect(page.getByTestId('barcode-type')).toContainText('EAN-13');
   await page.getByRole('button', { name: 'Save' }).click();
-  await expect(page.getByText('Not a valid value for barcode type EAN_13.')).toBeVisible();
+  await expect(page.getByText('Not a valid value for barcode type EAN-13.')).toBeVisible();
 
   await field(page, 'Card ID').fill('5901234123457');
   await page.getByRole('button', { name: 'Save' }).click();

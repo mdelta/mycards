@@ -258,6 +258,25 @@ describe('BackupPage', () => {
       expect((await exportWith()).name).toMatch(/^catima_/);
     });
 
+    it('asks what to write for experimental barcode types, only if there are some', async () => {
+      expect((await exportWith()).name).toMatch(/^catima_/);
+      expect(alertMessages()).toEqual([]);
+
+      await repository.save(
+        aCard({ id: 'g', storeName: 'Gift', cardId: '(01)09521234543213', barcodeType: 'GS1_128' }),
+      );
+      answers = [{ role: 'cancel' }];
+      shared = undefined;
+      expect(await exportWith()).toBeUndefined();
+      expect(alertMessages()).toEqual([en.backup.export.barcodeMessage]);
+
+      answers = [{ role: 'qrCode' }];
+      const file = await exportWith();
+      const entries = await new ZipJsArchiveCodec().unpack(file.data);
+      expect(new TextDecoder().decode(entries[0].data)).toContain(',(01)09521234543213,,QR_CODE,');
+      expect((await repository.findById('g'))?.barcodeType).toBe('GS1_128');
+    });
+
     it('lists cards imported without barcode type', async () => {
       const csv = [
         '2',

@@ -27,7 +27,7 @@ import type { BackupContent } from '../../../domain/services/backup-document';
 import type { BackupFormat } from '../../../domain/services/backup-service';
 import { BackupService } from '../../../domain/services/backup-service';
 import { CardService } from '../../../domain/services/card-service';
-import type { CatimaLoss } from '../../../domain/services/catima-format';
+import type { CatimaBarcodeFallback, CatimaLoss } from '../../../domain/services/catima-format';
 import { BACKUP_FILES, TELEMETRY } from '../../../infrastructure/providers';
 
 /** Export and import in the own format and the Catima format (F-05, F-11, ADR-0004). */
@@ -95,10 +95,19 @@ export class BackupPage {
     }
     await this.run(async () => {
       try {
-        if (this.format() === 'catima' && !(await this.acceptLosses(await this.backup.catimaLosses()))) {
-          return;
+        let barcodeFallback: CatimaBarcodeFallback | undefined;
+        if (this.format() === 'catima') {
+          if (!(await this.acceptLosses(await this.backup.catimaLosses()))) {
+            return;
+          }
+          if (await this.backup.catimaNeedsBarcodeFallback()) {
+            barcodeFallback = await this.askBarcodeFallback();
+            if (!barcodeFallback) {
+              return;
+            }
+          }
         }
-        await this.files.share(await this.backup.createBackup(this.password(), this.format()));
+        await this.files.share(await this.backup.createBackup(this.password(), this.format(), barcodeFallback));
         this.password.set('');
         this.passwordRepeat.set('');
         void this.telemetry.count(this.format() === 'catima' ? 'exportCatima' : 'exportMyCards');
@@ -182,6 +191,22 @@ export class BackupPage {
     });
     await alert.present();
     return (await alert.onDidDismiss()).role === 'confirm';
+  }
+
+  /** Asks what a Catima export writes for experimental barcode types (ADR-0017); `undefined` cancels. */
+  private async askBarcodeFallback(): Promise<CatimaBarcodeFallback | undefined> {
+    const alert = await this.alerts.create({
+      header: this.t('export.barcodeHeader'),
+      message: this.t('export.barcodeMessage'),
+      buttons: [
+        { text: this.t('import.cancel'), role: 'cancel' },
+        { text: this.t('export.barcodeNone'), role: 'none' },
+        { text: this.t('export.barcodeQrCode'), role: 'qrCode' },
+      ],
+    });
+    await alert.present();
+    const { role } = await alert.onDidDismiss();
+    return role === 'qrCode' || role === 'none' ? role : undefined;
   }
 
   private async inform(header: string, message: string): Promise<void> {

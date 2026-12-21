@@ -59,6 +59,12 @@ describe('backup document', () => {
     expect(parseBackupDocument(json)).toEqual(content);
   });
 
+  it('keeps experimental barcode types (F-21)', () => {
+    const content = { cards: [aCard({ id: 'x', cardId: '(01)09521234543213', barcodeType: 'GS1_128' })], tags: [] };
+
+    expect(parseBackupDocument(serializeBackupDocument(content, '2026-11-14T12:00:00.000Z'))).toEqual(content);
+  });
+
   it('writes format, version and export time', () => {
     const document = JSON.parse(serializeBackupDocument({ cards: [], tags: [] }, '2026-11-14T12:00:00.000Z'));
 
@@ -162,7 +168,7 @@ describe('backup document', () => {
     ['an empty store name', { ...aCard(), storeName: ' ' }],
     ['a non-boolean favorite', { ...aCard(), favorite: 'yes' }],
     ['a missing creation time', { ...aCard(), createdAt: undefined }],
-    ['an unknown barcode type', { ...aCard(), barcodeType: 'MAXICODE' }],
+    ['an unknown barcode type', { ...aCard(), barcodeType: 'NOT_A_TYPE' }],
     ['a value that does not fit the barcode type', { ...aCard(), barcodeType: 'EAN_13', cardId: '4006381333932' }],
     ['a non-numeric balance', { ...aCard(), balance: '1' }],
     ['a negative balance', { ...aCard(), balance: -1 }],
