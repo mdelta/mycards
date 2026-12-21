@@ -1,3 +1,5 @@
+import type * as BwipJs from 'bwip-js/browser';
+
 import type { ExperimentalBarcodeType, RecommendedBarcodeType } from '../../domain/model/barcode-type';
 import { EXPERIMENTAL_BARCODE_TYPES, RECOMMENDED_BARCODE_TYPES } from '../../domain/model/barcode-type';
 import { isValidBarcodeValue } from '../../domain/services/barcode-value';
@@ -178,6 +180,24 @@ describe('BwipBarcodeRenderer', () => {
     expect(await renderer.toSvg('QR_CODE', 'Müller')).not.toBe(await renderer.toSvg('QR_CODE', 'Muller'));
     expect(await renderer.toSvg('AZTEC', 'a^b')).toBe(await renderer.toSvg('AZTEC', 'a^b'));
     await expect(renderer.toSvg('DATA_MATRIX', 'ü^123')).resolves.toContain('<path');
+  });
+
+  it.each([
+    'AZTEC_COMPACT',
+    'CODE_ONE',
+    'DATA_MATRIX_RECTANGULAR',
+    'DATA_MATRIX_RECTANGULAR_EXTENSION',
+    'DOTCODE',
+    'PDF_417_COMPACT',
+    'RMQR',
+  ] as const)('declares UTF-8 for non-ASCII values of the experimental 2D type %s', async (type) => {
+    const toSVG = vi.fn((_options: BwipJs.RenderOptions) => '<svg/>');
+    const fake = new BwipBarcodeRenderer(undefined, async () => ({ toSVG, toCanvas: vi.fn() }));
+
+    await fake.toSvg(type, 'Müller');
+
+    expect(toSVG.mock.calls[0][0]).toMatchObject({ text: '^ECI000026Müller', parsefnc: true });
+    await expect(renderer.toSvg(type, 'Müller')).resolves.toContain('<svg');
   });
 
   it('encodes the ECI marker as a directive, not as literal text', async () => {

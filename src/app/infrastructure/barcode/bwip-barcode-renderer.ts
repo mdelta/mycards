@@ -188,7 +188,19 @@ function options(type: BarcodeType, value: string): BwipJs.RenderOptions {
   };
 }
 
-const ECI_TYPES: ReadonlySet<BarcodeType> = new Set(['AZTEC', 'DATA_MATRIX', 'PDF_417', 'QR_CODE']);
+const ECI_TYPES: ReadonlySet<BarcodeType> = new Set([
+  'AZTEC',
+  'AZTEC_COMPACT',
+  'CODE_ONE',
+  'DATA_MATRIX',
+  'DATA_MATRIX_RECTANGULAR',
+  'DATA_MATRIX_RECTANGULAR_EXTENSION',
+  'DOTCODE',
+  'PDF_417',
+  'PDF_417_COMPACT',
+  'QR_CODE',
+  'RMQR',
+]);
 
 const MAILMARK_HEADER_LENGTH = 45;
 
