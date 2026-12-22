@@ -33,6 +33,7 @@ Source: initial request by the product owner (2026-11-08).
 | F-18 | "+" is the only way to add a card and asks "Scan barcode" or "Enter manually"; a new card opens with the cursor in the store name (ADR-0017) | Must      |
 | F-19 | Card editor: "Add tags" opens a list of all tags with checkboxes, filtered by the typed name; a name no tag has yet can be created there (ADR-0024) | Must      |
 | F-20 | Settings → Card list → "Tag filter": "One tag" (default, as before) or "Several tags", where the list shows only cards with all selected tags (ADR-0021) | Must      |
+| F-21 | Barcode type picker with search: the 13 recommended types first, then all other types `bwip-js` draws, marked as experimental (not scannable, unknown to Catima) (ADR-0017) | Must      |
 | F-08 | Show barcodes of cards marked "show on lock screen" without unlocking; swipe between them, in list order (favorites first) | Optional  |
 | N-01 | Android app, distributed via Google Play Store                                                        | Must      |
 | N-02 | Prefer TypeScript / web technology, avoid Java/Kotlin where possible                                  | Should    |
@@ -352,7 +353,7 @@ Decisions are recorded as ADRs in [`adr/`](adr/) (template: [`0000-template.md`]
 | [0014](adr/0014-android-auto-backup-enabled.md) | Android Auto Backup enabled | accepted |
 | [0015](adr/0015-keep-internet-permission.md) | Keep INTERNET permission | accepted |
 | [0016](adr/0016-card-data-model.md) | Card data model (Catima fields + tags, icon, color, homepage) | accepted |
-| [0017](adr/0017-barcode-types-and-input.md) | All barcode types; camera-only scanning | accepted |
+| [0017](adr/0017-barcode-types-and-input.md) | All barcode types, experimental types; camera-only scanning | accepted |
 | [0018](adr/0018-opt-in-crash-reports-and-usage-data.md) | Opt-in crash reports and usage data via Sentry | accepted |
 | [0019](adr/0019-settings-privacy-policy-and-licenses.md) | Settings, privacy policy and licenses | accepted |
 | [0020](adr/0020-sbom-cyclonedx.md) | SBOM in CycloneDX format | accepted |

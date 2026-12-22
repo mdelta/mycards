@@ -1,0 +1,68 @@
+<ng-container *transloco="let t; prefix: 'cardEditor.barcodeTypePicker'">
+  <ion-header>
+    <ion-toolbar>
+      <ion-buttons slot="start">
+        <ion-button (click)="cancel()">{{ t('cancel') }}</ion-button>
+      </ion-buttons>
+      <ion-title>{{ t('title') }}</ion-title>
+    </ion-toolbar>
+  </ion-header>
+
+  <ion-content>
+    <ion-list>
+      <ion-item>
+        <ion-input
+          [label]="t('search')"
+          labelPlacement="floating"
+          [value]="query()"
+          (ionInput)="onInput($event)"
+          data-testid="barcode-type-search"
+        />
+      </ion-item>
+      @if (!query().trim()) {
+        <ion-item button [detail]="false" (click)="choose('')" data-testid="barcode-type-option">
+          <ion-label>{{ t('none') }}</ion-label>
+          @if (!selected) {
+            <ion-icon slot="end" name="checkmark" aria-hidden="true" />
+          }
+        </ion-item>
+      }
+      @if (recommended().length) {
+        <ion-item-divider data-testid="barcode-type-recommended">
+          <ion-label>{{ t('recommended') }}</ion-label>
+        </ion-item-divider>
+        @for (option of recommended(); track option.type) {
+          <ion-item button [detail]="false" (click)="choose(option.type)" data-testid="barcode-type-option">
+            <ion-label>{{ option.name }}</ion-label>
+            @if (option.type === selected) {
+              <ion-icon slot="end" name="checkmark" aria-hidden="true" />
+            }
+          </ion-item>
+        }
+      }
+      @if (experimental().length) {
+        <ion-item-divider data-testid="barcode-type-experimental">
+          <ion-label>
+            {{ t('experimental') }}
+            <p>
+              <ion-note>{{ t('experimentalHint') }}</ion-note>
+            </p>
+          </ion-label>
+        </ion-item-divider>
+        @for (option of experimental(); track option.type) {
+          <ion-item button [detail]="false" (click)="choose(option.type)" data-testid="barcode-type-option">
+            <ion-label>{{ option.name }}</ion-label>
+            @if (option.type === selected) {
+              <ion-icon slot="end" name="checkmark" aria-hidden="true" />
+            }
+          </ion-item>
+        }
+      }
+      @if (!recommended().length && !experimental().length) {
+        <ion-text color="medium"
+          ><p class="ion-padding">{{ t('noMatch') }}</p></ion-text
+        >
+      }
+    </ion-list>
+  </ion-content>
+</ng-container>

@@ -46,23 +46,21 @@
             aria-required="true"
             [label]="t('fields.cardId')"
             labelPlacement="floating"
-            [errorText]="hasError('cardIdRequired') ? t('errors.cardIdRequired') : t('errors.barcodeValueInvalid', { type: form.controls.barcodeType.value })"
+            [errorText]="hasError('cardIdRequired') ? t('errors.cardIdRequired') : t('errors.barcodeValueInvalid', { type: barcodeTypeName(form.controls.barcodeType.value) })"
           />
         </ion-item>
-        <ion-item>
-          <ion-select formControlName="barcodeType" [label]="t('fields.barcodeType')" labelPlacement="floating">
-            <ion-select-option value="">{{ t('fields.barcodeTypeNone') }}</ion-select-option>
-            @for (type of barcodeTypes; track type) {
-            <ion-select-option [value]="type">{{ type }}</ion-select-option>
-            }
-          </ion-select>
+        <ion-item button (click)="pickBarcodeType()" data-testid="barcode-type">
+          <ion-label>
+            <p>{{ t('fields.barcodeType') }}</p>
+            <h2>{{ barcodeTypeName(appearance().barcodeType) }}</h2>
+          </ion-label>
         </ion-item>
         <ion-item>
           <ion-input
             formControlName="barcodeValue"
             [label]="t('fields.barcodeValue')"
             labelPlacement="floating"
-            [errorText]="t('errors.barcodeValueInvalid', { type: form.controls.barcodeType.value })"
+            [errorText]="t('errors.barcodeValueInvalid', { type: barcodeTypeName(form.controls.barcodeType.value) })"
           />
         </ion-item>
         <ion-list-header>

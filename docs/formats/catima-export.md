@@ -67,7 +67,7 @@ Implementation: `src/app/domain/services/catima-format.ts`.
 - Groups become tags; a group whose name matches an existing tag (ignoring case) uses that tag.
 - Text is trimmed like manual input; `0` balance without `balancetype` means no balance; dates become
   `YYYY-MM-DD`; `headercolor` becomes `#RRGGBB` (alpha dropped); `lastused` `0` means never used.
-- A barcode type MyCards does not support, or a value that does not fit its type (e.g. lowercase
+- A barcode type other than the 13 recommended ones (ADR-0017), or a value that does not fit its type (e.g. lowercase
   letters in `CODE_39` are supported via Code 39 extended), is imported without barcode type; the app lists these cards afterwards.
 - Front/back images are shrunk like MyCards photos (≤ 1600 px, JPEG 80 %); the icon image is
   cropped to the centered square (256 px). An image that cannot be decoded is skipped.
@@ -81,6 +81,9 @@ Implementation: `src/app/domain/services/catima-format.ts`.
 - Front, back and icon photos are written as PNG; `other` photos are not exported.
 - Homepage, extra websites, built-in icons, shop search terms and "show on lock screen" have no
   Catima counterpart. The app lists the affected fields and asks before exporting.
+- Experimental barcode types (ADR-0017) are unknown to Catima. If cards have one, the app asks:
+  write `QR_CODE` with the same value, or leave `barcodetype` empty. Without such cards it asks
+  nothing.
 
 ## Not yet observed
 

@@ -71,7 +71,7 @@ The fields of the domain model (ADR-0016). Optional fields are omitted when empt
 | `storeName`        | string  | yes      | Not blank.                                                                                                                          |
 | `cardId`           | string  | yes      | Not blank.                                                                                                                          |
 | `barcodeValue`     | string  | no       | Only if it differs from `cardId`.                                                                                                   |
-| `barcodeType`      | string  | no       | One of the 13 types of ADR-0017, e.g. `QR_CODE`, `EAN_13`.                                                                          |
+| `barcodeType`      | string  | no       | A recommended or experimental type of ADR-0017, e.g. `QR_CODE`, `EAN_13`, `GS1_DATABAR_EXPANDED`.                                |
 | `note`             | string  | no       |                                                                                                                                     |
 | `validFrom`        | string  | no       | Date `YYYY-MM-DD`.                                                                                                                  |
 | `expiry`           | string  | no       | Date `YYYY-MM-DD`, not before `validFrom`.                                                                                          |

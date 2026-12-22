@@ -1,5 +1,6 @@
 import { aCard } from '../../../testing/card-builder';
 import { InMemoryCardRepository } from '../../../testing/in-memory-card-repository';
+import type { BarcodeRenderer } from '../ports/barcode-renderer';
 import type { Clock } from '../ports/clock';
 import type { IdGenerator } from '../ports/id-generator';
 
@@ -60,6 +61,49 @@ describe('CardService', () => {
         new InvalidCardError(['storeNameRequired']),
       );
       expect(await repository.findAll()).toEqual([]);
+    });
+  });
+
+  describe('experimental barcode types', () => {
+    const renderer: BarcodeRenderer = {
+      toSvg: vi.fn(async (_type, value: string) => {
+        if (value === 'bad') {
+          throw new Error('bwipp.bad');
+        }
+        return '<svg/>';
+      }),
+      toPng: vi.fn(),
+    };
+
+    beforeEach(() => {
+      service = new CardService(repository, clock, ids, renderer);
+    });
+
+    it('stores a value the renderer can draw', async () => {
+      const card = await service.create({
+        storeName: 'Store',
+        cardId: '1',
+        barcodeValue: 'ok',
+        barcodeType: 'GS1_128',
+      });
+
+      expect(renderer.toSvg).toHaveBeenCalledWith('GS1_128', 'ok');
+      expect(await repository.findById(card.id)).toMatchObject({ barcodeType: 'GS1_128' });
+    });
+
+    it('rejects a value the renderer cannot draw', async () => {
+      await expect(service.create({ storeName: 'Store', cardId: 'bad', barcodeType: 'GS1_128' })).rejects.toEqual(
+        new InvalidCardError(['barcodeValueInvalid']),
+      );
+      expect(await repository.findAll()).toEqual([]);
+    });
+
+    it('does not draw recommended types, which have own rules', async () => {
+      vi.mocked(renderer.toSvg).mockClear();
+
+      await service.create({ storeName: 'Store', cardId: 'bad', barcodeType: 'QR_CODE' });
+
+      expect(renderer.toSvg).not.toHaveBeenCalled();
     });
   });
 

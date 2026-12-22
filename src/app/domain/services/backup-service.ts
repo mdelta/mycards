@@ -11,8 +11,15 @@ import type { PhotoStore } from '../ports/photo-store';
 import type { BackupContent } from './backup-document';
 import { BACKUP_DOCUMENT_NAME, parseBackupDocument, photoEntryName, serializeBackupDocument } from './backup-document';
 import { compareCards, placeImportedCards, withDenseOrder } from './card-order';
-import type { CatimaLoss } from './catima-format';
-import { CATIMA_DOCUMENT_NAME, catimaLosses, fromCatima, parseCatimaCsv, toCatima } from './catima-format';
+import type { CatimaBarcodeFallback, CatimaLoss } from './catima-format';
+import {
+  CATIMA_DOCUMENT_NAME,
+  catimaLosses,
+  fromCatima,
+  hasCatimaUnknownBarcodes,
+  parseCatimaCsv,
+  toCatima,
+} from './catima-format';
 import { pruneUnusedPhotos } from './photo-service';
 import { mergeImportedTags } from './tag-merge';
 
@@ -30,9 +37,13 @@ export class BackupService {
   ) {}
 
   /** An empty password means no password. */
-  async createBackup(password?: string, format: BackupFormat = 'mycards'): Promise<BinaryFile> {
+  async createBackup(
+    password?: string,
+    format: BackupFormat = 'mycards',
+    barcodeFallback?: CatimaBarcodeFallback,
+  ): Promise<BinaryFile> {
     if (format === 'catima') {
-      return this.createCatimaExport(password);
+      return this.createCatimaExport(password, barcodeFallback);
     }
     const now = this.clock.now();
     const files: BinaryFile[] = [];
@@ -82,9 +93,14 @@ export class BackupService {
     return catimaLosses(await this.repository.findAll());
   }
 
-  private async createCatimaExport(password?: string): Promise<BinaryFile> {
+  /** Whether a Catima export must ask what to write for experimental barcode types (ADR-0017). */
+  async catimaNeedsBarcodeFallback(): Promise<boolean> {
+    return hasCatimaUnknownBarcodes(await this.repository.findAll());
+  }
+
+  private async createCatimaExport(password?: string, barcodeFallback?: CatimaBarcodeFallback): Promise<BinaryFile> {
     const cards = (await this.repository.findAll()).sort(compareCards);
-    const { csv, photos } = toCatima(cards, await this.repository.findAllTags());
+    const { csv, photos } = toCatima(cards, await this.repository.findAllTags(), barcodeFallback);
     const files: BinaryFile[] = [{ name: CATIMA_DOCUMENT_NAME, data: new TextEncoder().encode(csv) }];
     for (const photo of photos) {
       const data = await this.photos.read(photo.id);

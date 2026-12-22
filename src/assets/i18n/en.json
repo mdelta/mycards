@@ -39,6 +39,16 @@
       "empty": "No tags yet. Type a name to create one.",
       "noMatch": "No tags match."
     },
+    "barcodeTypePicker": {
+      "title": "Barcode type",
+      "search": "Search",
+      "none": "None",
+      "recommended": "Recommended",
+      "experimental": "Experimental",
+      "experimentalHint": "MyCards can't scan these types, shop scanners may not read them and Catima doesn't know them.",
+      "cancel": "Cancel",
+      "noMatch": "No barcode type matches."
+    },
     "newTitle": "New card",
     "editTitle": "Edit card",
     "save": "Save",
@@ -197,7 +207,11 @@
         "shopSearchTerm": "shop search terms",
         "lockScreen": "\"Show on lock screen\"",
         "otherPhotos": "further photos"
-      }
+      },
+      "barcodeHeader": "Barcode types unknown to Catima",
+      "barcodeMessage": "Some cards use an experimental barcode type. What should the Catima file contain for them? Your cards in MyCards stay unchanged.",
+      "barcodeQrCode": "Change to QR Code",
+      "barcodeNone": "Export without barcode type"
     },
     "import": {
       "header": "Import",

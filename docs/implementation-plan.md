@@ -125,7 +125,7 @@ presentation, privacy, data safety, maintainability, offline).
   text; "Add tile" button in Settings using Android's prompt, adding the tile by hand also works.
   No separate spike: one PR with the full feature, tested by the PO on an emulator before merging.
 
-### Step 10 – New features (F-14 to F-20, R-1 to R-8)
+### Step 10 – New features (F-14 to F-21, R-1 to R-8)
 
 Requested by the product owner and clarified before the release step.
 
@@ -269,6 +269,15 @@ Requested by the product owner and clarified before the release step.
 - [DECIDED] (PO 2026-12-07): the logo teal is the main color everywhere (`#0F766E`, `#14B8A6` in dark
   mode); active fields no longer turn green.
 - [DECIDED] (PO 2026-12-07): group titles on all screens are teal, semi-bold and slightly smaller.
+
+#### Step R-O – Experimental barcode types (F-21; ADR-0017)
+
+- [DECIDED] (PO 2026-12-21): all 91 further real barcode types of `bwip-js` can be chosen, marked as
+  experimental; the 13 recommended types stay first.
+- [DECIDED] (PO 2026-12-21): the barcode type is chosen in a dialog like the tag picker: search,
+  "None", recommended types, a line, then the experimental types with a hint.
+- [DECIDED] (PO 2026-12-21): a Catima export with experimental types asks "Change to QR Code" or
+  "Export without barcode type"; without such cards it asks nothing.
 
 ### Step 11 – Release (N-01, N-03; ADR-0008, ADR-0020)
 

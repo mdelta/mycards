@@ -1,8 +1,11 @@
+import { isRecommendedBarcodeType } from '../model/barcode-type';
 import type { Card, Tag } from '../model/card';
+import type { BarcodeRenderer } from '../ports/barcode-renderer';
 import type { CardRepository } from '../ports/card-repository';
 import type { Clock } from '../ports/clock';
 import type { IdGenerator } from '../ports/id-generator';
 
+import { barcodeValueOf } from './barcode-value';
 import type { CardDraft, CardValidationError } from './card-draft';
 import { normalizeCardDraft, validateCardDraft } from './card-draft';
 import { filterCards } from './card-filter';
@@ -32,6 +35,7 @@ export class CardService {
     private readonly repository: CardRepository,
     private readonly clock: Clock,
     private readonly ids: IdGenerator,
+    private readonly renderer?: BarcodeRenderer,
   ) {}
 
   async list(query = '', tagIds: readonly string[] = []): Promise<Card[]> {
@@ -153,7 +157,23 @@ export class CardService {
     if (errors.length) {
       throw new InvalidCardError(errors);
     }
+    if (!(await this.canDraw(card))) {
+      throw new InvalidCardError(['barcodeValueInvalid']);
+    }
     await this.repository.save(card);
     return card;
+  }
+
+  /** Experimental types have no value rules (ADR-0017): a value fits if `bwip-js` can draw it. */
+  private async canDraw(card: Card): Promise<boolean> {
+    if (!card.barcodeType || isRecommendedBarcodeType(card.barcodeType) || !this.renderer) {
+      return true;
+    }
+    try {
+      await this.renderer.toSvg(card.barcodeType, barcodeValueOf(card));
+      return true;
+    } catch {
+      return false;
+    }
   }
 }
