@@ -34,6 +34,23 @@ allprojects {
     }
 }
 
+// Raises vulnerable libraries that plugins pull in transitively, in the app and in every plugin
+// project, so the dependency submission sees the fixed version too (ADR-0022).
+subprojects {
+    ['com.android.application', 'com.android.library'].each { pluginId ->
+        pluginManager.withPlugin(pluginId) {
+            dependencies {
+                constraints {
+                    // CameraX 1.7 (ML Kit plugin) pulls Guava 33.3.1 in through media3.
+                    implementation('com.google.guava:guava:33.7.2-android') {
+                        because 'GHSA-xxph-c9ww-hj94 is fixed in 33.7.2'
+                    }
+                }
+            }
+        }
+    }
+}
+
 task clean(type: Delete) {
     delete rootProject.buildDir
 }
