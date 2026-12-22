@@ -68,6 +68,12 @@ dependencies {
     testImplementation 'org.json:json:20261213'
     androidTestImplementation "androidx.test.ext:junit:$androidxJunitVersion"
     androidTestImplementation "androidx.test.espresso:espresso-core:$androidxEspressoCoreVersion"
+    constraints {
+        // CameraX 1.7 (ML Kit plugin) pulls Guava 33.3.1 in through media3 (ADR-0022).
+        implementation('com.google.guava:guava:33.7.2-android') {
+            because 'GHSA-xxph-c9ww-hj94 is fixed in 33.7.2'
+        }
+    }
 }
 
 apply from: 'capacitor.build.gradle'
