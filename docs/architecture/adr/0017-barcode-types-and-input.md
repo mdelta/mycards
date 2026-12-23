@@ -29,7 +29,8 @@
   Catima doesn't know them.
 - [DECIDED] **Barcode type picker (PO 2026-12-21):** the editor opens a dialog like the tag picker
   (ADR-0024): a search field, "None", the 13 recommended types, then a line and the experimental
-  types with a hint that they are experimental. Types are shown by name (e.g. "Code 128"), not by
+  types with a hint that they are experimental (that MyCards can't scan them and shop scanners
+  may not read them; the hint leaves Catima out, PO 2026-12-23). Types are shown by name (e.g. "Code 128"), not by
   their stored id (`CODE_128`). Tapping a type selects it and closes the dialog.
 - [DECIDED] **Catima export (PO 2026-12-21):** if cards have an experimental type, the export asks
   "Change to QR Code" (same value) or "Export without barcode type"; this applies to the file only,
