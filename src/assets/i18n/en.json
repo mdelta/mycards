@@ -45,7 +45,7 @@
       "none": "None",
       "recommended": "Recommended",
       "experimental": "Experimental",
-      "experimentalHint": "MyCards can't scan these types, shop scanners may not read them and Catima doesn't know them.",
+      "experimentalHint": "MyCards can't scan these types, and shop scanners may not read them.",
       "cancel": "Cancel",
       "noMatch": "No barcode type matches."
     },
