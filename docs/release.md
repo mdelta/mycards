@@ -84,10 +84,16 @@ Check the answers against the [privacy policy](privacy.md) before submitting.
 
 1. Check that `main` is green and the store listing in `fastlane/metadata/android/en-US/` is up to
    date. Phone screenshots (at least 2) go in `images/phoneScreenshots/`.
-2. Tag and push: `git tag v1.0.0` then `git push origin v1.0.0`. Minor and patch go from 0 to 99;
-   each release needs a higher version than the last.
-3. When the workflow is done, test the internal release from Play.
-4. Promote it in Play Console: closed testing, then production.
+2. Write the Play "What's new" text in
+   `fastlane/metadata/android/en-US/changelogs/<version code>.txt` (for example `10100.txt` for
+   `v1.1.0`, see step 3), at most 500 characters, written for users. Merge it to `main` before
+   tagging. Without this file the release workflow stops before it builds anything.
+3. Tag and push: `git tag v1.0.0` then `git push origin v1.0.0`. Minor and patch go from 0 to 99;
+   each release needs a higher version than the last. The version code is
+   `MAJOR × 10000 + MINOR × 100 + PATCH`.
+4. When the workflow is done, test the internal release from Play.
+5. Promote it in Play Console: closed testing, then production. Play takes the "What's new" text
+   along.
 
 If the Play upload fails after the version was uploaded once, tag a new patch version; Play doesn't
 accept a version code twice.

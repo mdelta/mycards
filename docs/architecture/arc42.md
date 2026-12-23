@@ -307,7 +307,8 @@ is always available (F-18).
   CycloneDX SBOM as artifact (N-03, ADR-0020). Pushing a tag `vX.Y.Z` runs the release workflow
   (ADR-0008): version name `X.Y.Z` and version code `X×10000+Y×100+Z` from the tag, signed AAB and
   APK (upload key from GitHub Secrets), Sentry source-map upload (ADR-0018), fastlane supply upload
-  of the AAB and the store listing to the **internal testing** track, and a GitHub release with
+  of the AAB, the store listing and the required "What's new" text of the version to the
+  **internal testing** track, and a GitHub release with
   AAB, APK and SBOM. Promotion to closed testing and production is manual in Play Console.
   Dependabot, CodeQL and dependency review find known vulnerabilities daily and on every PR (N-04,
   ADR-0022). The very first upload of the app is done manually in Play Console (`docs/release.md`).

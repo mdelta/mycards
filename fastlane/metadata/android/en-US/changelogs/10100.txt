@@ -1,0 +1,4 @@
+• More than 90 extra barcode types for cards you enter by hand, marked as experimental. Shop scanners may not read all of them
+• Choose the barcode type from a searchable list
+• When you export to Catima, MyCards asks what to do with experimental barcode types
+• Updated libraries, including a security fix
