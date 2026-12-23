@@ -290,6 +290,9 @@ Requested by the product owner and clarified before the release step.
 - [x] SBOM (N-03, ADR-0020): `npm run sbom` merges the CycloneDX SBOMs of the npm packages and the
   Android release libraries into one JSON; CI artifact on every build, attached to every release.
 - [x] Release checklist with Play Console setup, secrets and a data safety draft (`docs/release.md`).
+- [x] Required Play "What's new" text per release in
+  `fastlane/metadata/android/en-US/changelogs/<version code>.txt`, checked by the release workflow
+  before the build (ADR-0008); first one for 1.1.0.
 - [ ] PO: upload key and GitHub secrets, Play Console app entry and first manual upload, data
   safety form, content rating, phone screenshots, then the first tag `v1.0.0`.
 
