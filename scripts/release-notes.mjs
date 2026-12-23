@@ -22,8 +22,10 @@ for (const language of languages) {
     errors.push(`${file} is missing.`);
     continue;
   }
-  const length = [...readFileSync(file, 'utf8').trim()].length;
-  if (length === 0) errors.push(`${file} is empty.`);
+  const text = readFileSync(file, 'utf8');
+  // fastlane sends the whole file, and Play counts UTF-16 units, like String.length.
+  const length = text.length;
+  if (text.trim() === '') errors.push(`${file} is empty.`);
   if (length > MAX_LENGTH) errors.push(`${file} has ${length} characters; Play allows ${MAX_LENGTH}.`);
 }
 if (languages.length === 0) errors.push(`${metadata} has no store listing languages.`);
