@@ -345,7 +345,7 @@ Decisions are recorded as ADRs in [`adr/`](adr/) (template: [`0000-template.md`]
 | [0005](adr/0005-shop-search-external-map-app.md) | Shop search via external map app | accepted |
 | [0006](adr/0006-lock-screen-quick-settings-tile.md) | Lock screen via Quick-Settings tile + native Activity | accepted |
 | [0007](adr/0007-license-and-clean-room.md) | License GPL v3, no code reuse from Catima | accepted |
-| [0008](adr/0008-release-via-github-actions.md) | Releases via GitHub Actions | accepted (tooling open) |
+| [0008](adr/0008-releases-github-actions.md) | Releases via GitHub Actions | accepted |
 | [0009](adr/0009-ui-components-ionic.md) | UI components: Ionic Framework | accepted |
 | [0010](adr/0010-barcode-scanning-ml-kit.md) | Barcode scanning: Google ML Kit | accepted |
 | [0011](adr/0011-minimum-android-14.md) | Minimum Android 14 (API 34) | accepted |
