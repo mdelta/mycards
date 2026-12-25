@@ -1,21 +1,21 @@
 # Roadmap
 
-Ideas for releases after 1.0. An idea gets a version number only after it has been clarified with
-the product owner and recorded in [arc42](architecture/arc42.md), an ADR and the
-[implementation plan](implementation-plan.md).
+Ideas for releases after 1.0. The product owner sets the target version of an idea. Before work on
+it starts, its open questions are clarified with the product owner and recorded in
+[arc42](architecture/arc42.md), an ADR and the [implementation plan](implementation-plan.md).
 
 | ID    | Feature                                   | Version     |
 | ----- | ----------------------------------------- | ----------- |
 | RM-1  | Show the right card at a shop's location  | Not planned |
-| RM-2  | Archive cards                             | Not planned |
-| RM-3  | Quick share a single card                 | Not planned |
+| RM-2  | Archive cards                             | 1.3         |
+| RM-3  | Quick share a single card                 | 1.2         |
 | RM-4  | Card templates from a backend             | Not planned |
 | RM-5  | Home-screen widget                        | Not planned |
-| RM-6  | More languages, German first              | Not planned |
+| RM-6  | More languages, German first              | 1.2         |
 | RM-7  | Smaller, optimized app (R8, ML Kit model) | Not planned |
 | RM-8  | Select several cards at once              | Not planned |
-| RM-9  | Zoom into card photos                     | Not planned |
-| RM-10 | App shortcuts to cards                    | Not planned |
+| RM-9  | Zoom into card photos                     | 1.2         |
+| RM-10 | App shortcuts to cards                    | 1.3         |
 | RM-11 | Automatic backup to a folder              | Not planned |
 | RM-12 | Import Apple Wallet passes (.pkpass)      | Not planned |
 | RM-13 | Read a barcode from an image or PDF       | Not planned |
