@@ -1,6 +1,6 @@
 # MyCards privacy policy
 
-Last updated: 2026-12-06
+Last updated: 2026-12-26
 
 MyCards is a free, open-source Android app for loyalty cards. This policy explains which data the
 app handles and where it goes.
@@ -28,6 +28,12 @@ MyCards writes an export file only when you ask for it. You choose where the fil
 another app or a cloud drive, using Android's share sheet. You can protect the file with a
 password (AES-256). Exports contain your cards, not your settings. Import reads only the file you
 pick.
+
+## Sharing a card
+
+When you share a card, MyCards shows it as a QR code or hands a file to the app you choose, for
+example Quick Share, e-mail or a chat app. The QR code and the file contain the card's details and,
+in the file, its photos. MyCards doesn't send anything itself, and the file has no password.
 
 ## Android backup
 

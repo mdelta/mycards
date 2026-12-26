@@ -279,6 +279,21 @@ Requested by the product owner and clarified before the release step.
 - [DECIDED] (PO 2026-12-21): a Catima export with experimental types asks "Change to QR Code" or
   "Export without barcode type"; without such cards it asks nothing.
 
+### Step 13 – Version 1.2 (RM-3, RM-6, RM-9)
+
+Planned after the 1.1 release; see [roadmap.md](roadmap.md). Each item is clarified with the PO
+before it starts.
+
+#### Step 13a – Share a single card (F-22, RM-3; ADR-0026)
+
+- [DECIDED] (PO 2026-12-26): share button on the card screen with "Show QR code" (MyCards-only
+  text, no photos) and "Send as file" (one-card MyCards file through the share sheet).
+- [DECIDED] (PO 2026-12-26): a file is received through Import, a QR code through "+" → "Scan
+  barcode"; same card = same card ID and barcode value; ask "Replace" or "Add copy".
+- [DECIDED] (PO 2026-12-26): "Replace" keeps the receiver's favorite, archived, lock-screen tile,
+  position and photos (if the share has none).
+- [ ] PO: test Quick Share, e-mail and a QR code between two phones.
+
 ### Step 11 – Release (N-01, N-03; ADR-0008, ADR-0020)
 
 - [x] Q-14 decided (ADR-0008): fastlane supply, tag `vX.Y.Z` as trigger and version source

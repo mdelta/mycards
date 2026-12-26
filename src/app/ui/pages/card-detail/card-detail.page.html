@@ -16,6 +16,9 @@
         >
           <ion-icon slot="icon-only" [name]="card.favorite ? 'star' : 'star-outline'" aria-hidden="true" />
         </ion-button>
+        <ion-button (click)="shareCard(card)" data-testid="share" [attr.aria-label]="t('share')">
+          <ion-icon slot="icon-only" name="share-social-outline" aria-hidden="true" />
+        </ion-button>
         <ion-button
           [routerLink]="['/cards', card.id, 'edit']"
           [disabled]="favoritePending()"
@@ -119,7 +122,26 @@
 
     @if (photoDisplay() === 'inline') { @for (photo of photos(); track photo.id) {
     <img class="photo" data-testid="photo" [src]="photo.id | photoUrl | async" [alt]="t('photos.' + photo.role)" />
-    } } } @else if (loaded()) {
+    } }
+    <ion-modal [isOpen]="shareQr() !== undefined" (didDismiss)="shareQr.set(undefined)" data-testid="share-qr">
+      <ng-template>
+        <ion-header>
+          <ion-toolbar>
+            <ion-title>{{ t('shareQr.title') }}</ion-title>
+            <ion-buttons slot="end">
+              <ion-button (click)="shareQr.set(undefined)">{{ t('shareQr.close') }}</ion-button>
+            </ion-buttons>
+          </ion-toolbar>
+        </ion-header>
+        <ion-content class="ion-padding">
+          <div class="presentation">
+            <img [src]="shareQr()" [alt]="t('shareQr.alt', { storeName: card.storeName })" />
+          </div>
+          <p class="hint">{{ t('shareQr.hint') }}</p>
+        </ion-content>
+      </ng-template>
+    </ion-modal>
+    } @else if (loaded()) {
     <ion-text color="medium"><p>{{ t('notFound') }}</p></ion-text>
     }
   </ion-content>

@@ -29,6 +29,7 @@ import { BackupService } from '../../../domain/services/backup-service';
 import { CardService } from '../../../domain/services/card-service';
 import type { CatimaBarcodeFallback, CatimaLoss } from '../../../domain/services/catima-format';
 import { BACKUP_FILES, TELEMETRY } from '../../../infrastructure/providers';
+import { ReceiveSharedCard } from '../../receive-shared-card';
 
 /** Export and import in the own format and the Catima format (F-05, F-11, ADR-0004). */
 @Component({
@@ -63,6 +64,7 @@ export class BackupPage {
   private readonly toasts = inject(ToastController);
   private readonly transloco = inject(TranslocoService);
   private readonly telemetry = inject(TELEMETRY);
+  private readonly receiveCard = inject(ReceiveSharedCard);
 
   readonly password = signal('');
   readonly passwordRepeat = signal('');
@@ -123,7 +125,9 @@ export class BackupPage {
       try {
         const file = await this.files.pick();
         const content = file && (await this.readWithPassword(file.data));
-        if (content && (await this.confirmImport(content))) {
+        if (content?.shared) {
+          await this.receiveCard.receive(content);
+        } else if (content && (await this.confirmImport(content))) {
           await this.backup.restoreBackup(content, { clean: this.clean() });
           void this.telemetry.count(content.format === 'catima' ? 'importCatima' : 'importMyCards');
           await this.toast('import.done', { count: content.cards.length });

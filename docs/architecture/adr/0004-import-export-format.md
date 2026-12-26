@@ -40,6 +40,10 @@ Users of Catima should be able to switch to MyCards.
   without barcode type and listed. Catima export is a choice on the export screen, with the same
   optional AES-256 password; before exporting, the app lists the fields Catima has no place for.
 
+- [DECIDED] (2026-12-26) A file with one **shared card** (ADR-0026) is imported through the same
+  Import button, but asks "Replace" or "Add copy" instead of replacing by id; "Clean import"
+  doesn't apply to it.
+
 ## Consequences
 
 - Format specification lives in `docs/` and is versioned with the code.
