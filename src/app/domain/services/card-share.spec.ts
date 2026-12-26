@@ -164,12 +164,14 @@ describe('card share', () => {
 
   it('strips the own settings for a shared file and names it after the store', () => {
     const { lastUsedAt: _lastUsedAt, ...rest } = full;
-    expect(sharedCardOf(full)).toEqual({
+    expect(sharedCardOf(full, now)).toEqual({
       ...rest,
       favorite: false,
       archived: false,
       showOnLockScreen: false,
       sortOrder: 0,
+      createdAt: now,
+      updatedAt: now,
     });
     expect(shareFileName(full)).toBe('mycards-card-Backerei.zip');
     expect(shareFileName(aCard({ storeName: '日本' }))).toBe('mycards-card-card.zip');

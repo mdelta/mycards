@@ -26,10 +26,18 @@ const SHARED_FIELDS = [
   'shopSearchTerm',
 ] as const;
 
-/** The card as sent: without the sender's own settings (ADR-0026). */
-export function sharedCardOf(card: Card): Card {
+/** The card as sent: without the sender's own settings and dates (ADR-0026). */
+export function sharedCardOf(card: Card, now: string): Card {
   const { lastUsedAt: _lastUsedAt, ...shared } = card;
-  return { ...shared, favorite: false, archived: false, showOnLockScreen: false, sortOrder: 0 };
+  return {
+    ...shared,
+    favorite: false,
+    archived: false,
+    showOnLockScreen: false,
+    sortOrder: 0,
+    createdAt: now,
+    updatedAt: now,
+  };
 }
 
 /** Compact JSON with only ASCII characters, so QR readers don't depend on its character set. */

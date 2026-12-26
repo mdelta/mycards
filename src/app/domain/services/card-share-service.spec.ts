@@ -62,7 +62,7 @@ describe('CardShareService', () => {
     const content = parseBackupDocument(new TextDecoder().decode(document.data));
     expect(content.shared).toBe(true);
     expect(content.tags).toEqual([{ id: 't-own', name: 'Food' }]);
-    expect(content.cards[0].favorite).toBe(false);
+    expect(content.cards[0]).toEqual(expect.objectContaining({ favorite: false, createdAt: now, updatedAt: now }));
   });
 
   it('finds the stored card with the same number', async () => {

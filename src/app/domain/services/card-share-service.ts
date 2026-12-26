@@ -42,10 +42,8 @@ export class CardShareService {
       }
     }
     const tags = (await this.repository.findAllTags()).filter((tag) => card.tagIds.includes(tag.id));
-    const json = serializeBackupDocument(
-      { cards: [{ ...sharedCardOf(card), photos }], tags, shared: true },
-      this.clock.now(),
-    );
+    const now = this.clock.now();
+    const json = serializeBackupDocument({ cards: [{ ...sharedCardOf(card, now), photos }], tags, shared: true }, now);
     const data = await this.archive.pack([
       { name: BACKUP_DOCUMENT_NAME, data: new TextEncoder().encode(json) },
       ...files,

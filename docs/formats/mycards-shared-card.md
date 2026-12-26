@@ -41,8 +41,8 @@ Reading:
 A [MyCards export file](mycards-backup.md) (version 2) with exactly one card, its tags and its
 photos, named `mycards-card-<store name>.zip` (letters and digits of the store name, `card` if
 none). The document has the additional top-level field `"kind": "sharedCard"`. In the card,
-`favorite`, `archived` and `showOnLockScreen` are `false`, `sortOrder` is `0`, and `lastUsedAt` is
-omitted. No password.
+`favorite`, `archived` and `showOnLockScreen` are `false`, `sortOrder` is `0`, `createdAt` and
+`updatedAt` are the time of sharing, and `lastUsedAt` is omitted. No password.
 
 Older MyCards versions ignore `kind` and import the file as a normal backup.
 
