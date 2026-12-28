@@ -47,3 +47,6 @@ German is the first new language. The lock-screen tile has four texts of its own
   "What's new" texts.
 - Every new or changed text needs a German version in the same pull request.
 - The Kotlin plugin adds a little native code (ADR-0001), like the brightness plugin.
+- The app bundle has no language splits (`bundle.language.enableSplit = false`), so a language
+  chosen in MyCards is always installed, also offline. The download gets slightly bigger, because
+  it contains the translations of all Android libraries.
