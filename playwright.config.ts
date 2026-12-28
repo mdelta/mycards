@@ -11,6 +11,11 @@ export default defineConfig({
   use: {
     baseURL,
     trace: 'on-first-retry',
+    // Tests start with an empty card list, which would start the tour for new users (ADR-0028).
+    storageState: {
+      cookies: [],
+      origins: [{ origin: baseURL, localStorage: [{ name: 'CapacitorStorage.tourStarted', value: 'true' }] }],
+    },
   },
   projects: [
     {

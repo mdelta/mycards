@@ -148,26 +148,28 @@
         <ion-list-header>
           <ion-label>{{ t('sections.tags') }}</ion-label>
         </ion-list-header>
-        @if (tags().length) {
-        <ion-item>
-          <ion-select
-            formControlName="tagIds"
-            [multiple]="true"
-            [label]="t('fields.tags')"
-            labelPlacement="floating"
-            [okText]="t('ok')"
-            [cancelText]="t('cancel')"
-          >
-            @for (tag of tags(); track tag.id) {
-            <ion-select-option [value]="tag.id">{{ tag.name }}</ion-select-option>
-            }
-          </ion-select>
-        </ion-item>
-        }
-        <ion-item button [detail]="false" (click)="addTags()" data-testid="add-tags">
-          <ion-icon slot="start" name="add" aria-hidden="true" />
-          <ion-label>{{ t('fields.addTags') }}</ion-label>
-        </ion-item>
+        <div data-tour="tags">
+          @if (tags().length) {
+          <ion-item>
+            <ion-select
+              formControlName="tagIds"
+              [multiple]="true"
+              [label]="t('fields.tags')"
+              labelPlacement="floating"
+              [okText]="t('ok')"
+              [cancelText]="t('cancel')"
+            >
+              @for (tag of tags(); track tag.id) {
+              <ion-select-option [value]="tag.id">{{ tag.name }}</ion-select-option>
+              }
+            </ion-select>
+          </ion-item>
+          }
+          <ion-item button [detail]="false" (click)="addTags()" data-testid="add-tags">
+            <ion-icon slot="start" name="add" aria-hidden="true" />
+            <ion-label>{{ t('fields.addTags') }}</ion-label>
+          </ion-item>
+        </div>
 
         <ion-list-header>
           <ion-label>{{ t('sections.quickAccess') }}</ion-label>
@@ -175,7 +177,7 @@
         <ion-item>
           <ion-toggle formControlName="favorite">{{ t('fields.favorite') }}</ion-toggle>
         </ion-item>
-        <ion-item>
+        <ion-item data-tour="lock-screen">
           <ion-toggle formControlName="showOnLockScreen">{{ t('fields.showOnLockScreen') }}</ion-toggle>
         </ion-item>
 

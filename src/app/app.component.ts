@@ -4,11 +4,12 @@ import { IonApp, IonRouterOutlet, Platform } from '@ionic/angular';
 import { EXIT_APP, LOCK_SCREEN, TELEMETRY } from './infrastructure/providers';
 import { LanguageService } from './ui/language.service';
 import { ThemeService } from './ui/theme.service';
+import { TourComponent } from './ui/tour/tour.component';
 
 @Component({
   selector: 'app-root',
   templateUrl: 'app.component.html',
-  imports: [IonApp, IonRouterOutlet],
+  imports: [IonApp, IonRouterOutlet, TourComponent],
 })
 export class AppComponent {
   private readonly outlet = viewChild.required(IonRouterOutlet);

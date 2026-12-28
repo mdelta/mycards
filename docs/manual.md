@@ -25,6 +25,16 @@ Replace the comment with ![Short description](images/manual/<file name>) once th
 MyCards needs Android 14 or newer. There is no account to create: your cards are stored on your
 phone only.
 
+### Tour
+
+On the first start, MyCards shows a short tour. It adds a sample card and points at the buttons
+you need: adding a card, backups, showing a card at the checkout, tags, the lock-screen tile and
+the tag filter. Tap **Next** to go on. Tap **End tour** or Android's Back button to stop at any
+time. The sample card is deleted when the tour ends.
+
+The last tip offers **Scan first card**, **Import** (for example from Catima or a MyCards backup)
+and **Start**. To see the tour again, choose Settings → Help → **Show tour**.
+
 <!-- TODO screenshot: home-empty.png – Home screen without cards: "No cards yet" message, the export/import and settings buttons in the toolbar and the + button at the bottom right -->
 
 ### Scan a card
@@ -255,8 +265,8 @@ Tap the settings button (gear) in the toolbar.
 - **Privacy:** two switches to send crash reports and usage data. Both are off until you turn them
   on, and the app shows what is sent first. They never contain your cards. **Sent data** lists the
   last 20 reports exactly as they were sent. Below them is the privacy policy.
-- **Help:** this manual, **Contact developer** to write to the developer by email or on GitHub, and
-  **Rate MyCards** to rate the app on Google Play.
+- **Help:** **Show tour** to see the tour again, this manual, **Contact developer** to write to the
+  developer by email or on GitHub, and **Rate MyCards** to rate the app on Google Play.
 - **About:** the source code, the licenses and the app version.
 
 <!-- TODO screenshot: settings.png – Settings screen with the Appearance, Card list, Card screen, Lock screen, Privacy, Help and About groups -->

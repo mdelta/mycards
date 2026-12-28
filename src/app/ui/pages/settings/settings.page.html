@@ -116,6 +116,12 @@
       </ion-item>
 
       <ion-list-header>{{ t('help.header') }}</ion-list-header>
+      <ion-item [button]="true" [detail]="false" (click)="showTour()" data-testid="show-tour">
+        <ion-label>
+          {{ t('help.tour') }}
+          <p>{{ t('help.tourHint') }}</p>
+        </ion-label>
+      </ion-item>
       <ion-item [button]="true" [detail]="true" (click)="openManual()" data-testid="manual">
         <ion-label>
           {{ t('help.manual') }}

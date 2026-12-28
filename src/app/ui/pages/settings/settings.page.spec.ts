@@ -17,10 +17,12 @@ import {
   TELEMETRY,
 } from '../../../infrastructure/providers';
 import { CardListFilter } from '../../state/card-list-filter';
+import { TourService } from '../../tour/tour.service';
 
 import { MANUAL_URL, SOURCE_CODE_URL, SettingsPage } from './settings.page';
 
 describe('SettingsPage', () => {
+  const tour = { start: vi.fn(async () => undefined) };
   let fixture: ComponentFixture<SettingsPage>;
   let stored: Theme;
   let swipe: boolean;
@@ -83,6 +85,7 @@ describe('SettingsPage', () => {
         { provide: TELEMETRY, useValue: telemetry },
         { provide: LOCK_SCREEN, useValue: lockScreen },
         { provide: APP_LANGUAGE, useValue: appLanguage },
+        { provide: TourService, useValue: tour },
       ],
     }).compileComponents();
     fixture = TestBed.createComponent(SettingsPage);
@@ -374,5 +377,14 @@ describe('SettingsPage', () => {
     expect(launcher.open).toHaveBeenLastCalledWith(
       'https://play.google.com/store/apps/details?id=de.orisian.apps.mycards',
     );
+  });
+
+  it('starts the tour again from Help', async () => {
+    await create();
+    expect(text()).toContain('Show tour');
+
+    await fixture.componentInstance.showTour();
+
+    expect(tour.start).toHaveBeenCalled();
   });
 });

@@ -19,7 +19,7 @@ it starts, its open questions are clarified with the product owner and recorded 
 | RM-11 | Automatic backup to a folder              | Not planned |
 | RM-12 | Import Apple Wallet passes (.pkpass)      | Not planned |
 | RM-13 | Read a barcode from an image or PDF       | Not planned |
-| RM-14 | Walkthrough for new users                 | Not planned |
+| RM-14 | Walkthrough for new users                 | 1.2         |
 
 ## RM-1: Show the right card at a shop's location
 
@@ -261,13 +261,8 @@ barcode model for it, which RM-7 wants to make smaller.
 **Idea:** a short introduction when MyCards starts for the first time, suggested by the closed-test
 feedback for 1.1. Today the empty card list only explains "+".
 
-**Affected decisions:** Settings → Help (ADR-0019), the manual, and possibly a new setting to
-remember that the walkthrough was shown (ADR-0014).
-
-**Open questions:**
-
-- Form: a few intro screens before the card list, or tips that point at buttons in the app.
-- Content: for example adding a card, showing it at the checkout, tags, the lock-screen tile and
-  backups.
-- Whether it can be skipped and where it can be shown again, for example Settings → Help.
-- Whether existing users see it after an update, or only new installs.
+**Decided (PO 2026-12-28), see F-25 and ADR-0028:** tips that point at the real buttons, shown over
+a sample card that is deleted afterwards. Topics: adding a card, all data on the phone, showing a
+card at the checkout, tags and the tag filter, and the lock-screen tile. The last tip offers "Scan
+first card", "Import" and "Start". It starts by itself only when there are no cards, ends with "End
+tour" or Back on every tip, and starts again from Settings → Help → "Show tour".

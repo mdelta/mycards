@@ -326,6 +326,8 @@
     },
     "help": {
       "header": "Help",
+      "tour": "Show tour",
+      "tourHint": "Shows the tips for new users again.",
       "manual": "User manual",
       "manualHint": "Opens the manual on the web.",
       "contact": "Contact developer",
@@ -385,6 +387,46 @@
     "kind": {
       "crash": "Crash report",
       "usage": "Usage summary"
+    }
+  },
+  "tour": {
+    "step": "{{ current }} of {{ total }}",
+    "next": "Next",
+    "end": "End tour",
+    "scan": "Scan first card",
+    "import": "Import",
+    "start": "Start",
+    "sample": {
+      "storeName": "Sample card",
+      "tag": "Sample"
+    },
+    "add": {
+      "title": "Add a card",
+      "text": "Tap + to scan a card's barcode with the camera or to type the card in."
+    },
+    "backup": {
+      "title": "Your cards stay on your phone",
+      "text": "MyCards has no account and no cloud. Here you export a backup, or import cards from Catima or from another phone."
+    },
+    "show": {
+      "title": "Show it at the checkout",
+      "text": "Open a card and hold your phone to the scanner. MyCards turns the brightness up while the card is shown."
+    },
+    "tags": {
+      "title": "Tags",
+      "text": "Group your cards with tags, for example \"Groceries\" or \"Family\". You add them when you edit a card."
+    },
+    "lockScreen": {
+      "title": "Lock-screen tile",
+      "text": "Turn this on to open the card from Quick Settings, even on the lock screen. Add the tile in Settings → Lock screen."
+    },
+    "tagFilter": {
+      "title": "Filter by tag",
+      "text": "Tap a tag to show only its cards."
+    },
+    "done": {
+      "title": "You're ready",
+      "text": "The sample card is gone again. Scan your first card, import your cards, or start with an empty list."
     }
   }
 }

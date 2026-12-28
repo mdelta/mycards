@@ -37,6 +37,7 @@ Source: initial request by the product owner (2026-11-08).
 | F-22 | Share one card from the card screen: as a QR code that another MyCards scans (no photos), or as a one-card file through the Android share sheet (Quick Share, e-mail, chat), received through Import; asks "Replace" or "Add copy" if the receiver has the same card (ADR-0026) | Must      |
 | F-23 | Settings → Help → "Rate MyCards" opens the app's Google Play page; no rating prompt (ADR-0019) | Should    |
 | F-24 | English and German; Settings → Appearance → "Language" (system default, English, Deutsch) sets Android's per-app language, also for the lock-screen tile; dates and balances follow the language (ADR-0027) | Must      |
+| F-25 | Tour for new users: tips that point at the real buttons, shown over a sample card that is deleted afterwards; starts by itself when there are no cards, can be ended on every tip and with Back, and starts again from Settings → Help → "Show tour" (ADR-0028) | Should    |
 | F-08 | Show barcodes of cards marked "show on lock screen" without unlocking; swipe between them, in list order (favorites first) | Optional  |
 | N-01 | Android app, distributed via Google Play Store                                                        | Must      |
 | N-02 | Prefer TypeScript / web technology, avoid Java/Kotlin where possible                                  | Should    |
@@ -326,6 +327,31 @@ sequenceDiagram
 A scanned QR code that isn't a shared card opens the editor as before (6.2). Formats and merge
 rules: [formats/mycards-shared-card.md](../formats/mycards-shared-card.md), ADR-0026.
 
+### 6.4 Tour for new users
+
+```mermaid
+sequenceDiagram
+  actor User
+  participant L as Card list
+  participant T as TourService
+  participant S as Settings (Preferences)
+  participant C as CardService
+  L->>T: entered: deleteLeftover(), then startIfNew(no cards)
+  T->>S: tourStarted = true
+  T->>C: create sample card + tag
+  T->>S: tourSampleCard = id
+  loop each tip
+    T->>T: open the tip's screen, wait for its data-tour button
+    T-->>User: tip next to the button: "Next" / "End tour"
+  end
+  User->>T: "End tour", Back, or the last tip's button
+  T->>C: delete sample card
+  T->>S: tourSampleCard = none
+```
+
+If the app is closed during the tour, the next visit of the card list deletes the sample card
+(ADR-0028).
+
 ---
 
 ## 7. Deployment View
@@ -399,6 +425,7 @@ Decisions are recorded as ADRs in [`adr/`](adr/) (template: [`0000-template.md`]
 | [0025](adr/0025-project-website.md) | Project website in its own repository | accepted |
 | [0026](adr/0026-share-a-single-card.md) | Share a single card: QR code or one-card file | accepted |
 | [0027](adr/0027-languages-english-and-german.md) | Languages: English and German | accepted |
+| [0028](adr/0028-tour-with-a-sample-card.md) | Tour with a sample card | accepted |
 
 ---
 

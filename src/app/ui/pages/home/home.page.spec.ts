@@ -3,6 +3,7 @@ import { TestBed } from '@angular/core/testing';
 import { Router, provideRouter } from '@angular/router';
 import { ActionSheetController, AlertController, ToastController } from '@ionic/angular';
 import { TranslocoTestingModule } from '@jsverse/transloco';
+import { Subject } from 'rxjs';
 import type { Mock } from 'vitest';
 
 import en from '../../../../assets/i18n/en.json';
@@ -21,12 +22,14 @@ import {
   cardShareServiceProvider,
 } from '../../../infrastructure/providers';
 import { CardListFilter } from '../../state/card-list-filter';
+import { TourService } from '../../tour/tour.service';
 
 import { HomePage } from './home.page';
 
 describe('HomePage', () => {
   let fixture: ComponentFixture<HomePage>;
   let scanner: { available: boolean; scan: Mock<BarcodeScanner['scan']> };
+  let tour: { events: Subject<string>; deleteLeftover: Mock; startIfNew: Mock };
   const toast = { present: vi.fn() };
   const toasts = { create: vi.fn(async () => toast) };
   let sheetRole: string | undefined;
@@ -49,6 +52,11 @@ describe('HomePage', () => {
 
   beforeEach(() => {
     tagFilterMode = 'single';
+    tour = {
+      events: new Subject<string>(),
+      deleteLeftover: vi.fn(async () => undefined),
+      startIfNew: vi.fn(async () => undefined),
+    };
     scanner = { available: false, scan: vi.fn<BarcodeScanner['scan']>() };
     sheetRole = undefined;
     alertRole = undefined;
@@ -75,6 +83,7 @@ describe('HomePage', () => {
         { provide: PHOTO_STORE, useValue: new InMemoryPhotoStore() },
         cardShareServiceProvider(),
         { provide: SETTINGS_STORE, useValue: { tagFilterMode: async () => tagFilterMode } },
+        { provide: TourService, useValue: tour },
       ],
     }).compileComponents();
     fixture = TestBed.createComponent(HomePage);
@@ -82,6 +91,42 @@ describe('HomePage', () => {
     fixture.detectChanges();
     return fixture.nativeElement as HTMLElement;
   }
+
+  it('starts the tour when there are no cards', async () => {
+    await render(new InMemoryCardRepository());
+
+    expect(tour.deleteLeftover).toHaveBeenCalled();
+    expect(tour.startIfNew).toHaveBeenCalled();
+  });
+
+  it('does not start the tour when there are cards', async () => {
+    const repository = new InMemoryCardRepository();
+    await repository.save(aCard({ id: 'a', storeName: 'Bakery' }));
+    await render(repository);
+
+    expect(tour.startIfNew).not.toHaveBeenCalled();
+  });
+
+  it('reloads the cards when the tour adds or deletes its sample card', async () => {
+    const repository = new InMemoryCardRepository();
+    const element = await render(repository);
+    await repository.save(aCard({ id: 'sample', storeName: 'Sample card' }));
+
+    tour.events.next('cards');
+    await vi.waitFor(() => {
+      fixture.detectChanges();
+      expect(storeNames(element)).toEqual(['Sample card']);
+    });
+  });
+
+  it('opens the backup page when the tour ends with "Import"', async () => {
+    await render(new InMemoryCardRepository());
+    const navigate = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
+
+    tour.events.next('import');
+
+    expect(navigate).toHaveBeenCalledWith(['/backup']);
+  });
 
   const storeNames = (element: HTMLElement): string[] =>
     [...element.querySelectorAll('[data-testid="card-item"] h2')].map((h) => h.textContent ?? '');
