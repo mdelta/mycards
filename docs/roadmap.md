@@ -64,14 +64,10 @@ exporting and importing a whole backup.
 **Affected decisions:** MyCards has no backend of its own (arc42 section 2), so sharing has to work directly
 between the devices or through another app.
 
-**Open questions:**
-
-- How the card is sent: a QR code that the other phone scans with MyCards, a file (for example a
-  one-card MyCards backup) sent through the share sheet, or a link.
-- Whether the receiving device needs MyCards, or Catima and other apps should be able to read it.
-- Which fields are included: photos, tags, notes and balance, or only store name and barcode.
-- What happens when the receiver already has the card: add a copy, update it, or ask.
-- Whether a shared card needs a password, like the encrypted backup.
+**Decided (PO 2026-12-26):** a QR code with all card details except photos, read only by MyCards,
+and a one-card file with photos through the share sheet (Quick Share, e-mail, chat), received
+through Import. If the receiver has a card with the same number and barcode, MyCards asks
+"Replace" or "Add copy". See F-22 in arc42, ADR-0026 and plan step 13a.
 
 ## RM-4: Card templates from a backend
 

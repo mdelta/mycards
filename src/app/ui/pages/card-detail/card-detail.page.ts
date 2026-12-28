@@ -17,22 +17,38 @@ import {
   IonItem,
   IonLabel,
   IonList,
+  IonModal,
   IonText,
   IonTitle,
   IonToolbar,
+  ActionSheetController,
+  AlertController,
   NavController,
   ToastController,
 } from '@ionic/angular';
 import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import { addIcons } from 'ionicons';
-import { createOutline, globeOutline, imagesOutline, mapOutline, openOutline, star, starOutline } from 'ionicons/icons';
+import {
+  createOutline,
+  documentOutline,
+  globeOutline,
+  imagesOutline,
+  mapOutline,
+  openOutline,
+  qrCodeOutline,
+  shareSocialOutline,
+  star,
+  starOutline,
+} from 'ionicons/icons';
 
 import type { Card } from '../../../domain/model/card';
 import type { CardPhotos } from '../../../domain/model/settings';
 import { barcodeValueOf } from '../../../domain/services/barcode-value';
 import { CardService } from '../../../domain/services/card-service';
+import { CardShareService } from '../../../domain/services/card-share-service';
 import { isWebUrl, openShopSearch } from '../../../domain/services/links';
 import {
+  BACKUP_FILES,
   BARCODE_RENDERER,
   EXTERNAL_LAUNCHER,
   PRESENTATION_MODE,
@@ -79,6 +95,7 @@ const SWIPE_VELOCITY = 0.3;
     IonItem,
     IonLabel,
     IonList,
+    IonModal,
     IonText,
     IonTitle,
     IonToolbar,
@@ -100,6 +117,10 @@ export class CardDetailPage implements ViewWillEnter, ViewWillLeave, AfterViewIn
   private readonly gestures = inject(GestureController);
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly settings = inject(SETTINGS_STORE);
+  private readonly share = inject(CardShareService);
+  private readonly files = inject(BACKUP_FILES);
+  private readonly actionSheets = inject(ActionSheetController);
+  private readonly alerts = inject(AlertController);
   private gesture?: Gesture;
 
   /** Route parameter. */
@@ -116,10 +137,23 @@ export class CardDetailPage implements ViewWillEnter, ViewWillLeave, AfterViewIn
   readonly photoDisplay = signal<CardPhotos>('inline');
   /** Edit waits until the favorite change is stored, so the editor never loads the old value. */
   readonly favoritePending = signal(false);
+  /** QR code of the shown card while the share dialog is open (F-22, ADR-0026). */
+  readonly shareQr = signal<SafeUrl | undefined>(undefined);
   readonly photos = computed(() => this.card()?.photos.filter((photo) => photo.role !== 'icon') ?? []);
 
   constructor() {
-    addIcons({ createOutline, globeOutline, imagesOutline, mapOutline, openOutline, star, starOutline });
+    addIcons({
+      createOutline,
+      documentOutline,
+      globeOutline,
+      imagesOutline,
+      mapOutline,
+      openOutline,
+      qrCodeOutline,
+      shareSocialOutline,
+      star,
+      starOutline,
+    });
   }
 
   async ionViewWillEnter(): Promise<void> {
@@ -186,6 +220,62 @@ export class CardDetailPage implements ViewWillEnter, ViewWillLeave, AfterViewIn
       }
     } finally {
       this.favoritePending.set(false);
+    }
+  }
+
+  /** Asks "Show QR code" or "Send as file" (F-22, ADR-0026). */
+  async shareCard(card: Card): Promise<void> {
+    const t = (key: string): string => this.transloco.translate(`cardDetail.shareChoice.${key}`);
+    const sheet = await this.actionSheets.create({
+      header: t('header'),
+      buttons: [
+        { text: t('qrCode'), icon: 'qr-code-outline', role: 'qrCode' },
+        { text: t('file'), icon: 'document-outline', role: 'file' },
+        { text: t('cancel'), role: 'cancel' },
+      ],
+    });
+    await sheet.present();
+    const { role } = await sheet.onDidDismiss();
+    if (role === 'qrCode') {
+      await this.showShareQr(card);
+    } else if (role === 'file') {
+      await this.sendFile(card);
+    }
+  }
+
+  /** A card with too much data for a QR code offers the file instead. */
+  private async showShareQr(card: Card): Promise<void> {
+    let svg: string;
+    try {
+      svg = await this.renderer.toSvg('QR_CODE', await this.share.qrText(card));
+    } catch {
+      const t = (key: string): string => this.transloco.translate(`cardDetail.shareTooLong.${key}`);
+      const alert = await this.alerts.create({
+        header: t('header'),
+        message: t('message'),
+        buttons: [
+          { text: t('cancel'), role: 'cancel' },
+          { text: t('file'), role: 'file' },
+        ],
+      });
+      await alert.present();
+      if ((await alert.onDidDismiss()).role === 'file') {
+        await this.sendFile(card);
+      }
+      return;
+    }
+    // Safe: generated locally by the renderer, like the card's barcode.
+    this.shareQr.set(
+      this.sanitizer.bypassSecurityTrustUrl(`data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`),
+    );
+  }
+
+  private async sendFile(card: Card): Promise<void> {
+    try {
+      await this.files.share(await this.share.createFile(card));
+    } catch {
+      const message = this.transloco.translate('cardDetail.shareFailed');
+      await (await this.toasts.create({ message, duration: 4000 })).present();
     }
   }
 

@@ -34,6 +34,7 @@ Source: initial request by the product owner (2026-11-08).
 | F-19 | Card editor: "Add tags" opens a list of all tags with checkboxes, filtered by the typed name; a name no tag has yet can be created there (ADR-0024) | Must      |
 | F-20 | Settings → Card list → "Tag filter": "One tag" (default, as before) or "Several tags", where the list shows only cards with all selected tags (ADR-0021) | Must      |
 | F-21 | Barcode type picker with search: the 13 recommended types first, then all other types `bwip-js` draws, marked as experimental (not scannable, unknown to Catima) (ADR-0017) | Must      |
+| F-22 | Share one card from the card screen: as a QR code that another MyCards scans (no photos), or as a one-card file through the Android share sheet (Quick Share, e-mail, chat), received through Import; asks "Replace" or "Add copy" if the receiver has the same card (ADR-0026) | Must      |
 | F-23 | Settings → Help → "Rate MyCards" opens the app's Google Play page; no rating prompt (ADR-0019) | Should    |
 | F-08 | Show barcodes of cards marked "show on lock screen" without unlocking; swipe between them, in list order (favorites first) | Optional  |
 | N-01 | Android app, distributed via Google Play Store                                                        | Must      |
@@ -239,6 +240,7 @@ support them (ADR-0023).
 4. Import data: overwrite cards by id, or clean import (ADR-0004)
 5. Find nearby shop → open map
 6. Show card on lock screen (optional)
+7. Share a single card – see 6.3
 
 ### 6.1 Show card at checkout
 
@@ -292,6 +294,36 @@ sequenceDiagram
 The scanner UI runs in Google Play services, so the app needs no camera permission (ADR-0010).
 Where no scanner is available (browser), "+" opens the empty editor directly; manual entry (F-10)
 is always available (F-18).
+
+---
+
+### 6.3 Share a single card
+
+```mermaid
+sequenceDiagram
+  actor Sender
+  actor Receiver
+  participant D as Card screen (sender)
+  participant Sh as CardShareService
+  participant L as Card list / Import (receiver)
+  Sender->>D: share → "Show QR code" / "Send as file"
+  alt QR code
+    D->>Sh: qrText(card)
+    D-->>Sender: QR code (no photos)
+    Receiver->>L: + → "Scan barcode" → QR text
+    L->>Sh: readText(text)
+  else file
+    D->>Sh: createFile(card) → share sheet (Quick Share, e-mail, chat)
+    Receiver->>L: Import → file (kind "sharedCard")
+  end
+  L->>Sh: findSameCard(card)
+  L-->>Receiver: "Replace" / "Add copy" (same card) or "Add"
+  L->>Sh: receive(card, choice)
+  L-->>Receiver: card screen of the stored card
+```
+
+A scanned QR code that isn't a shared card opens the editor as before (6.2). Formats and merge
+rules: [formats/mycards-shared-card.md](../formats/mycards-shared-card.md), ADR-0026.
 
 ---
 
@@ -364,6 +396,7 @@ Decisions are recorded as ADRs in [`adr/`](adr/) (template: [`0000-template.md`]
 | [0023](adr/0023-capacitor-9-and-gradle-9.md) | Capacitor 9, Android Gradle plugin 9 and Gradle 9 | accepted |
 | [0024](adr/0024-card-editor-groups-and-card-screen-options.md) | Card editor groups and card screen options | accepted |
 | [0025](adr/0025-project-website.md) | Project website in its own repository | accepted |
+| [0026](adr/0026-share-a-single-card.md) | Share a single card: QR code or one-card file | accepted |
 
 ---
 

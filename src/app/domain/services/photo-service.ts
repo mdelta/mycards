@@ -5,6 +5,8 @@ import type { ImageProcessor } from '../ports/image-processor';
 import type { PhotoSource, PhotoSourceKind } from '../ports/photo-source';
 import type { PhotoStore } from '../ports/photo-store';
 
+import type { BackupContent } from './backup-document';
+
 /** Card photos and custom icon images (F-09, ADR-0003). */
 export class PhotoService {
   constructor(
@@ -50,4 +52,28 @@ export async function pruneUnusedPhotos(repository: CardRepository, store: Photo
       await store.delete(id);
     }
   }
+}
+
+/**
+ * Writes the photos of imported cards. Photo files are never overwritten (ADR-0003): an imported
+ * photo whose id is already stored gets a new id. So a failed import leaves stored photos untouched,
+ * and cached images stay valid.
+ */
+export async function writeImportedPhotos(
+  content: BackupContent,
+  store: PhotoStore,
+  newId: () => string,
+): Promise<BackupContent> {
+  const stored = new Set(await store.list());
+  const cards = [];
+  for (const card of content.cards) {
+    const photos = [];
+    for (const photo of card.photos) {
+      const id = stored.has(photo.id) ? newId() : photo.id;
+      await store.write(id, content.photos?.get(photo.id) ?? new Uint8Array());
+      photos.push({ ...photo, id });
+    }
+    cards.push({ ...card, photos });
+  }
+  return { ...content, cards };
 }

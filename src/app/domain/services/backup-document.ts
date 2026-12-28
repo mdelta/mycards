@@ -26,7 +26,12 @@ export interface BackupContent {
   format?: 'mycards' | 'catima';
   /** Catima cards imported without barcode type because MyCards cannot show their barcode. */
   unsupportedBarcodes?: { storeName: string; barcodeType: string }[];
+  /** A single shared card (ADR-0026): import asks "Replace" or "Add copy" instead of replacing by id. */
+  shared?: boolean;
 }
+
+/** Marks a file with one shared card (ADR-0026); older versions ignore it. */
+const SHARED_CARD_KIND = 'sharedCard';
 
 export function photoEntryName(id: string): string {
   return `photos/${id}.jpg`;
@@ -53,8 +58,9 @@ const FLAGS = ['favorite', 'archived', 'showOnLockScreen'] as const;
 
 export function serializeBackupDocument(content: BackupContent, exportedAt: string): string {
   const { cards, tags } = content;
+  const kind = content.shared ? { kind: SHARED_CARD_KIND } : {};
   // Photo files travel next to the document, not inside it.
-  return JSON.stringify({ format: BACKUP_FORMAT, version: BACKUP_VERSION, exportedAt, tags, cards }, null, 2);
+  return JSON.stringify({ format: BACKUP_FORMAT, version: BACKUP_VERSION, ...kind, exportedAt, tags, cards }, null, 2);
 }
 
 /** Parses and validates a whole document; any invalid card or tag rejects the file (nothing is imported). */
@@ -76,6 +82,12 @@ export function parseBackupDocument(json: string): BackupContent {
   const photoIds = cards.flatMap((card) => card.photos.map((photo) => photo.id));
   if (new Set(cards.map((card) => card.id)).size !== cards.length || new Set(photoIds).size !== photoIds.length) {
     throw new BackupError('invalidContent');
+  }
+  if (document['kind'] === SHARED_CARD_KIND) {
+    if (cards.length !== 1) {
+      throw new BackupError('invalidContent');
+    }
+    return { cards, tags, shared: true };
   }
   return { cards, tags };
 }

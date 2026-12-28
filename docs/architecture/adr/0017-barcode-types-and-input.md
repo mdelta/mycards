@@ -36,6 +36,8 @@
   "Change to QR Code" (same value) or "Export without barcode type"; this applies to the file only,
   the cards in MyCards stay unchanged. Without such cards, nothing is asked. Catima import accepts
   only the 13 recommended types.
+- [DECIDED] (2026-12-26) "Scan barcode" also receives a **shared card** (ADR-0026): a QR code with a
+  MyCards card document asks to add the card instead of opening the editor.
 - [DECIDED] Saving trims leading and trailing whitespace from the card ID, the barcode value and
   the other text fields, for typed and scanned values alike (PO, 2026-11-14).
 

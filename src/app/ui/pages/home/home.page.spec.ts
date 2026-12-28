@@ -1,21 +1,24 @@
 import type { ComponentFixture } from '@angular/core/testing';
 import { TestBed } from '@angular/core/testing';
 import { Router, provideRouter } from '@angular/router';
-import { ActionSheetController, ToastController } from '@ionic/angular';
+import { ActionSheetController, AlertController, ToastController } from '@ionic/angular';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import type { Mock } from 'vitest';
 
 import en from '../../../../assets/i18n/en.json';
 import { aCard } from '../../../../testing/card-builder';
 import { InMemoryCardRepository } from '../../../../testing/in-memory-card-repository';
+import { InMemoryPhotoStore } from '../../../../testing/in-memory-photo-store';
 import type { TagFilterMode } from '../../../domain/model/settings';
 import type { BarcodeScanner } from '../../../domain/ports/barcode-scanner';
 import { ScannerNotReadyError } from '../../../domain/ports/barcode-scanner';
 import {
   BARCODE_SCANNER,
   CARD_REPOSITORY,
+  PHOTO_STORE,
   SETTINGS_STORE,
   cardServiceProvider,
+  cardShareServiceProvider,
 } from '../../../infrastructure/providers';
 import { CardListFilter } from '../../state/card-list-filter';
 
@@ -34,12 +37,21 @@ describe('HomePage', () => {
     })),
   };
 
+  let alertRole: string | undefined;
+  const alerts = {
+    create: vi.fn(async (_options: { header: string; buttons: { text: string; role: string }[] }) => ({
+      present: async () => undefined,
+      onDidDismiss: async () => ({ role: alertRole }),
+    })),
+  };
+
   let tagFilterMode: TagFilterMode;
 
   beforeEach(() => {
     tagFilterMode = 'single';
     scanner = { available: false, scan: vi.fn<BarcodeScanner['scan']>() };
     sheetRole = undefined;
+    alertRole = undefined;
     vi.clearAllMocks();
   });
 
@@ -59,6 +71,9 @@ describe('HomePage', () => {
         { provide: BARCODE_SCANNER, useValue: scanner satisfies BarcodeScanner },
         { provide: ToastController, useValue: toasts },
         { provide: ActionSheetController, useValue: actionSheets },
+        { provide: AlertController, useValue: alerts },
+        { provide: PHOTO_STORE, useValue: new InMemoryPhotoStore() },
+        cardShareServiceProvider(),
         { provide: SETTINGS_STORE, useValue: { tagFilterMode: async () => tagFilterMode } },
       ],
     }).compileComponents();
@@ -182,6 +197,84 @@ describe('HomePage', () => {
 
       expect(navigate).toHaveBeenCalledWith(['/cards/new'], {
         queryParams: { scannedType: 'EAN_13', scannedValue: '5901234123457' },
+      });
+    });
+
+    describe('receiving a shared card (F-22)', () => {
+      const shareQr = (card: object): string => JSON.stringify({ format: 'mycards-card', version: 1, card });
+
+      it('asks to add a scanned shared card and opens it', async () => {
+        scanner.scan.mockResolvedValue({ type: 'QR_CODE', value: shareQr({ storeName: 'Bäcker', cardId: '7' }) });
+        alertRole = 'add';
+        const repository = new InMemoryCardRepository();
+        await render(repository);
+        const navigate = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
+
+        await fixture.componentInstance.scan();
+
+        expect(alerts.create.mock.calls[0][0]).toEqual(expect.objectContaining({ header: 'Add shared card?' }));
+        const [card] = await repository.findAll();
+        expect(card.storeName).toBe('Bäcker');
+        expect(navigate).toHaveBeenCalledWith(['/cards', card.id]);
+      });
+
+      it('offers "Replace" and "Add copy" for the same card and replaces it', async () => {
+        scanner.scan.mockResolvedValue({ type: 'QR_CODE', value: shareQr({ storeName: 'Shared', cardId: '7' }) });
+        alertRole = 'replace';
+        const repository = new InMemoryCardRepository([
+          aCard({ id: 'mine', storeName: 'Mine', cardId: '7', favorite: true }),
+        ]);
+        await render(repository);
+        vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
+
+        await fixture.componentInstance.scan();
+
+        const { header, buttons } = alerts.create.mock.calls[0][0];
+        expect(header).toBe('You already have this card');
+        expect(buttons.map((button) => button.text)).toEqual(['Cancel', 'Add copy', 'Replace']);
+        expect(await repository.findAll()).toEqual([
+          expect.objectContaining({ id: 'mine', storeName: 'Shared', favorite: true }),
+        ]);
+      });
+
+      it('changes nothing when cancelled', async () => {
+        scanner.scan.mockResolvedValue({ type: 'QR_CODE', value: shareQr({ storeName: 'Shared', cardId: '7' }) });
+        const repository = new InMemoryCardRepository();
+        await render(repository);
+        const navigate = vi.spyOn(TestBed.inject(Router), 'navigate');
+
+        await fixture.componentInstance.scan();
+
+        expect(await repository.findAll()).toEqual([]);
+        expect(navigate).not.toHaveBeenCalled();
+      });
+
+      it.each([
+        [{ format: 'mycards-card', version: 2, card: {} }, 'newer version of MyCards'],
+        [{ format: 'mycards-card', version: 1, card: { cardId: '7' } }, 'could not be read'],
+      ])('tells the user when a shared card cannot be read (%j)', async (document, message) => {
+        scanner.scan.mockResolvedValue({ type: 'QR_CODE', value: JSON.stringify(document) });
+        await render(new InMemoryCardRepository());
+        const navigate = vi.spyOn(TestBed.inject(Router), 'navigate');
+
+        await fixture.componentInstance.scan();
+
+        expect(toasts.create).toHaveBeenCalledWith(
+          expect.objectContaining({ message: expect.stringContaining(message) }),
+        );
+        expect(navigate).not.toHaveBeenCalled();
+      });
+
+      it('opens the editor for an ordinary QR code', async () => {
+        scanner.scan.mockResolvedValue({ type: 'QR_CODE', value: '{"format":"other"}' });
+        await render(new InMemoryCardRepository());
+        const navigate = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
+
+        await fixture.componentInstance.scan();
+
+        expect(navigate).toHaveBeenCalledWith(['/cards/new'], {
+          queryParams: { scannedType: 'QR_CODE', scannedValue: '{"format":"other"}' },
+        });
       });
     });
 
