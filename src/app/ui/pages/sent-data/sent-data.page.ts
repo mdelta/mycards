@@ -1,4 +1,4 @@
-import { DatePipe, JsonPipe } from '@angular/common';
+import { JsonPipe } from '@angular/common';
 import { Component, inject, signal } from '@angular/core';
 import {
   IonAccordion,
@@ -18,6 +18,8 @@ import { TranslocoDirective } from '@jsverse/transloco';
 
 import type { SentReport } from '../../../domain/model/telemetry';
 import { TELEMETRY } from '../../../infrastructure/providers';
+import { LanguageService } from '../../language.service';
+import { LocalDateTimePipe } from '../../local-format';
 
 /** Every report recently sent to Sentry, exactly as sent (ADR-0018). */
 @Component({
@@ -25,7 +27,7 @@ import { TELEMETRY } from '../../../infrastructure/providers';
   templateUrl: 'sent-data.page.html',
   styleUrls: ['sent-data.page.scss'],
   imports: [
-    DatePipe,
+    LocalDateTimePipe,
     JsonPipe,
     IonAccordion,
     IonAccordionGroup,
@@ -44,6 +46,7 @@ import { TELEMETRY } from '../../../infrastructure/providers';
 })
 export class SentDataPage {
   readonly reports = signal<SentReport[] | undefined>(undefined);
+  readonly language = inject(LanguageService).active;
 
   constructor() {
     void inject(TELEMETRY)

@@ -18,6 +18,13 @@ def uploadKeystore = System.getenv('MYCARDS_UPLOAD_KEYSTORE')
 android {
     namespace = "de.orisian.apps.mycards"
     compileSdk = rootProject.ext.compileSdkVersion
+    // Every language stays in the base APK: Play would otherwise install only the phone's
+    // languages, and the in-app Language setting could switch to one that isn't there (ADR-0027).
+    bundle {
+        language {
+            enableSplit = false
+        }
+    }
     defaultConfig {
         applicationId "de.orisian.apps.mycards"
         minSdkVersion rootProject.ext.minSdkVersion

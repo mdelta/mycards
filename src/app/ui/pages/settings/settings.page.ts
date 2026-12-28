@@ -24,10 +24,11 @@ import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import { addIcons } from 'ionicons';
 import { logoGithub, mailOutline } from 'ionicons/icons';
 
-import type { CardPhotos, TagFilterMode, Theme } from '../../../domain/model/settings';
-import { CARD_PHOTOS, TAG_FILTER_MODES, THEMES } from '../../../domain/model/settings';
+import type { CardPhotos, Language, TagFilterMode, Theme } from '../../../domain/model/settings';
+import { CARD_PHOTOS, LANGUAGES, TAG_FILTER_MODES, THEMES } from '../../../domain/model/settings';
 import type { TelemetryConsent } from '../../../domain/model/telemetry';
 import { APP_INFO, EXTERNAL_LAUNCHER, LOCK_SCREEN, SETTINGS_STORE, TELEMETRY } from '../../../infrastructure/providers';
+import { LanguageService } from '../../language.service';
 import { CardListFilter } from '../../state/card-list-filter';
 import { ThemeService } from '../../theme.service';
 
@@ -77,6 +78,8 @@ export class SettingsPage {
   readonly consent = signal<TelemetryConsent>({ crashReports: false, usageData: false });
   readonly themes = THEMES;
   readonly themeService = inject(ThemeService);
+  readonly languages = LANGUAGES;
+  readonly languageService = inject(LanguageService);
   readonly version = signal<string | undefined>(undefined);
   private readonly settings = inject(SETTINGS_STORE);
   readonly swipeBetweenCards = signal(true);
@@ -95,6 +98,10 @@ export class SettingsPage {
     if (this.telemetry.available) {
       void this.telemetry.consent().then((consent) => this.consent.set(consent));
     }
+  }
+
+  onLanguage(event: CustomEvent<{ value: Language }>): void {
+    void this.languageService.set(event.detail.value);
   }
 
   onTheme(event: CustomEvent<{ value: Theme }>): void {

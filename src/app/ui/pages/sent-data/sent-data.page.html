@@ -18,7 +18,7 @@
       <ion-accordion>
         <ion-item slot="header">
           <ion-label>{{ t('kind.' + report.kind) }}</ion-label>
-          <ion-note slot="end">{{ report.sentAt | date: 'medium' }}</ion-note>
+          <ion-note slot="end">{{ report.sentAt | localDateTime: language() }}</ion-note>
         </ion-item>
         <div slot="content" class="ion-padding">
           <pre>{{ report.payload | json }}</pre>

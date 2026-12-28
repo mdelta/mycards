@@ -1,0 +1,29 @@
+MyCards ist eine Kundenkarten-App, die deine Kundenkarten, Mitgliedskarten, Bonuskarten und Clubkarten auf dem Handy speichert, sodass die Plastikkarten zu Hause bleiben können. Scanne den Barcode einer Karte einmal und zeige sie dann an der Kasse in Sekunden. Funktioniert offline und ohne Konto.
+
+SCHNELL AN DER KASSE
+• Tippe auf eine Karte, um ihren Barcode groß und mit voller Bildschirmhelligkeit zu zeigen
+• Wische nach links und rechts, um zwischen Karten zu wechseln
+• Favoriten bleiben oben; sortiere deine Karten per Drag and Drop
+• Kachel in den Schnelleinstellungen, die deine ausgewählten Karten zeigt, auch auf dem Sperrbildschirm
+
+KARTEN EINFACH HINZUFÜGEN
+• Scanne den Barcode mit dem Code-Scanner von Google. MyCards braucht keine Kameraberechtigung
+• Oder gib die Kartennummer ein und wähle den Barcode-Typ
+• QR-Code, Data Matrix, Aztec, PDF417, EAN-13, EAN-8, UPC-A, UPC-E, Code 128, Code 39, Code 93, Codabar und ITF
+
+GUT ORGANISIERT
+• Tags, Farben und Symbole
+• Notizen, Guthaben, Gültig-ab- und Ablaufdatum
+• Fotos von Vorder- und Rückseite
+• Links zu Websites und eine Suche nach Geschäften in deiner Karten-App
+
+DEINE KARTEN BLEIBEN DEINE
+• Kein Konto, keine Werbung, kein eigener Server. Deine Karten werden auf deinem Handy gespeichert
+• Exportiere alle Karten in eine Sicherungsdatei, auf Wunsch mit Passwort geschützt, und importiere sie wieder
+• Du kommst von Catima? Importiere und exportiere Catima-Sicherungsdateien
+• Absturzberichte und Nutzungsdaten sind aus, solange du sie nicht einschaltest. Sie enthalten nie deine Karten
+
+KOSTENLOS UND OPEN SOURCE
+MyCards ist freie Software unter der GPL-3.0: https://github.com/mdelta/mycards
+
+Benötigt Android 14 oder neuer. Zum Scannen werden die Google Play-Dienste benötigt.

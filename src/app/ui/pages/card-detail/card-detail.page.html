@@ -52,21 +52,21 @@
       <ion-item>
         <ion-label>
           <p>{{ t('balance') }}</p>
-          <h2>{{ card.balance }} {{ card.balanceType }}</h2>
+          <h2>{{ card.balance | localBalance: card.balanceType : language() }}</h2>
         </ion-label>
       </ion-item>
       } @if (card.validFrom) {
       <ion-item>
         <ion-label>
           <p>{{ t('validFrom') }}</p>
-          <h2>{{ card.validFrom }}</h2>
+          <h2>{{ card.validFrom | localDate: language() }}</h2>
         </ion-label>
       </ion-item>
       } @if (card.expiry) {
       <ion-item>
         <ion-label>
           <p>{{ t('expiry') }}</p>
-          <h2>{{ card.expiry }}</h2>
+          <h2>{{ card.expiry | localDate: language() }}</h2>
         </ion-label>
       </ion-item>
       } @if (card.note) {

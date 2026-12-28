@@ -24,6 +24,19 @@
           }
         </ion-select>
       </ion-item>
+      <ion-item>
+        <ion-select
+          [label]="t('appearance.language')"
+          interface="popover"
+          [value]="languageService.choice()"
+          (ionChange)="onLanguage($event)"
+          data-testid="language"
+        >
+          @for (language of languages; track language) {
+          <ion-select-option [value]="language">{{ t('language.' + language) }}</ion-select-option>
+          }
+        </ion-select>
+      </ion-item>
 
       <ion-list-header>{{ t('cardList.header') }}</ion-list-header>
       <ion-item>

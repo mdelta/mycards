@@ -1,5 +1,5 @@
 import { provideHttpClient } from '@angular/common/http';
-import { ErrorHandler, isDevMode } from '@angular/core';
+import { ErrorHandler, inject, isDevMode, provideAppInitializer } from '@angular/core';
 import { bootstrapApplication } from '@angular/platform-browser';
 import {
   RouteReuseStrategy,
@@ -13,6 +13,7 @@ import { provideTransloco } from '@jsverse/transloco';
 
 import { AppComponent } from './app/app.component';
 import { routes } from './app/app.routes';
+import { UI_LANGUAGES } from './app/domain/model/settings';
 import { TranslocoHttpLoader } from './app/i18n/transloco-loader';
 import {
   provideBackup,
@@ -21,6 +22,7 @@ import {
   provideCardStorage,
   providePhotos,
 } from './app/infrastructure/providers';
+import { LanguageService } from './app/ui/language.service';
 import { TelemetryErrorHandler } from './app/ui/telemetry-error-handler';
 
 bootstrapApplication(AppComponent, {
@@ -37,12 +39,16 @@ bootstrapApplication(AppComponent, {
     providePhotos(),
     provideTransloco({
       config: {
-        availableLangs: ['en'],
+        availableLangs: [...UI_LANGUAGES],
         defaultLang: 'en',
+        fallbackLang: 'en',
+        missingHandler: { useFallbackTranslation: true },
         reRenderOnLangChange: true,
         prodMode: !isDevMode(),
       },
       loader: TranslocoHttpLoader,
     }),
+    // The app starts in the chosen language, without showing English first (ADR-0027).
+    provideAppInitializer(() => inject(LanguageService).init()),
   ],
 });

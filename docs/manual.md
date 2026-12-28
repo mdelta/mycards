@@ -245,7 +245,9 @@ depends on your phone's backup settings. An export file is still the safest back
 
 Tap the settings button (gear) in the toolbar.
 
-- **Appearance:** the theme: system default, light or dark.
+- **Appearance:** the theme (system default, light or dark) and the language (system default,
+  English or Deutsch). The language also applies to the lock-screen tile, and you can change it in
+  Android's app settings too.
 - **Card list:** filter by one tag at a time or by several tags.
 - **Card screen:** turn swiping between cards on or off, and choose how front and back photos
   are shown.

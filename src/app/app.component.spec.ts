@@ -5,6 +5,7 @@ import { Subject } from 'rxjs';
 
 import { AppComponent } from './app.component';
 import { EXIT_APP, LOCK_SCREEN, TELEMETRY } from './infrastructure/providers';
+import { LanguageService } from './ui/language.service';
 
 describe('AppComponent', () => {
   let onBack: () => void;
@@ -12,6 +13,7 @@ describe('AppComponent', () => {
   const resume = new Subject<void>();
   const lockScreen = { sync: vi.fn(async () => undefined) };
   const telemetry = { init: vi.fn(async () => undefined), sendUsageIfDue: vi.fn(async () => undefined) };
+  const language = { init: vi.fn(async () => undefined) };
 
   beforeEach(async () => {
     exitApp.mockClear();
@@ -22,6 +24,7 @@ describe('AppComponent', () => {
         { provide: EXIT_APP, useValue: exitApp },
         { provide: TELEMETRY, useValue: telemetry },
         { provide: LOCK_SCREEN, useValue: lockScreen },
+        { provide: LanguageService, useValue: language },
         {
           provide: Platform,
           useValue: {
@@ -48,13 +51,14 @@ describe('AppComponent', () => {
     ).mockReturnValue(canGoBack);
   }
 
-  it('starts telemetry and checks the weekly usage summary when the app resumes', () => {
+  it('starts telemetry and checks the weekly usage summary and the language when the app resumes', () => {
     create(false);
     expect(telemetry.init).toHaveBeenCalled();
 
     resume.next();
 
     expect(telemetry.sendUsageIfDue).toHaveBeenCalled();
+    expect(language.init).toHaveBeenCalled();
   });
 
   it('writes the lock-screen cards at start', () => {

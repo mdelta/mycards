@@ -150,7 +150,14 @@
         </ion-list-header>
         @if (tags().length) {
         <ion-item>
-          <ion-select formControlName="tagIds" [multiple]="true" [label]="t('fields.tags')" labelPlacement="floating">
+          <ion-select
+            formControlName="tagIds"
+            [multiple]="true"
+            [label]="t('fields.tags')"
+            labelPlacement="floating"
+            [okText]="t('ok')"
+            [cancelText]="t('cancel')"
+          >
             @for (tag of tags(); track tag.id) {
             <ion-select-option [value]="tag.id">{{ tag.name }}</ion-select-option>
             }

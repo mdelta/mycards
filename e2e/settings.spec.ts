@@ -31,6 +31,24 @@ test('chooses a theme that is kept after a reload', async ({ page }) => {
   await expect(html).toHaveClass(/ion-palette-dark/);
 });
 
+test('chooses German, which is kept after a reload, and goes back to the browser language', async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('link', { name: 'Settings' }).click();
+  const language = page.getByTestId('language');
+  await language.click();
+  await page.getByRole('radio', { name: 'Deutsch' }).click();
+  await expect(page.getByText('Darstellung')).toBeVisible();
+  await expect(page.locator('html')).toHaveAttribute('lang', 'de');
+
+  await page.reload();
+  await expect(page.getByText('Darstellung')).toBeVisible();
+  await expect(language).toContainText('Deutsch');
+
+  await language.click();
+  await page.getByRole('radio', { name: 'Systemstandard' }).click();
+  await expect(page.getByText('Appearance')).toBeVisible();
+});
+
 test('shows the privacy policy, licenses and version', async ({ page }) => {
   await page.goto('/settings');
   await expect(page.getByTestId('app-version')).toHaveText('Browser version');

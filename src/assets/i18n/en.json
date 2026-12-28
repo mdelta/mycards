@@ -279,7 +279,13 @@
     "title": "Settings",
     "appearance": {
       "header": "Appearance",
-      "theme": "Theme"
+      "theme": "Theme",
+      "language": "Language"
+    },
+    "language": {
+      "system": "System default",
+      "en": "English",
+      "de": "Deutsch"
     },
     "theme": {
       "system": "System default",

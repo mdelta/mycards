@@ -31,7 +31,7 @@ and APK and uploads the AAB to Google Play (PO decisions, 2026-12-08):
 - **Upload tool:** fastlane supply (`fastlane/Fastfile`, Ruby gems pinned in `Gemfile.lock`),
   which also uploads the store text and graphics from `fastlane/metadata`.
 - **Release notes (PO 2026-12-23):** every release has the Play "What's new" text in
-  `fastlane/metadata/android/en-US/changelogs/<version code>.txt` (at most 500 characters, for
+  `fastlane/metadata/android/<language>/changelogs/<version code>.txt` (at most 500 characters, for
   users), which fastlane supply uploads with the app bundle. `scripts/release-notes.mjs` stops the
   release workflow before the build if the file is missing, empty or too long, for every store
   listing language. No `default.txt`, so old notes are never shown again.
