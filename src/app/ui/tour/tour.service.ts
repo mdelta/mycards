@@ -103,6 +103,11 @@ export class TourService {
       this.sampleId = card.id;
       await this.settings.setTourSampleCard(card.id);
       this.events.next('cards');
+      if (!this.active()) {
+        // The tour ended while the sample card was being added.
+        await this.deleteSample();
+        return;
+      }
     } catch {
       await this.end();
       return;

@@ -151,6 +151,21 @@ describe('TourService', () => {
     expect(onBack).toBeUndefined();
   });
 
+  it('deletes the sample card when Back ends the tour while it is being added', async () => {
+    const settingsStore = TestBed.inject(SETTINGS_STORE);
+    const setStarted = settingsStore.setTourStarted;
+    settingsStore.setTourStarted = async () => {
+      await setStarted();
+      onBack?.();
+    };
+
+    await tour.start();
+
+    expect(tour.active()).toBe(false);
+    expect(await repository.findAll()).toEqual([]);
+    expect(settings.sample).toBeUndefined();
+  });
+
   it('passes the choice of the last tip to the card list', async () => {
     await tour.start();
 
