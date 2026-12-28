@@ -13,4 +13,10 @@ export interface SettingsStore {
   /** Tag filter of the card list (F-20, ADR-0021); `single` by default. */
   tagFilterMode(): Promise<TagFilterMode>;
   setTagFilterMode(mode: TagFilterMode): Promise<void>;
+  /** Whether the tour for new users has ever started (F-25, ADR-0028). */
+  tourStarted(): Promise<boolean>;
+  setTourStarted(): Promise<void>;
+  /** Id of the tour's sample card until it is deleted (ADR-0028). */
+  tourSampleCard(): Promise<string | undefined>;
+  setTourSampleCard(id: string | undefined): Promise<void>;
 }

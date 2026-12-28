@@ -33,7 +33,7 @@
 
   <ion-content class="ion-padding">
     @if (card(); as card) {
-    <div class="presentation" data-testid="presentation">
+    <div class="presentation" data-testid="presentation" data-tour="show">
       @switch (barcode().kind) { @case ('image') {
       <img [src]="$any(barcode()).url" [alt]="t('barcodeAlt', { storeName: card.storeName })" />
       } @case ('error') {

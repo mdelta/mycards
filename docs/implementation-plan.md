@@ -279,7 +279,7 @@ Requested by the product owner and clarified before the release step.
 - [DECIDED] (PO 2026-12-21): a Catima export with experimental types asks "Change to QR Code" or
   "Export without barcode type"; without such cards it asks nothing.
 
-### Step 13 – Version 1.2 (RM-3, RM-6, RM-9)
+### Step 13 – Version 1.2 (RM-3, RM-6, RM-9, RM-14)
 
 Planned after the 1.1 release; see [roadmap.md](roadmap.md). Each item is clarified with the PO
 before it starts.
@@ -309,6 +309,17 @@ before it starts.
 - [x] Language setting, `AppLanguagePlugin`, `de.json`, German lock-screen texts, date and balance
   formats, translation completeness test, German store listing.
 - [ ] PO: check the German texts in the app and the store description.
+
+#### Step 13d – Tour for new users (F-25, RM-14; ADR-0028)
+
+- [DECIDED] (PO 2026-12-28): tips that point at the real buttons, over a sample card that is deleted
+  afterwards; "End tour" and Back end it at any point.
+- [DECIDED] (PO 2026-12-28): topics "+", backup, card screen, tags, "Show on lock screen", tag
+  filter; last tip with "Scan first card", "Import" and "Start".
+- [DECIDED] (PO 2026-12-28): starts by itself only when there are no cards; Settings → Help → "Show
+  tour" starts it again.
+- [x] `TourService`, tour overlay, `data-tour` targets, sample card cleanup, Settings → Help row.
+- [ ] PO: try the tour on a phone.
 
 ### Step 11 – Release (N-01, N-03; ADR-0008, ADR-0020)
 

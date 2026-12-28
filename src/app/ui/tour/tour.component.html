@@ -1,0 +1,50 @@
+<ng-container *transloco="let t; prefix: 'tour'">
+  @if (tour.active()) {
+    <div class="layer" [class.shade]="!spot()" data-testid="tour">
+      @if (spot(); as spot) {
+        <div
+          class="spot"
+          [style.top.px]="spot.top"
+          [style.left.px]="spot.left"
+          [style.width.px]="spot.width"
+          [style.height.px]="spot.height"
+        ></div>
+      }
+      @if (tour.tip(); as tip) {
+        <div
+          #tip
+          class="tip"
+          [class.center]="!spot()"
+          [style.top.px]="placement().below"
+          [style.bottom.px]="placement().above"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="tour-title"
+          aria-describedby="tour-text"
+          tabindex="-1"
+          data-testid="tour-tip"
+        >
+          <h2 id="tour-title">{{ t(tip.key + '.title') }}</h2>
+          <p id="tour-text">{{ t(tip.key + '.text') }}</p>
+          @if (tip.index === tip.count - 1) {
+            <div class="buttons final">
+              <ion-button expand="block" (click)="tour.end('scan')" data-testid="tour-scan">{{ t('scan') }}</ion-button>
+              <ion-button expand="block" fill="outline" (click)="tour.end('import')" data-testid="tour-import">
+                {{ t('import') }}
+              </ion-button>
+              <ion-button expand="block" fill="clear" (click)="tour.end()" data-testid="tour-start">{{
+                t('start')
+              }}</ion-button>
+            </div>
+          } @else {
+            <div class="buttons">
+              <span class="count">{{ t('step', { current: tip.index + 1, total: tip.count }) }}</span>
+              <ion-button fill="clear" (click)="tour.end()" data-testid="tour-end">{{ t('end') }}</ion-button>
+              <ion-button (click)="tour.next()" data-testid="tour-next">{{ t('next') }}</ion-button>
+            </div>
+          }
+        </div>
+      }
+    </div>
+  }
+</ng-container>

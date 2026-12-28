@@ -57,4 +57,21 @@ describe('PreferencesSettingsStore', () => {
     await store.setTagFilterMode('single');
     expect(await store.tagFilterMode()).toBe('single');
   });
+
+  it('remembers that the tour started', async () => {
+    expect(await store.tourStarted()).toBe(false);
+
+    await store.setTourStarted();
+    expect(await store.tourStarted()).toBe(true);
+  });
+
+  it('keeps and clears the id of the tour sample card', async () => {
+    expect(await store.tourSampleCard()).toBeUndefined();
+
+    await store.setTourSampleCard('sample');
+    expect(await store.tourSampleCard()).toBe('sample');
+
+    await store.setTourSampleCard(undefined);
+    expect(await store.tourSampleCard()).toBeUndefined();
+  });
 });

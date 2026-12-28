@@ -31,6 +31,7 @@ import { APP_INFO, EXTERNAL_LAUNCHER, LOCK_SCREEN, SETTINGS_STORE, TELEMETRY } f
 import { LanguageService } from '../../language.service';
 import { CardListFilter } from '../../state/card-list-filter';
 import { ThemeService } from '../../theme.service';
+import { TourService } from '../../tour/tour.service';
 
 export const SOURCE_CODE_URL = 'https://github.com/mdelta/mycards';
 export const MANUAL_URL = 'https://mdelta.github.io/mycards/manual';
@@ -86,6 +87,7 @@ export class SettingsPage {
   readonly cardPhotoOptions = CARD_PHOTOS;
   readonly cardPhotos = signal<CardPhotos>('inline');
   private readonly filter = inject(CardListFilter);
+  private readonly tour = inject(TourService);
   readonly tagFilterModes = TAG_FILTER_MODES;
   readonly tagFilterMode = signal<TagFilterMode>('single');
 
@@ -172,6 +174,11 @@ export class SettingsPage {
   }
 
   /** Opens MyCards in the Play Store to rate it; no in-app prompt (F-23, ADR-0019). */
+  /** Starts the tour for new users again (F-25, ADR-0028). */
+  showTour(): Promise<void> {
+    return this.tour.start();
+  }
+
   rate(): Promise<void> {
     return this.open(PLAY_URL);
   }

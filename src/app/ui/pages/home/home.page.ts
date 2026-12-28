@@ -1,5 +1,6 @@
 import { AsyncPipe } from '@angular/common';
 import { Component, computed, inject, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Router, RouterLink } from '@angular/router';
 import type { ReorderEndCustomEvent, ViewWillEnter } from '@ionic/angular';
 import {
@@ -50,6 +51,7 @@ import { CardAvatarComponent } from '../../components/card-avatar/card-avatar.co
 import { PhotoUrlPipe } from '../../photo-url.pipe';
 import { ReceiveSharedCard } from '../../receive-shared-card';
 import { CardListFilter } from '../../state/card-list-filter';
+import { TourService } from '../../tour/tour.service';
 
 /**
  * Card list: favorites first in manual order, search, tag filter (F-04, F-07, F-12, F-14); entry
@@ -99,6 +101,7 @@ export class HomePage implements ViewWillEnter {
   private readonly telemetry = inject(TELEMETRY);
   private readonly filter = inject(CardListFilter);
   private readonly settings = inject(SETTINGS_STORE);
+  private readonly tour = inject(TourService);
 
   readonly cards = signal<Card[]>([]);
   readonly loaded = signal(false);
@@ -113,9 +116,26 @@ export class HomePage implements ViewWillEnter {
 
   constructor() {
     addIcons({ add, createOutline, reorderThreeOutline, scanOutline, settingsOutline, star, swapVerticalOutline });
+    this.tour.events.pipe(takeUntilDestroyed()).subscribe((event) => {
+      if (event === 'cards') {
+        void this.load();
+      } else if (event === 'scan') {
+        void this.addFirstCard();
+      } else {
+        void this.router.navigate(['/backup']);
+      }
+    });
   }
 
   async ionViewWillEnter(): Promise<void> {
+    await this.tour.deleteLeftover();
+    await this.load();
+    if (!this.cards().length) {
+      void this.tour.startIfNew();
+    }
+  }
+
+  private async load(): Promise<void> {
     const [cards, tags, mode] = await Promise.all([
       this.cardService.list(),
       this.cardService.listTags(),
@@ -196,6 +216,15 @@ export class HomePage implements ViewWillEnter {
     if (role === 'scan') {
       await this.scan();
     } else if (role === 'manual') {
+      await this.router.navigate(['/cards/new']);
+    }
+  }
+
+  /** "Scan first card" on the tour's last tip (ADR-0028): the scanner, or the editor without one. */
+  async addFirstCard(): Promise<void> {
+    if (this.scanner.available) {
+      await this.scan();
+    } else {
       await this.router.navigate(['/cards/new']);
     }
   }

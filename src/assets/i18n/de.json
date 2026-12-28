@@ -326,6 +326,8 @@
     },
     "help": {
       "header": "Hilfe",
+      "tour": "Tour zeigen",
+      "tourHint": "Zeigt die Tipps für neue Nutzer noch einmal.",
       "manual": "Benutzerhandbuch",
       "manualHint": "Öffnet das Handbuch im Web (auf Englisch).",
       "contact": "Entwickler kontaktieren",
@@ -385,6 +387,46 @@
     "kind": {
       "crash": "Absturzbericht",
       "usage": "Nutzungszusammenfassung"
+    }
+  },
+  "tour": {
+    "step": "{{ current }} von {{ total }}",
+    "next": "Weiter",
+    "end": "Tour beenden",
+    "scan": "Erste Karte scannen",
+    "import": "Importieren",
+    "start": "Loslegen",
+    "sample": {
+      "storeName": "Beispielkarte",
+      "tag": "Beispiel"
+    },
+    "add": {
+      "title": "Karte hinzufügen",
+      "text": "Tippe auf +, um den Barcode einer Karte mit der Kamera zu scannen oder die Karte einzutippen."
+    },
+    "backup": {
+      "title": "Deine Karten bleiben auf dem Handy",
+      "text": "MyCards hat kein Konto und keine Cloud. Hier exportierst du eine Sicherung oder importierst Karten aus Catima oder von einem anderen Handy."
+    },
+    "show": {
+      "title": "An der Kasse zeigen",
+      "text": "Öffne eine Karte und halte dein Handy an den Scanner. Solange die Karte zu sehen ist, dreht MyCards die Helligkeit hoch."
+    },
+    "tags": {
+      "title": "Tags",
+      "text": "Ordne deine Karten mit Tags, zum Beispiel „Lebensmittel“ oder „Familie“. Du fügst sie beim Bearbeiten einer Karte hinzu."
+    },
+    "lockScreen": {
+      "title": "Kachel auf dem Sperrbildschirm",
+      "text": "Schalte das ein, um die Karte über die Schnelleinstellungen zu öffnen, auch auf dem Sperrbildschirm. Die Kachel fügst du unter Einstellungen → Sperrbildschirm hinzu."
+    },
+    "tagFilter": {
+      "title": "Nach Tag filtern",
+      "text": "Tippe auf einen Tag, um nur seine Karten zu zeigen."
+    },
+    "done": {
+      "title": "Los geht's",
+      "text": "Die Beispielkarte ist wieder weg. Scanne deine erste Karte, importiere deine Karten oder starte mit einer leeren Liste."
     }
   }
 }

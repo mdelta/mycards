@@ -8,6 +8,8 @@ const THEME_KEY = 'theme';
 const SWIPE_KEY = 'swipeBetweenCards';
 const PHOTOS_KEY = 'cardPhotos';
 const TAG_FILTER_KEY = 'tagFilterMode';
+const TOUR_STARTED_KEY = 'tourStarted';
+const TOUR_SAMPLE_KEY = 'tourSampleCard';
 
 /** Settings in Android's SharedPreferences (localStorage in the browser) via `@capacitor/preferences`. */
 export class PreferencesSettingsStore implements SettingsStore {
@@ -47,5 +49,23 @@ export class PreferencesSettingsStore implements SettingsStore {
 
   async setTagFilterMode(mode: TagFilterMode): Promise<void> {
     await this.preferences.set({ key: TAG_FILTER_KEY, value: mode });
+  }
+
+  async tourStarted(): Promise<boolean> {
+    const { value } = await this.preferences.get({ key: TOUR_STARTED_KEY });
+    return value === 'true';
+  }
+
+  async setTourStarted(): Promise<void> {
+    await this.preferences.set({ key: TOUR_STARTED_KEY, value: 'true' });
+  }
+
+  async tourSampleCard(): Promise<string | undefined> {
+    const { value } = await this.preferences.get({ key: TOUR_SAMPLE_KEY });
+    return value || undefined;
+  }
+
+  async setTourSampleCard(id: string | undefined): Promise<void> {
+    await this.preferences.set({ key: TOUR_SAMPLE_KEY, value: id ?? '' });
   }
 }

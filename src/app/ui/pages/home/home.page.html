@@ -16,7 +16,7 @@
           <ion-icon slot="icon-only" name="reorder-three-outline" />
         </ion-button>
         }
-        <ion-button routerLink="/backup" [attr.aria-label]="t('cardList.backup')">
+        <ion-button routerLink="/backup" [attr.aria-label]="t('cardList.backup')" data-tour="backup">
           <ion-icon slot="icon-only" name="swap-vertical-outline" />
         </ion-button>
         <ion-button routerLink="/settings" [attr.aria-label]="t('cardList.settings')">
@@ -30,7 +30,7 @@
     </ion-toolbar>
     } @if (cards().length && tags().length) {
     <ion-toolbar>
-      <div class="tag-filter" role="group" [attr.aria-label]="t('cardList.tagFilter')">
+      <div class="tag-filter" role="group" data-tour="tag-filter" [attr.aria-label]="t('cardList.tagFilter')">
         @for (tag of tags(); track tag.id) {
         <ion-chip
           role="button"
@@ -104,7 +104,7 @@
     </ion-list>
     } @if (!sorting()) {
     <ion-fab slot="fixed" vertical="bottom" horizontal="end">
-      <ion-fab-button (click)="add()" data-testid="add-card">
+      <ion-fab-button (click)="add()" data-testid="add-card" data-tour="add">
         <ion-icon name="add" [attr.aria-label]="t('cardList.add')" />
       </ion-fab-button>
     </ion-fab>
