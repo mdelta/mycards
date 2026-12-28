@@ -24,6 +24,7 @@
     "test:coverage": "ng test --no-watch --coverage",
     "test:unit:watch": "ng test --watch",
     "test:e2e": "playwright test",
+    "screenshots:store": "node scripts/store-screenshots.mjs",
     "android:sync": "npm run build && cap sync android",
     "android:build:debug": "npm run android:sync && node scripts/gradlew.mjs assembleDebug",
     "sbom": "node scripts/sbom.mjs"

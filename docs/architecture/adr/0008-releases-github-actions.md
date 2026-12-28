@@ -35,6 +35,11 @@ and APK and uploads the AAB to Google Play (PO decisions, 2026-12-08):
   users), which fastlane supply uploads with the app bundle. `scripts/release-notes.mjs` stops the
   release workflow before the build if the file is missing, empty or too long, for every store
   listing language. No `default.txt`, so old notes are never shown again.
+- **Store screenshots (PO 2026-12-28):** each phone screenshot gets a caption above it in the
+  app's teal (ADR-0009). The raw screenshots and captions live in `store/screenshots/`;
+  `npm run screenshots:store` (`scripts/store-screenshots.mjs`, Playwright's Chromium) writes the
+  captioned images to `fastlane/metadata/android/en-US/images/phoneScreenshots/`, which are
+  committed and uploaded by fastlane supply.
 - **Track:** internal testing only. The PO promotes a release to closed testing or production in
   Play Console, so nothing reaches users by accident.
 - **GitHub release:** signed APK (installs without Play), AAB and the combined SBOM (ADR-0020),
