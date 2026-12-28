@@ -1,0 +1,5 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="lock_screen_empty">Keine Karten zum Anzeigen. Schalte in MyCards bei einer Karte \"Auf dem Sperrbildschirm zeigen\" ein.</string>
+    <string name="lock_screen_barcode">Barcode</string>
+</resources>

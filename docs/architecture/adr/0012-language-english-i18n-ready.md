@@ -1,6 +1,6 @@
 # ADR-0012: English UI, prepared for translation
 
-- Status: accepted
+- Status: superseded by [ADR-0027](0027-languages-english-and-german.md)
 - Date: 2026-11-08
 - arc42 reference: 2, 8
 

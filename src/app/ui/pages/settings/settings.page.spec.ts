@@ -4,10 +4,18 @@ import { provideRouter } from '@angular/router';
 import { ActionSheetController, AlertController, ToastController } from '@ionic/angular';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 
+import de from '../../../../assets/i18n/de.json';
 import en from '../../../../assets/i18n/en.json';
-import type { CardPhotos, TagFilterMode, Theme } from '../../../domain/model/settings';
+import type { CardPhotos, Language, TagFilterMode, Theme } from '../../../domain/model/settings';
 import type { TelemetryConsent } from '../../../domain/model/telemetry';
-import { APP_INFO, EXTERNAL_LAUNCHER, LOCK_SCREEN, SETTINGS_STORE, TELEMETRY } from '../../../infrastructure/providers';
+import {
+  APP_INFO,
+  APP_LANGUAGE,
+  EXTERNAL_LAUNCHER,
+  LOCK_SCREEN,
+  SETTINGS_STORE,
+  TELEMETRY,
+} from '../../../infrastructure/providers';
 import { CardListFilter } from '../../state/card-list-filter';
 
 import { MANUAL_URL, SOURCE_CODE_URL, SettingsPage } from './settings.page';
@@ -35,14 +43,21 @@ describe('SettingsPage', () => {
     setConsent: ReturnType<typeof vi.fn>;
   };
   let lockScreen: { available: boolean; requestAddTile: ReturnType<typeof vi.fn> };
+  let language: Language;
+  const appLanguage = {
+    get: async () => ({ choice: language, system: ['en-US'] }),
+    set: vi.fn(async (choice: Language) => {
+      language = choice;
+    }),
+  };
 
   async function create(): Promise<void> {
     await TestBed.configureTestingModule({
       imports: [
         SettingsPage,
         TranslocoTestingModule.forRoot({
-          langs: { en },
-          translocoConfig: { availableLangs: ['en'], defaultLang: 'en' },
+          langs: { en, de },
+          translocoConfig: { availableLangs: ['en', 'de'], defaultLang: 'en', reRenderOnLangChange: true },
         }),
       ],
       providers: [
@@ -67,6 +82,7 @@ describe('SettingsPage', () => {
         { provide: AlertController, useValue: alertController },
         { provide: TELEMETRY, useValue: telemetry },
         { provide: LOCK_SCREEN, useValue: lockScreen },
+        { provide: APP_LANGUAGE, useValue: appLanguage },
       ],
     }).compileComponents();
     fixture = TestBed.createComponent(SettingsPage);
@@ -93,6 +109,7 @@ describe('SettingsPage', () => {
       setConsent: vi.fn(async () => undefined),
     };
     lockScreen = { available: false, requestAddTile: vi.fn(async () => 'added') };
+    language = 'system';
   });
 
   const toggleEvent = (checked: boolean): CustomEvent<{ checked: boolean }> => {
@@ -208,6 +225,26 @@ describe('SettingsPage', () => {
     expect(stored).toBe('dark');
     expect(fixture.componentInstance.themeService.theme()).toBe('dark');
     document.documentElement.classList.remove('ion-palette-dark');
+  });
+
+  it('offers system default, English and Deutsch and switches the texts to the chosen language', async () => {
+    await create();
+
+    const select = fixture.nativeElement.querySelector('[data-testid="language"]');
+    expect(select.label).toBe('Language');
+    expect([...select.querySelectorAll('ion-select-option')].map((o: Element) => o.textContent)).toEqual([
+      'System default',
+      'English',
+      'Deutsch',
+    ]);
+
+    fixture.componentInstance.onLanguage(new CustomEvent('ionChange', { detail: { value: 'de' as Language } }));
+    await vi.waitFor(() => expect(fixture.componentInstance.languageService.active()).toBe('de'));
+    fixture.detectChanges();
+
+    expect(appLanguage.set).toHaveBeenCalledWith('de');
+    expect(select.label).toBe('Sprache');
+    expect(document.documentElement.lang).toBe('de');
   });
 
   it('opens the user manual on GitHub Pages and reports when no app can open it', async () => {

@@ -2,6 +2,7 @@ import { Component, inject, viewChild } from '@angular/core';
 import { IonApp, IonRouterOutlet, Platform } from '@ionic/angular';
 
 import { EXIT_APP, LOCK_SCREEN, TELEMETRY } from './infrastructure/providers';
+import { LanguageService } from './ui/language.service';
 import { ThemeService } from './ui/theme.service';
 
 @Component({
@@ -21,8 +22,11 @@ export class AppComponent {
       .sync()
       .catch(() => undefined);
     const platform = inject(Platform);
+    const language = inject(LanguageService);
     // The app may stay in memory for weeks; check the weekly usage summary when it comes back.
     platform.resume.subscribe(() => {
+      // The language may have been changed in Android's app settings (ADR-0027).
+      void language.init();
       telemetry.sendUsageIfDue().catch(() => undefined);
     });
     const exitApp = inject(EXIT_APP);

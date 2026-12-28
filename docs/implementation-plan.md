@@ -299,6 +299,17 @@ before it starts.
 - [DECIDED] (PO 2026-12-28, closed-test feedback): Settings → Help → "Rate MyCards" opens the Google
   Play page; no automatic prompt and no in-app review API.
 
+#### Step 13c – German (F-24, RM-6; ADR-0027)
+
+- [DECIDED] (PO 2026-12-28): Settings → Appearance → "Language" (system default, English, Deutsch)
+  sets Android's per-app language through a small Kotlin plugin, so the lock-screen tile follows.
+- [DECIDED] (PO 2026-12-28): dates and balances follow the app language.
+- [DECIDED] (PO 2026-12-28): German store description; manual, privacy policy and screenshots stay
+  English. Translations come through pull requests.
+- [x] Language setting, `AppLanguagePlugin`, `de.json`, German lock-screen texts, date and balance
+  formats, translation completeness test, German store listing.
+- [ ] PO: check the German texts in the app and the store description.
+
 ### Step 11 – Release (N-01, N-03; ADR-0008, ADR-0020)
 
 - [x] Q-14 decided (ADR-0008): fastlane supply, tag `vX.Y.Z` as trigger and version source
@@ -311,7 +322,7 @@ before it starts.
   Android release libraries into one JSON; CI artifact on every build, attached to every release.
 - [x] Release checklist with Play Console setup, secrets and a data safety draft (`docs/release.md`).
 - [x] Required Play "What's new" text per release in
-  `fastlane/metadata/android/en-US/changelogs/<version code>.txt`, checked by the release workflow
+  `fastlane/metadata/android/<language>/changelogs/<version code>.txt`, checked by the release workflow
   before the build (ADR-0008); first one for 1.1.0.
 - [ ] PO: upload key and GitHub secrets, Play Console app entry and first manual upload, data
   safety form, content rating, phone screenshots, then the first tag `v1.0.0`.

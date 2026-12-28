@@ -1,0 +1,4 @@
+• Mehr als 90 zusätzliche Barcode-Typen für Karten, die du von Hand eingibst, als experimentell gekennzeichnet. Kassenscanner lesen vielleicht nicht alle davon
+• Wähle den Barcode-Typ aus einer durchsuchbaren Liste
+• Beim Export für Catima fragt MyCards, was mit experimentellen Barcode-Typen passieren soll
+• Aktualisierte Bibliotheken, darunter eine Sicherheitskorrektur

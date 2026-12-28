@@ -122,19 +122,13 @@ later.
 
 **Already there:** the app is English only, but all texts are in `src/assets/i18n/en.json` and are
 loaded with Transloco (ADR-0012). A new language is mostly a new translation file. This feature
-replaces the "English only" part of ADR-0012.
+replaces ADR-0012 with ADR-0027.
 
-**Open questions:**
-
-- How the language is chosen: from the phone's language, with Android's per-app language setting,
-  or also with a setting in MyCards.
-- What else is translated: the user manual, the privacy policy, the store listing and screenshots,
-  and the texts of the lock-screen tile, which are in Kotlin.
-- Who translates and checks new languages: the product owner for German, and whether others can
-  contribute, for example through a translation platform like Weblate.
-- What a language shows for texts that aren't translated yet: English, or the language is only
-  released when complete.
-- Whether dates, numbers and balances follow the language or the phone's region settings.
+**Decided (PO 2026-12-28):** a "Language" setting (system default, English, Deutsch) that sets
+Android's per-app language, so the lock-screen tile follows; dates and balances in the app's
+language; a German store description. The manual, the privacy policy and the screenshots stay
+English. Translations come through pull requests; Weblate maybe later. See F-24 in arc42, ADR-0027
+and plan step 13c.
 
 ## RM-7: Smaller, optimized app (R8, ML Kit model)
 

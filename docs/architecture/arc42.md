@@ -36,6 +36,7 @@ Source: initial request by the product owner (2026-11-08).
 | F-21 | Barcode type picker with search: the 13 recommended types first, then all other types `bwip-js` draws, marked as experimental (not scannable, unknown to Catima) (ADR-0017) | Must      |
 | F-22 | Share one card from the card screen: as a QR code that another MyCards scans (no photos), or as a one-card file through the Android share sheet (Quick Share, e-mail, chat), received through Import; asks "Replace" or "Add copy" if the receiver has the same card (ADR-0026) | Must      |
 | F-23 | Settings → Help → "Rate MyCards" opens the app's Google Play page; no rating prompt (ADR-0019) | Should    |
+| F-24 | English and German; Settings → Appearance → "Language" (system default, English, Deutsch) sets Android's per-app language, also for the lock-screen tile; dates and balances follow the language (ADR-0027) | Must      |
 | F-08 | Show barcodes of cards marked "show on lock screen" without unlocking; swipe between them, in list order (favorites first) | Optional  |
 | N-01 | Android app, distributed via Google Play Store                                                        | Must      |
 | N-02 | Prefer TypeScript / web technology, avoid Java/Kotlin where possible                                  | Should    |
@@ -73,7 +74,7 @@ Remaining scope questions: see section 11.2.
 |------------------------------------------------------|-----------------|
 | Platform: Android **phones** only – no iOS, no tablet-specific layouts | [DECIDED] PO, 2026-11-08 |
 | Minimum Android version: **Android 14 (API level 34)** | [DECIDED] ADR-0011 |
-| UI language English; texts prepared for later translation | [DECIDED] ADR-0012 |
+| UI languages English and German; all texts in translation files | [DECIDED] ADR-0027 |
 | Distribution: Google Play Store (AAB, Play App Signing, target-API requirement, Data-safety form, privacy policy URL) | Request / Google policy – current values to be verified at release time |
 | Language: TypeScript; Kotlin only where unavoidable (lock-screen plugin) | [DECIDED] ADR-0001 |
 | Framework: Capacitor + Angular, Ionic UI components  | [DECIDED] ADR-0001, ADR-0002, ADR-0009 |
@@ -208,7 +209,7 @@ The layers above map to folders under `src/app/`:
 | `domain/services/` | Domain | Framework-independent logic, e.g. card ordering |
 | `infrastructure/` | Platform adapters | Implementations of the ports (SQLite, scanner, files, maps); `providers.ts` is the composition root that wires domain services to adapters |
 | `ui/pages/` | UI | Ionic pages (ADR-0009) |
-| `i18n/` | UI | Transloco loader; translations in `src/assets/i18n/` (ADR-0012) |
+| `i18n/` | UI | Transloco loader; translations in `src/assets/i18n/` (ADR-0027) |
 
 Test helpers shared by unit tests (data builders, in-memory port fakes) live in `src/testing/`.
 SQLite adapters are tested against real SQL with an in-memory `sql.js` database
@@ -356,7 +357,7 @@ rules: [formats/mycards-shared-card.md](../formats/mycards-shared-card.md), ADR-
 - Contact: Settings → Help → "Contact developer" offers an email to app-mycards@orisian.de (subject, app and Android version filled in) or GitHub issues (R-8, ADR-0019)
 - Data model versioning & migrations, export format versioning
 - Error handling, logging (no remote telemetry?)
-- Internationalization: English only at first, all UI texts externalized for later translation (ADR-0012)
+- Internationalization: English and German, chosen in Settings or by the phone language; dates and balances formatted for the app language; a unit test keeps all translation files complete (ADR-0027)
 - Accessibility, dark mode
 - Colors: main color is the logo teal, lighter in dark mode; no green "valid" highlight on fields; group titles in the main color (ADR-0009)
 - Testing strategy and development practices (TDD, SOLID, ≥ 80 % unit line coverage as soft goal): see [implementation plan](../implementation-plan.md) §1
@@ -382,7 +383,7 @@ Decisions are recorded as ADRs in [`adr/`](adr/) (template: [`0000-template.md`]
 | [0009](adr/0009-ui-components-ionic.md) | UI components: Ionic Framework | accepted |
 | [0010](adr/0010-barcode-scanning-ml-kit.md) | Barcode scanning: Google ML Kit | accepted |
 | [0011](adr/0011-minimum-android-14.md) | Minimum Android 14 (API 34) | accepted |
-| [0012](adr/0012-language-english-i18n-ready.md) | English UI, prepared for translation | accepted |
+| [0012](adr/0012-language-english-i18n-ready.md) | English UI, prepared for translation | superseded by ADR-0027 |
 | [0013](adr/0013-no-app-lock.md) | No app lock (PIN/biometric) | accepted |
 | [0014](adr/0014-android-auto-backup-enabled.md) | Android Auto Backup enabled | accepted |
 | [0015](adr/0015-keep-internet-permission.md) | Keep INTERNET permission | accepted |
@@ -397,6 +398,7 @@ Decisions are recorded as ADRs in [`adr/`](adr/) (template: [`0000-template.md`]
 | [0024](adr/0024-card-editor-groups-and-card-screen-options.md) | Card editor groups and card screen options | accepted |
 | [0025](adr/0025-project-website.md) | Project website in its own repository | accepted |
 | [0026](adr/0026-share-a-single-card.md) | Share a single card: QR code or one-card file | accepted |
+| [0027](adr/0027-languages-english-and-german.md) | Languages: English and German | accepted |
 
 ---
 

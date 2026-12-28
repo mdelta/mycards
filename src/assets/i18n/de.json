@@ -1,0 +1,390 @@
+{
+  "app": {
+    "title": "MyCards"
+  },
+  "cardList": {
+    "empty": "Noch keine Karten.",
+    "emptyHint": "Tippe auf +, um deine erste Karte hinzuzufügen.",
+    "noMatch": "Keine Karte passt zu deiner Suche.",
+    "search": "Karten suchen",
+    "add": "Karte hinzufügen",
+    "favorite": "Favorit",
+    "addChoice": {
+      "header": "Karte hinzufügen",
+      "scan": "Barcode scannen",
+      "manual": "Von Hand eingeben",
+      "cancel": "Abbrechen"
+    },
+    "scannerNotReady": "Der Scanner wird heruntergeladen. Versuche es gleich noch einmal.",
+    "scanFailed": "Scannen fehlgeschlagen. Versuche es noch einmal oder gib die Karte von Hand ein.",
+    "backup": "Export und Import",
+    "tagFilter": "Nach Tag filtern",
+    "settings": "Einstellungen",
+    "sort": "Karten sortieren",
+    "sortDone": "Fertig",
+    "sortTitle": "Karten sortieren",
+    "sortHint": "Ziehe eine Karte an ihrem Griff. Favoriten bleiben immer über den anderen Karten.",
+    "favorites": "Favoriten",
+    "otherCards": "Weitere Karten",
+    "moveCard": "{{ storeName }} verschieben",
+    "sortFailed": "Die neue Reihenfolge konnte nicht gespeichert werden.",
+    "receiveFailed": "Diese geteilte Karte konnte nicht gelesen werden.",
+    "receiveNewer": "Diese Karte wurde mit einer neueren Version von MyCards geteilt. Aktualisiere MyCards und versuche es noch einmal."
+  },
+  "cardEditor": {
+    "tagPicker": {
+      "title": "Tags hinzufügen",
+      "name": "Tag-Name",
+      "create": "Tag „{{ name }}“ erstellen",
+      "done": "Fertig",
+      "cancel": "Abbrechen",
+      "empty": "Noch keine Tags. Gib einen Namen ein, um einen zu erstellen.",
+      "noMatch": "Kein Tag passt."
+    },
+    "barcodeTypePicker": {
+      "title": "Barcode-Typ",
+      "search": "Suchen",
+      "none": "Keiner",
+      "recommended": "Empfohlen",
+      "experimental": "Experimentell",
+      "experimentalHint": "MyCards kann diese Typen nicht scannen, und Kassenscanner lesen sie vielleicht nicht.",
+      "cancel": "Abbrechen",
+      "noMatch": "Kein Barcode-Typ passt."
+    },
+    "newTitle": "Neue Karte",
+    "editTitle": "Karte bearbeiten",
+    "save": "Speichern",
+    "delete": "Löschen",
+    "cancel": "Abbrechen",
+    "notFound": "Diese Karte gibt es nicht.",
+    "deleteConfirm": {
+      "header": "Karte löschen?",
+      "message": "„{{ storeName }}“ wird endgültig gelöscht."
+    },
+    "fields": {
+      "storeName": "Geschäft",
+      "cardId": "Kartennummer",
+      "barcodeType": "Barcode-Typ",
+      "barcodeTypeNone": "Keiner",
+      "barcodeValue": "Barcode-Wert (falls anders als die Kartennummer)",
+      "note": "Notiz",
+      "validFrom": "Gültig ab",
+      "expiry": "Ablaufdatum",
+      "balance": "Guthaben",
+      "balanceType": "Einheit des Guthabens (z. B. EUR, Punkte)",
+      "favorite": "Favorit",
+      "showOnLockScreen": "Auf dem Sperrbildschirm zeigen",
+      "color": "Farbe",
+      "colorAuto": "Automatische Farbe",
+      "icon": "Symbol",
+      "iconLetter": "Anfangsbuchstabe",
+      "tags": "Tags",
+      "addTags": "Tags hinzufügen",
+      "homepageUrl": "Homepage (https://…)",
+      "shopSearchTerm": "Suchbegriff für Geschäfte",
+      "shopSearchTermHint": "Wird in deiner Karten-App gesucht. Leer: der Name des Geschäfts.",
+      "websiteLabel": "Bezeichnung (optional)",
+      "websiteUrl": "Website (https://…)",
+      "addWebsite": "Website hinzufügen",
+      "removeWebsite": "Website entfernen",
+      "iconImage": "Eigenes Bild",
+      "iconFromCard": "Von der Karte"
+    },
+    "errors": {
+      "storeNameRequired": "Das Geschäft ist ein Pflichtfeld.",
+      "cardIdRequired": "Die Kartennummer ist ein Pflichtfeld.",
+      "barcodeValueInvalid": "Kein gültiger Wert für den Barcode-Typ {{ type }}.",
+      "balanceInvalid": "Das Guthaben darf nicht negativ sein.",
+      "expiryBeforeValidFrom": "Das Ablaufdatum darf nicht vor dem Gültig-ab-Datum liegen.",
+      "colorInvalid": "Keine gültige Farbe.",
+      "homepageUrlInvalid": "Gib eine vollständige Webadresse ein, die mit https:// oder http:// beginnt.",
+      "websiteUrlInvalid": "Jede Website braucht eine vollständige Webadresse, die mit https:// oder http:// beginnt."
+    },
+    "sections": {
+      "card": "Karte",
+      "appearance": "Aussehen",
+      "tags": "Tags",
+      "quickAccess": "Schnellzugriff",
+      "photos": "Fotos",
+      "links": "Links",
+      "moreDetails": "Weitere Angaben"
+    },
+    "ok": "OK",
+    "cardIcons": {
+      "cart": "Einkaufswagen",
+      "basket": "Einkaufskorb",
+      "bag-handle": "Einkaufstasche",
+      "storefront": "Geschäft",
+      "cafe": "Café",
+      "restaurant": "Restaurant",
+      "pizza": "Pizza",
+      "fast-food": "Fast Food",
+      "beer": "Bier",
+      "wine": "Wein",
+      "ice-cream": "Eis",
+      "nutrition": "Lebensmittel",
+      "shirt": "Kleidung",
+      "glasses": "Optiker",
+      "diamond": "Schmuck",
+      "cut": "Friseur",
+      "medkit": "Apotheke",
+      "fitness": "Fitness",
+      "barbell": "Fitnessstudio",
+      "book": "Buch",
+      "library": "Bibliothek",
+      "film": "Kino",
+      "game-controller": "Spiele",
+      "musical-notes": "Musik",
+      "paw": "Haustiere",
+      "flower": "Blumen",
+      "home": "Zuhause",
+      "hammer": "Baumarkt",
+      "car": "Auto",
+      "bicycle": "Fahrrad",
+      "airplane": "Flugzeug",
+      "train": "Zug",
+      "bus": "Bus",
+      "bed": "Hotel",
+      "gift": "Geschenk",
+      "card": "Karte",
+      "pricetag": "Preisschild",
+      "ticket": "Ticket",
+      "cash": "Bargeld",
+      "heart": "Herz"
+    },
+    "photos": {
+      "front": "Vorderseite",
+      "back": "Rückseite",
+      "icon": "Eigenes Bild",
+      "take": "Foto aufnehmen",
+      "choose": "Aus der Galerie wählen",
+      "remove": "Foto entfernen",
+      "failed": "Das Foto konnte nicht geladen werden."
+    },
+    "required": "Pflichtfeld"
+  },
+  "cardDetail": {
+    "edit": "Bearbeiten",
+    "notFound": "Diese Karte gibt es nicht.",
+    "barcodeAlt": "Barcode von {{ storeName }}",
+    "noBarcode": "Kein Barcode-Typ gewählt. Zeige an der Kasse die Kartennummer.",
+    "barcodeError": "Dieser Barcode kann nicht angezeigt werden. Prüfe Barcode-Typ und Wert.",
+    "balance": "Guthaben",
+    "validFrom": "Gültig ab",
+    "expiry": "Ablaufdatum",
+    "note": "Notiz",
+    "tags": "Tags",
+    "findShop": "Geschäft auf der Karte suchen",
+    "homepage": "Homepage",
+    "openFailed": "Keine App gefunden, die diesen Link öffnen kann.",
+    "photos": {
+      "front": "Vorderseite der Karte",
+      "back": "Rückseite der Karte",
+      "other": "Foto der Karte"
+    },
+    "position": "Karte {{ index }} von {{ total }}. Wische nach links oder rechts für die nächste Karte.",
+    "favorite": "Favorit",
+    "showPhotos": "Fotos zeigen",
+    "noPhotos": "Diese Karte hat keine Fotos.",
+    "share": "Karte teilen",
+    "shareChoice": {
+      "header": "Karte teilen",
+      "qrCode": "QR-Code zeigen",
+      "file": "Als Datei senden",
+      "cancel": "Abbrechen"
+    },
+    "shareQr": {
+      "title": "Karte teilen",
+      "alt": "QR-Code zum Teilen von {{ storeName }}",
+      "hint": "Die andere Person tippt in MyCards auf + → Barcode scannen und scannt diesen Code. Fotos sind nicht enthalten; sende die Karte als Datei, um sie mitzuschicken.",
+      "close": "Schließen"
+    },
+    "shareTooLong": {
+      "header": "Zu viele Daten für einen QR-Code",
+      "message": "Sende die Karte stattdessen als Datei, zum Beispiel per Quick Share, E-Mail oder Chat-App.",
+      "file": "Als Datei senden",
+      "cancel": "Abbrechen"
+    },
+    "shareFailed": "Die Karte konnte nicht geteilt werden."
+  },
+  "receiveCard": {
+    "addHeader": "Geteilte Karte hinzufügen?",
+    "addMessage": "{{ storeName }} ({{ cardId }}) wird zu deinen Karten hinzugefügt.",
+    "existsHeader": "Du hast diese Karte schon",
+    "existsMessage": "{{ storeName }} hat dieselbe Nummer ({{ cardId }}). Durch die geteilte Karte ersetzen oder eine Kopie hinzufügen? Beim Ersetzen bleiben deine Einstellungen für Favorit, Sperrbildschirm und Reihenfolge erhalten.",
+    "add": "Hinzufügen",
+    "addCopy": "Kopie hinzufügen",
+    "replace": "Ersetzen",
+    "cancel": "Abbrechen",
+    "added": "{{ storeName }} hinzugefügt.",
+    "replaced": "{{ storeName }} ersetzt."
+  },
+  "backup": {
+    "title": "Export und Import",
+    "export": {
+      "header": "Export",
+      "hint": "Erstellt eine ZIP-Datei mit allen deinen Karten, die du speichern oder senden kannst, z. B. an Google Drive.",
+      "password": "Passwort (optional)",
+      "passwordRepeat": "Passwort wiederholen",
+      "passwordMismatch": "Die Passwörter stimmen nicht überein.",
+      "button": "Exportieren",
+      "done": "Exportdatei erstellt.",
+      "failed": "Export fehlgeschlagen. Versuche es noch einmal.",
+      "formatMyCards": "MyCards-Format (alle Daten)",
+      "formatCatima": "Catima-Format (für die Catima-App)",
+      "lossHeader": "Nicht in Catima-Dateien enthalten",
+      "lossMessage": "Catima hat keinen Platz für: {{ fields }}. Trotzdem exportieren?",
+      "losses": {
+        "homepage": "Homepage",
+        "websites": "weitere Websites",
+        "icon": "eingebaute Symbole",
+        "shopSearchTerm": "Suchbegriffe für Geschäfte",
+        "lockScreen": "„Auf dem Sperrbildschirm zeigen“",
+        "otherPhotos": "weitere Fotos"
+      },
+      "barcodeHeader": "Barcode-Typen, die Catima nicht kennt",
+      "barcodeMessage": "Einige Karten nutzen einen experimentellen Barcode-Typ. Was soll die Catima-Datei für sie enthalten? Deine Karten in MyCards bleiben unverändert.",
+      "barcodeQrCode": "In QR-Code ändern",
+      "barcodeNone": "Ohne Barcode-Typ exportieren"
+    },
+    "import": {
+      "header": "Import",
+      "hint": "Liest MyCards- und Catima-Dateien. Karten aus einer MyCards-Datei ersetzen Karten mit derselben ID; Karten aus einer Catima-Datei werden immer als neue Karten hinzugefügt. Deine anderen Karten bleiben erhalten.",
+      "clean": "Sauberer Import",
+      "cleanHint": "Löscht alle Karten, die nicht in der Datei sind.",
+      "button": "Importieren",
+      "passwordHeader": "Passwort",
+      "passwordMessage": "Diese Datei ist mit einem Passwort geschützt.",
+      "wrongPasswordMessage": "Falsches Passwort. Versuche es noch einmal.",
+      "passwordPlaceholder": "Passwort",
+      "ok": "OK",
+      "cancel": "Abbrechen",
+      "confirmHeader": "{{ count }} Karten importieren?",
+      "confirmMessage": "Karten mit derselben ID werden überschrieben.",
+      "confirmCleanMessage": "Alle {{ existing }} vorhandenen Karten werden gelöscht und durch die Karten aus der Datei ersetzt.",
+      "confirm": "Importieren",
+      "done": "{{ count }} Karten importiert.",
+      "confirmCatimaMessage": "Die Karten werden als neue Karten hinzugefügt. Karten, die du schon hast, werden nicht ersetzt.",
+      "unsupportedHeader": "Barcodes nicht unterstützt",
+      "unsupportedMessage": "MyCards kann den Barcode dieser Karten nicht anzeigen, daher wurden sie ohne Barcode-Typ importiert: {{ cards }}. Die Kartennummer wird weiterhin angezeigt."
+    },
+    "errors": {
+      "unreadable": "Diese Datei ist kein MyCards- oder Catima-Export.",
+      "invalidContent": "Diese Datei ist kein gültiger MyCards- oder Catima-Export.",
+      "newerVersion": "Diese Datei wurde mit einer neueren Version von MyCards erstellt. Aktualisiere die App und versuche es noch einmal.",
+      "importFailed": "Import fehlgeschlagen. Deine Karten wurden nicht geändert."
+    }
+  },
+  "settings": {
+    "title": "Einstellungen",
+    "appearance": {
+      "header": "Darstellung",
+      "theme": "Design",
+      "language": "Sprache"
+    },
+    "language": {
+      "system": "Systemstandard",
+      "en": "English",
+      "de": "Deutsch"
+    },
+    "theme": {
+      "system": "Systemstandard",
+      "light": "Hell",
+      "dark": "Dunkel"
+    },
+    "cardList": {
+      "header": "Kartenliste",
+      "tagFilter": "Tag-Filter",
+      "tagFilterModes": {
+        "single": "Ein Tag",
+        "all": "Mehrere Tags (Karten mit allen davon)"
+      }
+    },
+    "cardScreen": {
+      "header": "Kartenansicht",
+      "swipe": "Zwischen Karten wischen",
+      "swipeHint": "Wische auf einer Karte nach links oder rechts, um die nächste oder vorherige Karte der Liste zu zeigen.",
+      "photos": "Fotos von Vorder- und Rückseite",
+      "photoOptions": {
+        "hidden": "Nicht zeigen",
+        "inline": "In der Kartenansicht zeigen",
+        "button": "Über eine Schaltfläche zeigen"
+      }
+    },
+    "lockScreen": {
+      "header": "Sperrbildschirm",
+      "addTile": "Kachel zu den Schnelleinstellungen hinzufügen",
+      "hint": "Die MyCards-Kachel zeigt Karten mit „Auf dem Sperrbildschirm zeigen“, ohne dass du dein Handy entsperrst. Du kannst sie auch im Editor der Android-Schnelleinstellungen hinzufügen.",
+      "added": "Kachel zu den Schnelleinstellungen hinzugefügt.",
+      "alreadyAdded": "Die Kachel ist schon in den Schnelleinstellungen.",
+      "notAdded": "Kachel nicht hinzugefügt.",
+      "failed": "Die Kachel konnte nicht hinzugefügt werden. Füge sie im Editor der Android-Schnelleinstellungen hinzu."
+    },
+    "privacy": {
+      "header": "Datenschutz",
+      "policy": "Datenschutzerklärung"
+    },
+    "help": {
+      "header": "Hilfe",
+      "manual": "Benutzerhandbuch",
+      "manualHint": "Öffnet das Handbuch im Web (auf Englisch).",
+      "contact": "Entwickler kontaktieren",
+      "contactHint": "Fehler melden, Feedback geben, Verbesserungen vorschlagen oder Hilfe bekommen.",
+      "contactHeader": "Entwickler kontaktieren",
+      "contactEmail": "E-Mail senden",
+      "contactGitHub": "GitHub-Issues",
+      "contactCancel": "Abbrechen",
+      "contactSubject": "MyCards-Feedback",
+      "contactBody": "\n\n\n---\nApp-Version: {{ appVersion }}\nAndroid-Version: {{ androidVersion }}\n",
+      "rate": "MyCards bewerten",
+      "rateHint": "Öffnet Google Play, wo du die App bewerten und rezensieren kannst."
+    },
+    "about": {
+      "header": "Über",
+      "sourceCode": "Quellcode",
+      "sourceCodeHint": "MyCards ist freie Software (GPL-3.0). Öffnet GitHub.",
+      "licenses": "Lizenzen",
+      "version": "Version",
+      "versionBrowser": "Browser-Version"
+    },
+    "reports": {
+      "hint": "Beides ist standardmäßig aus. Namen, Nummern, Barcodes, Notizen, Fotos, Tags und Websites deiner Karten werden nie gesendet.",
+      "crashReports": "Absturzberichte senden",
+      "usageData": "Nutzungsdaten senden",
+      "sentData": "Gesendete Daten",
+      "cancel": "Abbrechen",
+      "turnOn": "Einschalten",
+      "crashReportsConsent": {
+        "header": "Absturzberichte senden?",
+        "message": "Wenn ein Fehler auftritt, sendet MyCards einen Bericht an Sentry (sentry.io, Datenregion EU):\n• die Fehlermeldung, ohne Karteninhalte und längere Nummern\n• wo im Code der App der Fehler auftrat\n• App-Version, Android-Version und Handymodell\n\nEs werden keine Karteninhalte und keine IP-Adresse gesendet. Jeden Bericht siehst du unter „Gesendete Daten“."
+      },
+      "usageDataConsent": {
+        "header": "Nutzungsdaten senden?",
+        "message": "Einmal pro Woche sendet MyCards eine Zusammenfassung an Sentry (sentry.io, Datenregion EU):\n• Anzahl der Karten, Karten pro Barcode-Typ, Anzahl der Tags und Fotos\n• Anzahl der Karten mit Guthaben, mit Ablaufdatum und mit Gültig-ab-Datum\n• wie oft du Karten gescannt, hinzugefügt, gezeigt, exportiert und importiert hast\n• App-Version, Android-Version und Handymodell\n\nEs werden keine Karteninhalte und keine IP-Adresse gesendet. Jeden Bericht siehst du unter „Gesendete Daten“."
+      }
+    }
+  },
+  "privacy": {
+    "title": "Datenschutzerklärung",
+    "loadFailed": "Die Datenschutzerklärung konnte nicht geladen werden."
+  },
+  "licenses": {
+    "title": "Lizenzen",
+    "app": "App",
+    "appLicense": "GNU General Public License v3.0 oder später",
+    "android": "Android-Bibliotheken",
+    "web": "JavaScript-Bibliotheken",
+    "notInBuild": "In diesem Build nicht enthalten.",
+    "openLicense": "Lizenz öffnen",
+    "noText": "Kein Lizenztext verfügbar."
+  },
+  "sentData": {
+    "title": "Gesendete Daten",
+    "intro": "Die letzten 20 Berichte, die MyCards an Sentry gesendet hat, genau wie gesendet.",
+    "empty": "Noch nichts gesendet.",
+    "kind": {
+      "crash": "Absturzbericht",
+      "usage": "Nutzungszusammenfassung"
+    }
+  }
+}

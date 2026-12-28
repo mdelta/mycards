@@ -82,12 +82,12 @@ Check the answers against the [privacy policy](privacy.md) before submitting.
 
 ## Each release
 
-1. Check that `main` is green and the store listing in `fastlane/metadata/android/en-US/` is up to
-   date. Phone screenshots (at least 2) are generated: put the raw screenshots and their captions in
-   `store/screenshots/` (`captions.json`), run `npm run screenshots:store` and commit the result in
-   `images/phoneScreenshots/`.
-2. Write the Play "What's new" text in
-   `fastlane/metadata/android/en-US/changelogs/<version code>.txt` (for example `10100.txt` for
+1. Check that `main` is green and the store listings in `fastlane/metadata/android/en-US/` and
+   `de-DE/` are up to date. Phone screenshots (at least 2, English only) are generated: put the raw
+   screenshots and their captions in `store/screenshots/` (`captions.json`), run
+   `npm run screenshots:store` and commit the result in `en-US/images/phoneScreenshots/`.
+2. Write the Play "What's new" text for every listing language (`en-US`, `de-DE`) in
+   `fastlane/metadata/android/<language>/changelogs/<version code>.txt` (for example `10100.txt` for
    `v1.1.0`, see step 3), at most 500 characters, written for users. Merge it to `main` before
    tagging. Without this file the release workflow stops before it builds anything.
 3. Tag and push: `git tag v1.0.0` then `git push origin v1.0.0`. Minor and patch go from 0 to 99;

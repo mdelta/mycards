@@ -55,6 +55,8 @@ import {
   SETTINGS_STORE,
   TELEMETRY,
 } from '../../../infrastructure/providers';
+import { LanguageService } from '../../language.service';
+import { LocalBalancePipe, LocalDatePipe } from '../../local-format';
 import { PhotoUrlPipe } from '../../photo-url.pipe';
 import { CardListFilter } from '../../state/card-list-filter';
 
@@ -84,6 +86,8 @@ const SWIPE_VELOCITY = 0.3;
   styleUrl: 'card-detail.page.scss',
   imports: [
     AsyncPipe,
+    LocalBalancePipe,
+    LocalDatePipe,
     PhotoUrlPipe,
     IonBackButton,
     IonButton,
@@ -104,6 +108,7 @@ const SWIPE_VELOCITY = 0.3;
   ],
 })
 export class CardDetailPage implements ViewWillEnter, ViewWillLeave, AfterViewInit, OnDestroy {
+  readonly language = inject(LanguageService).active;
   private readonly cardService = inject(CardService);
   private readonly renderer = inject(BARCODE_RENDERER);
   private readonly presentation = inject(PRESENTATION_MODE);

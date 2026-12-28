@@ -14,6 +14,7 @@ import { BarcodeScanner as MlKitPlugin } from '@capacitor-mlkit/barcode-scanning
 import { FilePicker } from '@capawesome/capacitor-file-picker';
 
 import type { AppInfo } from '../domain/ports/app-info';
+import type { AppLanguage } from '../domain/ports/app-language';
 import type { BackupFiles } from '../domain/ports/backup-files';
 import type { BarcodeRenderer } from '../domain/ports/barcode-renderer';
 import type { BarcodeScanner } from '../domain/ports/barcode-scanner';
@@ -36,6 +37,8 @@ import { ZipJsArchiveCodec } from './backup/zipjs-archive-codec';
 import { BwipBarcodeRenderer } from './barcode/bwip-barcode-renderer';
 import { MlKitBarcodeScanner } from './barcode/mlkit-barcode-scanner';
 import { type BrightnessPlugin, CapacitorPresentationMode } from './display/capacitor-presentation-mode';
+import { BrowserAppLanguage } from './language/browser-app-language';
+import { type AppLanguagePlugin, CapacitorAppLanguage } from './language/capacitor-app-language';
 import { BrowserExternalLauncher } from './links/browser-external-launcher';
 import { CapacitorExternalLauncher } from './links/capacitor-external-launcher';
 import type { LockScreenPlugin } from './lock-screen/capacitor-lock-screen';
@@ -81,6 +84,15 @@ export const PHOTO_STORE = new InjectionToken<PhotoStore>('PhotoStore', {
 export const SETTINGS_STORE = new InjectionToken<SettingsStore>('SettingsStore', {
   providedIn: 'root',
   factory: () => new PreferencesSettingsStore(Preferences),
+});
+
+/** Language setting (F-24, ADR-0027): Android's per-app language on the phone. */
+export const APP_LANGUAGE = new InjectionToken<AppLanguage>('AppLanguage', {
+  providedIn: 'root',
+  factory: () =>
+    Capacitor.isNativePlatform()
+      ? new CapacitorAppLanguage(registerPlugin<AppLanguagePlugin>('AppLanguage'))
+      : new BrowserAppLanguage(Preferences, navigator),
 });
 
 export const APP_INFO = new InjectionToken<AppInfo>('AppInfo', {
