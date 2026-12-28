@@ -295,7 +295,9 @@
       "contactGitHub": "GitHub issues",
       "contactCancel": "Cancel",
       "contactSubject": "MyCards feedback",
-      "contactBody": "\n\n\n---\nApp version: {{ appVersion }}\nAndroid version: {{ androidVersion }}\n"
+      "contactBody": "\n\n\n---\nApp version: {{ appVersion }}\nAndroid version: {{ androidVersion }}\n",
+      "rate": "Rate MyCards",
+      "rateHint": "Opens Google Play, where you can rate and review the app."
     },
     "about": {
       "header": "About",

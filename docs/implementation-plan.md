@@ -279,6 +279,11 @@ Requested by the product owner and clarified before the release step.
 - [DECIDED] (PO 2026-12-21): a Catima export with experimental types asks "Change to QR Code" or
   "Export without barcode type"; without such cards it asks nothing.
 
+#### Step R-P – Rate MyCards (F-23; ADR-0019)
+
+- [DECIDED] (PO 2026-12-28, closed-test feedback): Settings → Help → "Rate MyCards" opens the Google
+  Play page; no automatic prompt and no in-app review API.
+
 ### Step 11 – Release (N-01, N-03; ADR-0008, ADR-0020)
 
 - [x] Q-14 decided (ADR-0008): fastlane supply, tag `vX.Y.Z` as trigger and version source

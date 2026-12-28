@@ -34,6 +34,7 @@ Source: initial request by the product owner (2026-11-08).
 | F-19 | Card editor: "Add tags" opens a list of all tags with checkboxes, filtered by the typed name; a name no tag has yet can be created there (ADR-0024) | Must      |
 | F-20 | Settings → Card list → "Tag filter": "One tag" (default, as before) or "Several tags", where the list shows only cards with all selected tags (ADR-0021) | Must      |
 | F-21 | Barcode type picker with search: the 13 recommended types first, then all other types `bwip-js` draws, marked as experimental (not scannable, unknown to Catima) (ADR-0017) | Must      |
+| F-23 | Settings → Help → "Rate MyCards" opens the app's Google Play page; no rating prompt (ADR-0019) | Should    |
 | F-08 | Show barcodes of cards marked "show on lock screen" without unlocking; swipe between them, in list order (favorites first) | Optional  |
 | N-01 | Android app, distributed via Google Play Store                                                        | Must      |
 | N-02 | Prefer TypeScript / web technology, avoid Java/Kotlin where possible                                  | Should    |

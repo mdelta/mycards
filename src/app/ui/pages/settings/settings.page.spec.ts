@@ -327,4 +327,15 @@ describe('SettingsPage', () => {
     expect(launcher.open).not.toHaveBeenCalled();
     expect(actionSheetController.create).toHaveBeenCalledWith(expect.objectContaining({ header: 'Contact developer' }));
   });
+
+  it('opens MyCards in Google Play to rate it', async () => {
+    await create();
+    expect(text()).toContain('Rate MyCards');
+
+    await fixture.componentInstance.rate();
+
+    expect(launcher.open).toHaveBeenLastCalledWith(
+      'https://play.google.com/store/apps/details?id=de.orisian.apps.mycards',
+    );
+  });
 });

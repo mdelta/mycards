@@ -19,6 +19,7 @@ it starts, its open questions are clarified with the product owner and recorded 
 | RM-11 | Automatic backup to a folder              | Not planned |
 | RM-12 | Import Apple Wallet passes (.pkpass)      | Not planned |
 | RM-13 | Read a barcode from an image or PDF       | Not planned |
+| RM-14 | Walkthrough for new users                 | Not planned |
 
 ## RM-1: Show the right card at a shop's location
 
@@ -264,3 +265,19 @@ barcode model for it, which RM-7 wants to make smaller.
 - What happens when an image contains several barcodes: choose one, or create several cards.
 - Whether the image itself is saved as the card's front photo.
 - PDF support needs a PDF renderer, which adds code and possibly native libraries.
+
+## RM-14: Walkthrough for new users
+
+**Idea:** a short introduction when MyCards starts for the first time, suggested by the closed-test
+feedback for 1.1. Today the empty card list only explains "+".
+
+**Affected decisions:** Settings → Help (ADR-0019), the manual, and possibly a new setting to
+remember that the walkthrough was shown (ADR-0014).
+
+**Open questions:**
+
+- Form: a few intro screens before the card list, or tips that point at buttons in the app.
+- Content: for example adding a card, showing it at the checkout, tags, the lock-screen tile and
+  backups.
+- Whether it can be skipped and where it can be shown again, for example Settings → Help.
+- Whether existing users see it after an update, or only new installs.

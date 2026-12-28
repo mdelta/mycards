@@ -25,7 +25,7 @@ libraries (ML Kit, AndroidX, SQLCipher etc.), which Angular's license list doesn
 - [DECIDED] **Groups (PO 2026-12-01),** each with a header, in this order: **Appearance** (theme),
   **Card list** (tag filter, ADR-0021), **Card screen** (swipe between cards), **Lock screen** (add tile; Android only), **Privacy** (crash
   report and usage data switches and "Sent data", only in builds with a Sentry DSN; privacy policy),
-  **Help** (user manual, contact developer), **About** (source code, licenses, version).
+  **Help** (user manual, contact developer, rate MyCards), **About** (source code, licenses, version).
 - [DECIDED] **Theme:** system (default), light or dark, via Ionic's `ion-palette-dark` class;
   chosen with a picker (`ion-select`, popover) in one row.
 - [DECIDED] **App version** from `@capacitor/app` (MIT, no permissions).
@@ -46,6 +46,11 @@ libraries (ML Kit, AndroidX, SQLCipher etc.), which Angular's license list doesn
   are easy to add, and the manual can be updated without a release. It needs internet. Missing
   screenshots are marked with hidden `TODO screenshot` comments, files go to `docs/images/manual/`.
 
+- [DECIDED] **Rate MyCards (F-23, PO 2026-12-28):** Settings → Help → "Rate MyCards" opens the
+  app's Google Play page (<https://play.google.com/store/apps/details?id=de.orisian.apps.mycards>),
+  which Android shows in the Play Store app. MyCards never asks for a rating by itself, and it
+  doesn't use Google's in-app review API, which would need a native plugin and a Google library
+  (ADR-0010, ADR-0022).
 - [DECIDED] **Contact developer (R-8, PO 2026-12-03):** Settings → Help → "Contact developer" opens
   a choice between **Send email** and **GitHub issues** (<https://github.com/mdelta/mycards/issues>),
   so users without a GitHub account can write too. The email goes to app-mycards@orisian.de with the

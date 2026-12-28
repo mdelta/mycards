@@ -34,6 +34,8 @@ import { ThemeService } from '../../theme.service';
 export const SOURCE_CODE_URL = 'https://github.com/mdelta/mycards';
 export const MANUAL_URL = 'https://mdelta.github.io/mycards/manual';
 export const ISSUES_URL = 'https://github.com/mdelta/mycards/issues';
+/** Android opens Play links in the Play Store app. */
+export const PLAY_URL = 'https://play.google.com/store/apps/details?id=de.orisian.apps.mycards';
 export const CONTACT_EMAIL = 'app-mycards@orisian.de';
 
 /**
@@ -160,6 +162,11 @@ export class SettingsPage {
   /** The manual lives on GitHub Pages only, so it can change without a release (ADR-0019). */
   openManual(): Promise<void> {
     return this.open(MANUAL_URL);
+  }
+
+  /** Opens MyCards in the Play Store to rate it; no in-app prompt (F-23, ADR-0019). */
+  rate(): Promise<void> {
+    return this.open(PLAY_URL);
   }
 
   /** Bug reports, feedback, ideas and help: by email or as a GitHub issue (R-8, ADR-0019). */
