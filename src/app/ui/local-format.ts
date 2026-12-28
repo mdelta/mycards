@@ -25,11 +25,12 @@ export function formatDateTime(isoDateTime: string, language: string): string {
   return new Intl.DateTimeFormat(language, { dateStyle: 'medium', timeStyle: 'short' }).format(date);
 }
 
-/** A balance in the app language; a currency code as unit gives the currency's decimal places, e.g. 12,50 EUR. */
+/** A balance in the app language, never rounded; a currency code as unit adds the currency's decimal places, e.g. 12,50 EUR. */
 export function formatBalance(balance: number, unit: string | undefined, language: string): string {
-  const digits = currencyDigits(unit);
-  const options = digits === undefined ? {} : { minimumFractionDigits: digits, maximumFractionDigits: digits };
-  const number = new Intl.NumberFormat(language, options).format(balance);
+  const number = new Intl.NumberFormat(language, {
+    minimumFractionDigits: currencyDigits(unit) ?? 0,
+    maximumFractionDigits: 20,
+  }).format(balance);
   return unit ? `${number} ${unit}` : number;
 }
 

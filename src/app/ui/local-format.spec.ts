@@ -29,6 +29,11 @@ describe('local formats', () => {
     expect(formatBalance(7, undefined, 'en')).toBe('7');
   });
 
+  it('never rounds a balance', () => {
+    expect(formatBalance(0.0004, 'points', 'de')).toBe('0,0004 points');
+    expect(formatBalance(12.345, 'EUR', 'de')).toBe('12,345 EUR');
+  });
+
   it('shows a point in time in the app language', () => {
     expect(formatDateTime('2026-12-31T12:00:00Z', 'de')).toMatch(/^31\.12\.2026, \d{2}:\d{2}$/);
     expect(formatDateTime('2026-12-31T12:00:00Z', 'en')).toMatch(/^Dec 31, 2026, \d{1,2}:\d{2}\s?[AP]M$/);
