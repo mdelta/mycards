@@ -14,6 +14,7 @@ Replace the comment with ![Short description](images/manual/<file name>) once th
 - [Showing a card](#showing-a-card)
 - [Organizing your cards](#organizing-your-cards)
 - [Card details](#card-details)
+- [Share a card](#share-a-card)
 - [Lock-screen tile](#lock-screen-tile)
 - [Backup: export and import](#backup-export-and-import)
 - [Settings](#settings)
@@ -154,6 +155,29 @@ fields first: **Card** (store name, card ID, barcode), **Appearance** and **Tags
 
 <!-- TODO screenshot: card-details.png – Card screen scrolled down: balance, expiry date, note, tags, "Find shop on map", homepage and a photo of the card -->
 
+## Share a card
+
+Send a card to someone else who uses MyCards, for example a family card. Open the card and tap the
+share button in the toolbar.
+
+- **Show QR code:** the other person taps **+** → **Scan barcode** in MyCards and scans the QR
+  code on your screen. All details are sent, except photos and your own icon image. If a card has
+  too much data for a QR code, MyCards suggests sending it as a file.
+- **Send as file:** sends a file with the card and its photos, for example by Quick Share, e-mail
+  or a chat app. The other person saves the file and opens it with **Import** in MyCards.
+
+Your own settings for the card stay with you: favorite, archived, lock-screen tile and its position
+in the list. The file has no password, so send it only to people you trust.
+
+When you receive a card, MyCards asks whether to add it. If you already have a card with the same
+number and barcode, you choose:
+
+- **Replace:** your card gets the shared details and tags. It stays a favorite, on the lock screen
+  and in its place if it was before, and it keeps its photos if the share has none.
+- **Add copy:** the shared card is added as another card.
+
+<!-- TODO screenshot: share-qr.png – QR code of a shared card on the card screen -->
+
 ## Lock-screen tile
 
 The MyCards tile in Quick Settings shows chosen cards without unlocking your phone.
@@ -204,7 +228,8 @@ Exports contain your cards, not your settings.
 
 ### Import
 
-Tap **Import** and pick a MyCards or Catima file. If it is protected, enter its password.
+Tap **Import** and pick a MyCards or Catima file. If it is protected, enter its password. A file
+with a [shared card](#share-a-card) asks whether to replace or add the card.
 
 - Cards from a MyCards file replace cards with the same ID. Your other cards are kept, and the
   order from the file is restored.

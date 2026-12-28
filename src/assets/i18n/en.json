@@ -27,7 +27,9 @@
     "favorites": "Favorites",
     "otherCards": "Other cards",
     "moveCard": "Move {{ storeName }}",
-    "sortFailed": "The new order could not be saved."
+    "sortFailed": "The new order could not be saved.",
+    "receiveFailed": "This shared card could not be read.",
+    "receiveNewer": "This card was shared by a newer version of MyCards. Update MyCards and try again."
   },
   "cardEditor": {
     "tagPicker": {
@@ -183,7 +185,39 @@
     "position": "Card {{ index }} of {{ total }}. Swipe left or right for the next card.",
     "favorite": "Favorite",
     "showPhotos": "Show photos",
-    "noPhotos": "This card has no photos."
+    "noPhotos": "This card has no photos.",
+    "share": "Share card",
+    "shareChoice": {
+      "header": "Share card",
+      "qrCode": "Show QR code",
+      "file": "Send as file",
+      "cancel": "Cancel"
+    },
+    "shareQr": {
+      "title": "Share card",
+      "alt": "QR code to share {{ storeName }}",
+      "hint": "The other person taps + → Scan barcode in MyCards and scans this code. Photos aren't included; send the card as a file to include them.",
+      "close": "Close"
+    },
+    "shareTooLong": {
+      "header": "Too much data for a QR code",
+      "message": "Send the card as a file instead, for example by Quick Share, e-mail or a chat app.",
+      "file": "Send as file",
+      "cancel": "Cancel"
+    },
+    "shareFailed": "The card could not be shared."
+  },
+  "receiveCard": {
+    "addHeader": "Add shared card?",
+    "addMessage": "{{ storeName }} ({{ cardId }}) is added to your cards.",
+    "existsHeader": "You already have this card",
+    "existsMessage": "{{ storeName }} has the same number ({{ cardId }}). Replace it with the shared card, or add a copy? Replacing keeps your favorite, lock-screen and order settings.",
+    "add": "Add",
+    "addCopy": "Add copy",
+    "replace": "Replace",
+    "cancel": "Cancel",
+    "added": "{{ storeName }} added.",
+    "replaced": "{{ storeName }} replaced."
   },
   "backup": {
     "title": "Export and import",

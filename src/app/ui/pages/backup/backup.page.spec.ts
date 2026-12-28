@@ -1,19 +1,24 @@
 import type { ComponentFixture } from '@angular/core/testing';
 import { TestBed } from '@angular/core/testing';
+import { Router } from '@angular/router';
 import { AlertController, ToastController } from '@ionic/angular';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 
 import en from '../../../../assets/i18n/en.json';
 import { aCard } from '../../../../testing/card-builder';
 import { InMemoryCardRepository } from '../../../../testing/in-memory-card-repository';
+import { InMemoryPhotoStore } from '../../../../testing/in-memory-photo-store';
 import type { BackupFiles, BinaryFile } from '../../../domain/ports/backup-files';
 import { BackupService } from '../../../domain/services/backup-service';
+import { CardShareService } from '../../../domain/services/card-share-service';
 import { ZipJsArchiveCodec } from '../../../infrastructure/backup/zipjs-archive-codec';
 import {
   BACKUP_FILES,
   CARD_REPOSITORY,
+  PHOTO_STORE,
   backupServiceProvider,
   cardServiceProvider,
+  cardShareServiceProvider,
 } from '../../../infrastructure/providers';
 
 import { BackupPage } from './backup.page';
@@ -66,6 +71,8 @@ describe('BackupPage', () => {
         { provide: CARD_REPOSITORY, useValue: repository },
         cardServiceProvider(),
         backupServiceProvider(),
+        cardShareServiceProvider(),
+        { provide: PHOTO_STORE, useValue: new InMemoryPhotoStore() },
         { provide: BACKUP_FILES, useValue: files },
         { provide: AlertController, useValue: alertController },
         { provide: ToastController, useValue: toastController },
@@ -175,6 +182,33 @@ describe('BackupPage', () => {
     await page.importCards();
 
     expect((await repository.findAll()).map((c) => c.id)).toEqual(['a', 'b', 'c']);
+  });
+
+  it('imports a shared card file as "Add copy" or "Replace" instead of by id (F-22)', async () => {
+    const navigate = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
+    const alpha = (await repository.findById('a'))!;
+    toPick = await TestBed.inject(CardShareService).createFile({ ...alpha, note: 'Shared note', favorite: true });
+    await repository.save({ ...alpha, favorite: true });
+    answers = [{ role: 'add' }];
+
+    await page.importCards();
+
+    const created = alertController.create.mock.calls as unknown as [{ header: string; buttons: { text: string }[] }][];
+    expect(created.map(([a]) => a.header)).toEqual(['You already have this card']);
+    expect(created[0][0].buttons.map((button) => button.text)).toEqual(['Cancel', 'Add copy', 'Replace']);
+    const cards = await repository.findAll();
+    expect(cards).toHaveLength(3);
+    const copy = cards.find((card) => !['a', 'b'].includes(card.id))!;
+    expect(copy).toEqual(expect.objectContaining({ storeName: 'Alpha', note: 'Shared note', favorite: false }));
+    expect(navigate).toHaveBeenCalledWith(['/cards', copy.id]);
+    expect(lastToast()).toBe('Alpha added.');
+
+    answers = [{ role: 'replace' }];
+    await repository.delete(copy.id);
+    await page.importCards();
+
+    expect(await repository.findById('a')).toEqual(expect.objectContaining({ note: 'Shared note', favorite: true }));
+    expect(lastToast()).toBe('Alpha replaced.');
   });
 
   it('does nothing when no file is picked', async () => {

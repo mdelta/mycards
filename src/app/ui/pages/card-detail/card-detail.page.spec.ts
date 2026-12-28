@@ -1,7 +1,7 @@
 import type { ComponentFixture } from '@angular/core/testing';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
-import { NavController, ToastController } from '@ionic/angular';
+import { ActionSheetController, AlertController, NavController, ToastController } from '@ionic/angular';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 
 import en from '../../../../assets/i18n/en.json';
@@ -12,6 +12,7 @@ import type { CardPhotos } from '../../../domain/model/settings';
 import type { BarcodeRenderer } from '../../../domain/ports/barcode-renderer';
 import { BwipBarcodeRenderer } from '../../../infrastructure/barcode/bwip-barcode-renderer';
 import {
+  BACKUP_FILES,
   BARCODE_RENDERER,
   CARD_REPOSITORY,
   EXTERNAL_LAUNCHER,
@@ -19,6 +20,7 @@ import {
   PRESENTATION_MODE,
   SETTINGS_STORE,
   cardServiceProvider,
+  cardShareServiceProvider,
 } from '../../../infrastructure/providers';
 import { CardListFilter } from '../../state/card-list-filter';
 
@@ -33,6 +35,15 @@ describe('CardDetailPage', () => {
   const toast = { present: vi.fn() };
   const toasts = { create: vi.fn(async () => toast) };
   const nav = { navigateForward: vi.fn(async () => true) };
+  let sheetRole: string | undefined;
+  const actionSheets = {
+    create: vi.fn(async () => ({ present: async () => undefined, onDidDismiss: async () => ({ role: sheetRole }) })),
+  };
+  let alertRole: string | undefined;
+  const alerts = {
+    create: vi.fn(async () => ({ present: async () => undefined, onDidDismiss: async () => ({ role: alertRole }) })),
+  };
+  const files = { share: vi.fn(async () => undefined), pick: vi.fn() };
   let swipeSetting: boolean;
   let photoSetting: CardPhotos;
 
@@ -59,6 +70,10 @@ describe('CardDetailPage', () => {
         { provide: EXTERNAL_LAUNCHER, useValue: launcher },
         { provide: ToastController, useValue: toasts },
         { provide: NavController, useValue: nav },
+        { provide: ActionSheetController, useValue: actionSheets },
+        { provide: AlertController, useValue: alerts },
+        { provide: BACKUP_FILES, useValue: files },
+        cardShareServiceProvider(),
         {
           provide: SETTINGS_STORE,
           useValue: { swipeBetweenCards: async () => swipeSetting, cardPhotos: async () => photoSetting },
@@ -80,6 +95,8 @@ describe('CardDetailPage', () => {
   beforeEach(() => {
     vi.clearAllMocks();
     launcherResult = true;
+    sheetRole = undefined;
+    alertRole = undefined;
     swipeSetting = true;
     photoSetting = 'inline';
     repository = new InMemoryCardRepository([
@@ -282,7 +299,7 @@ describe('CardDetailPage', () => {
     fixture.detectChanges();
     expect(fixture.componentInstance.favoritePending()).toBe(true);
     const toolbarButtons = [...element.querySelectorAll('ion-header ion-button')] as HTMLIonButtonElement[];
-    expect(toolbarButtons.map((button) => button.disabled)).toEqual([true, true]);
+    expect(toolbarButtons.map((button) => button.disabled)).toEqual([true, false, true]);
     await pending;
     fixture.detectChanges();
 
@@ -295,6 +312,57 @@ describe('CardDetailPage', () => {
     fixture.detectChanges();
     expect((await repository.findById('b'))?.favorite).toBe(false);
     expect(star()?.getAttribute('aria-pressed')).toBe('false');
+  });
+
+  describe('sharing (F-22)', () => {
+    it('shows the card as a QR code with the shared details', async () => {
+      const renderer = new BwipBarcodeRenderer();
+      const toSvg = vi.spyOn(renderer, 'toSvg');
+      const element = await show('plain', renderer);
+      sheetRole = 'qrCode';
+
+      element.querySelector<HTMLElement>('[data-testid="share"]')?.click();
+      await vi.waitFor(() => expect(fixture.componentInstance.shareQr()).toBeDefined());
+
+      const [type, text] = toSvg.mock.calls.at(-1)!;
+      expect(type).toBe('QR_CODE');
+      expect(JSON.parse(text)).toEqual(
+        expect.objectContaining({ format: 'mycards-card', card: expect.objectContaining({ storeName: 'Pharmacy' }) }),
+      );
+    });
+
+    it('sends the card as a file', async () => {
+      await show('plain');
+      sheetRole = 'file';
+
+      await fixture.componentInstance.shareCard(fixture.componentInstance.card()!);
+
+      expect(files.share).toHaveBeenCalledWith(expect.objectContaining({ name: 'mycards-card-Pharmacy.zip' }));
+    });
+
+    it('offers the file when the card does not fit into a QR code', async () => {
+      const renderer = new BwipBarcodeRenderer();
+      await show('plain', renderer);
+      vi.spyOn(renderer, 'toSvg').mockRejectedValue(new Error('too long'));
+      sheetRole = 'qrCode';
+      alertRole = 'file';
+
+      await fixture.componentInstance.shareCard(fixture.componentInstance.card()!);
+
+      expect(alerts.create).toHaveBeenCalledWith(expect.objectContaining({ header: 'Too much data for a QR code' }));
+      expect(fixture.componentInstance.shareQr()).toBeUndefined();
+      expect(files.share).toHaveBeenCalled();
+    });
+
+    it('tells the user when sharing fails', async () => {
+      await show('plain');
+      files.share.mockRejectedValueOnce(new Error('no app'));
+      sheetRole = 'file';
+
+      await fixture.componentInstance.shareCard(fixture.componentInstance.card()!);
+
+      expect(toasts.create).toHaveBeenCalledWith(expect.objectContaining({ message: 'The card could not be shared.' }));
+    });
   });
 
   describe('swiping between cards', () => {

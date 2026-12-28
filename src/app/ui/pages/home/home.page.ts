@@ -37,15 +37,18 @@ import {
   swapVerticalOutline,
 } from 'ionicons/icons';
 
+import { BackupError } from '../../../domain/model/backup-error';
 import type { Card, Tag } from '../../../domain/model/card';
 import { photoOf } from '../../../domain/model/photo';
 import type { TagFilterMode } from '../../../domain/model/settings';
 import { ScannerNotReadyError } from '../../../domain/ports/barcode-scanner';
 import { filterCards } from '../../../domain/services/card-filter';
 import { CardService } from '../../../domain/services/card-service';
+import { CardShareService } from '../../../domain/services/card-share-service';
 import { BARCODE_SCANNER, SETTINGS_STORE, TELEMETRY } from '../../../infrastructure/providers';
 import { CardAvatarComponent } from '../../components/card-avatar/card-avatar.component';
 import { PhotoUrlPipe } from '../../photo-url.pipe';
+import { ReceiveSharedCard } from '../../receive-shared-card';
 import { CardListFilter } from '../../state/card-list-filter';
 
 /**
@@ -91,6 +94,8 @@ export class HomePage implements ViewWillEnter {
   private readonly actionSheets = inject(ActionSheetController);
   private readonly transloco = inject(TranslocoService);
   readonly scanner = inject(BARCODE_SCANNER);
+  private readonly share = inject(CardShareService);
+  private readonly receiveCard = inject(ReceiveSharedCard);
   private readonly telemetry = inject(TELEMETRY);
   private readonly filter = inject(CardListFilter);
   private readonly settings = inject(SETTINGS_STORE);
@@ -195,10 +200,31 @@ export class HomePage implements ViewWillEnter {
     }
   }
 
-  /** Scans a barcode and opens the editor pre-filled with its type and value. */
+  /** A QR code with a shared card (F-22, ADR-0026) is received instead of opening the editor. */
+  private async receiveShared(text: string): Promise<boolean> {
+    let content;
+    try {
+      content = this.share.readText(text);
+    } catch (error) {
+      const key = error instanceof BackupError && error.reason === 'newerVersion' ? 'receiveNewer' : 'receiveFailed';
+      const toast = await this.toasts.create({ message: this.transloco.translate(`cardList.${key}`), duration: 4000 });
+      await toast.present();
+      return true;
+    }
+    if (!content) {
+      return false;
+    }
+    await this.receiveCard.receive(content);
+    return true;
+  }
+
+  /** Scans a barcode and opens the editor pre-filled with its type and value; a shared card is received. */
   async scan(): Promise<void> {
     try {
       const barcode = await this.scanner.scan();
+      if (barcode?.type === 'QR_CODE' && (await this.receiveShared(barcode.value))) {
+        return;
+      }
       if (barcode) {
         void this.telemetry.count('scan');
         await this.router.navigate(['/cards/new'], {

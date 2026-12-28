@@ -24,6 +24,7 @@ import type { PresentationMode } from '../domain/ports/presentation-mode';
 import type { SettingsStore } from '../domain/ports/settings-store';
 import { BackupService } from '../domain/services/backup-service';
 import { CardService } from '../domain/services/card-service';
+import { CardShareService } from '../domain/services/card-share-service';
 import { LockScreenService } from '../domain/services/lock-screen-service';
 import { NotifyingCardRepository } from '../domain/services/notifying-card-repository';
 import { PhotoService } from '../domain/services/photo-service';
@@ -207,7 +208,23 @@ export function provideBackup(): EnvironmentProviders {
           : new BrowserBackupFiles(inject(DOCUMENT)),
     },
     backupServiceProvider(),
+    cardShareServiceProvider(),
   ]);
+}
+
+/** `CardShareService` on top of whatever `CARD_REPOSITORY` and `PHOTO_STORE` are provided (F-22, ADR-0026). */
+export function cardShareServiceProvider(): Provider {
+  return {
+    provide: CardShareService,
+    useFactory: () =>
+      new CardShareService(
+        inject(CARD_REPOSITORY),
+        new ZipJsArchiveCodec(),
+        new SystemClock(),
+        new UuidGenerator(),
+        inject(PHOTO_STORE),
+      ),
+  };
 }
 
 /** `BackupService` on top of whatever `CARD_REPOSITORY` is provided (tests provide a fake). */

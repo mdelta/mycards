@@ -20,7 +20,7 @@ import {
   parseCatimaCsv,
   toCatima,
 } from './catima-format';
-import { pruneUnusedPhotos } from './photo-service';
+import { pruneUnusedPhotos, writeImportedPhotos } from './photo-service';
 import { mergeImportedTags } from './tag-merge';
 
 export type BackupFormat = 'mycards' | 'catima';
@@ -158,7 +158,7 @@ export class BackupService {
    * group (ADR-0021).
    */
   async restoreBackup(content: BackupContent, options: { clean: boolean }): Promise<void> {
-    const imported = await this.writeImportedPhotos(content);
+    const imported = await writeImportedPhotos(content, this.photos, () => this.ids.newId());
     const { cards, tags } = options.clean
       ? { ...imported, cards: withDenseOrder(imported.cards) }
       : await this.mergeImported(imported);
@@ -169,25 +169,6 @@ export class BackupService {
   private async mergeImported(content: BackupContent): Promise<BackupContent> {
     const merged = mergeImportedTags(content, await this.repository.findAllTags(), () => this.ids.newId());
     return { ...merged, cards: placeImportedCards(await this.repository.findAll(), merged.cards) };
-  }
-
-  /**
-   * Photo files are never overwritten (ADR-0003): an imported photo whose id is already stored gets a
-   * new id. So a failed import leaves stored photos untouched, and cached images stay valid.
-   */
-  private async writeImportedPhotos(content: BackupContent): Promise<BackupContent> {
-    const stored = new Set(await this.photos.list());
-    const cards = [];
-    for (const card of content.cards) {
-      const photos = [];
-      for (const photo of card.photos) {
-        const id = stored.has(photo.id) ? this.ids.newId() : photo.id;
-        await this.photos.write(id, content.photos?.get(photo.id) ?? new Uint8Array());
-        photos.push({ ...photo, id });
-      }
-      cards.push({ ...card, photos });
-    }
-    return { ...content, cards };
   }
 }
 
