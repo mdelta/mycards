@@ -294,6 +294,11 @@ before it starts.
   position and photos (if the share has none).
 - [ ] PO: test Quick Share, e-mail and a QR code between two phones.
 
+#### Step 13b – Rate MyCards (F-23; ADR-0019)
+
+- [DECIDED] (PO 2026-12-28, closed-test feedback): Settings → Help → "Rate MyCards" opens the Google
+  Play page; no automatic prompt and no in-app review API.
+
 ### Step 11 – Release (N-01, N-03; ADR-0008, ADR-0020)
 
 - [x] Q-14 decided (ADR-0008): fastlane supply, tag `vX.Y.Z` as trigger and version source
