@@ -1,3 +1,4 @@
+import { DOCUMENT } from '@angular/common';
 import type { ElementRef } from '@angular/core';
 import { Component, HostListener, computed, effect, inject, viewChild } from '@angular/core';
 import { IonButton } from '@ionic/angular';
@@ -17,6 +18,7 @@ const PADDING = 6;
 })
 export class TourComponent {
   readonly tour = inject(TourService);
+  private readonly document = inject(DOCUMENT);
   private readonly tipElement = viewChild<ElementRef<HTMLElement>>('tip');
 
   /** The gap around the button, a little larger than the button. */
@@ -45,6 +47,10 @@ export class TourComponent {
   });
 
   constructor() {
+    // Keyboards and screen readers can't reach the page behind the tour.
+    effect(() => {
+      this.document.querySelector('ion-router-outlet')?.toggleAttribute('inert', this.tour.active());
+    });
     // Screen readers start reading the new tip.
     effect(() => {
       if (this.tour.tip()) {

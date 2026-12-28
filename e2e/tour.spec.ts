@@ -49,9 +49,11 @@ test('ends the tour at any tip and deletes the sample card', async ({ page }) =>
 test('ends the tour with Escape', async ({ page }) => {
   await page.goto('/');
   await expect(tip(page)).toContainText('Add a card');
+  await expect(page.locator('ion-router-outlet')).toHaveAttribute('inert');
 
   await page.keyboard.press('Escape');
   await expect(page.getByTestId('tour')).toBeHidden();
+  await expect(page.locator('ion-router-outlet')).not.toHaveAttribute('inert');
   await expect(page.locator('#container')).toContainText('No cards yet.');
 });
 
