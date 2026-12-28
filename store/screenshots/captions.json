@@ -1,0 +1,26 @@
+[
+  {
+    "source": "cardlist_light.png",
+    "output": "1_cardlist.png",
+    "title": "All your loyalty cards in one place",
+    "subtitle": "Search, tags, favorites and your own order"
+  },
+  {
+    "source": "cardview_light.png",
+    "output": "2_cardview.png",
+    "title": "Show the barcode at the checkout",
+    "subtitle": "Full brightness, swipe to the next card"
+  },
+  {
+    "source": "cardlist_dark.png",
+    "output": "3_private.png",
+    "title": "Offline and private",
+    "subtitle": "No account, no ads. Your cards stay on your phone"
+  },
+  {
+    "source": "cardview_dark.png",
+    "output": "4_barcodes.png",
+    "title": "QR codes and all common barcodes",
+    "subtitle": "Scan once with Google's code scanner, no camera permission"
+  }
+]

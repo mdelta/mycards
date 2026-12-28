@@ -83,7 +83,9 @@ Check the answers against the [privacy policy](privacy.md) before submitting.
 ## Each release
 
 1. Check that `main` is green and the store listing in `fastlane/metadata/android/en-US/` is up to
-   date. Phone screenshots (at least 2) go in `images/phoneScreenshots/`.
+   date. Phone screenshots (at least 2) are generated: put the raw screenshots and their captions in
+   `store/screenshots/` (`captions.json`), run `npm run screenshots:store` and commit the result in
+   `images/phoneScreenshots/`.
 2. Write the Play "What's new" text in
    `fastlane/metadata/android/en-US/changelogs/<version code>.txt` (for example `10100.txt` for
    `v1.1.0`, see step 3), at most 500 characters, written for users. Merge it to `main` before

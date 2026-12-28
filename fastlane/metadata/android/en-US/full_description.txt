@@ -1,4 +1,4 @@
-MyCards keeps your loyalty and membership cards on your phone. Scan a card's barcode once, then show it at the checkout in seconds.
+MyCards is a loyalty card wallet that keeps your loyalty, membership, rewards and club cards on your phone, so you can leave the plastic cards at home. Scan a card's barcode once, then show it at the checkout in seconds. Works offline, without an account.
 
 FAST AT THE CHECKOUT
 • Tap a card to show its barcode large, at full screen brightness
@@ -8,7 +8,7 @@ FAST AT THE CHECKOUT
 
 ADD CARDS EASILY
 • Scan the barcode with Google's code scanner. MyCards needs no camera permission
-• Or type the number and pick the barcode type
+• Or type the card number and pick the barcode type
 • QR Code, Data Matrix, Aztec, PDF417, EAN-13, EAN-8, UPC-A, UPC-E, Code 128, Code 39, Code 93, Codabar and ITF
 
 KEEP THEM ORGANIZED
@@ -19,7 +19,8 @@ KEEP THEM ORGANIZED
 
 YOUR CARDS STAY YOURS
 • No account, no ads, no server of our own. Your cards are stored on your phone
-• Export all cards to a file, optionally protected with a password, and import them again
+• Export all cards to a backup file, optionally protected with a password, and import them again
+• Moving from Catima? Import and export Catima backup files
 • Crash reports and usage data are off unless you turn them on. They never contain your cards
 
 FREE AND OPEN SOURCE
