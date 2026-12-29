@@ -321,6 +321,15 @@ before it starts.
 - [x] `TourService`, tour overlay, `data-tour` targets, sample card cleanup, Settings → Help row.
 - [ ] PO: try the tour on a phone.
 
+#### Step 13e – Zoom into card photos (F-26, RM-9; ADR-0024)
+
+- [DECIDED] (PO 2026-12-28): tapping a photo on the card screen or the photo page opens a
+  full-screen viewer; pinch and double tap zoom; swiping switches photos when not zoomed, with
+  "1 of 2".
+- [x] `PhotoViewerComponent` in a modal, zoom math in `photo-zoom.ts`, photo buttons on the card
+  screen and the photo page.
+- [ ] PO: try pinch, double tap and swipe on a phone.
+
 ### Step 11 – Release (N-01, N-03; ADR-0008, ADR-0020)
 
 - [x] Q-14 decided (ADR-0008): fastlane supply, tag `vX.Y.Z` as trigger and version source

@@ -156,6 +156,10 @@ fields first: **Card** (store name, card ID, barcode), **Appearance** and **Tags
     for cards with photos. It opens the photos large; **Back** returns to the card.
   - **Don't show:** the card screen shows no photos.
 
+  Tap a photo to open it full screen, for example to read the small print on the back. Pinch or
+  double-tap to zoom in, and move the zoomed photo with one finger. Without zoom, swipe left or
+  right to switch between the photos. **✕** or **Back** closes the photo.
+
 <!-- TODO screenshot: card-photos.png – Photo screen opened with "Show photos": front and back photo of a card, large, below the store name -->
 
 - **Links:** the store's homepage and further websites, each with an optional label. Tap one on the

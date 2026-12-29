@@ -121,7 +121,9 @@
     </ion-list>
 
     @if (photoDisplay() === 'inline') { @for (photo of photos(); track photo.id) {
-    <img class="photo" data-testid="photo" [src]="photo.id | photoUrl | async" [alt]="t('photos.' + photo.role)" />
+    <button type="button" class="photo-open" (click)="openPhoto($index)">
+      <img class="photo" data-testid="photo" [src]="photo.id | photoUrl | async" [alt]="t('photos.' + photo.role)" />
+    </button>
     } }
     <ion-modal [isOpen]="shareQr() !== undefined" (didDismiss)="shareQr.set(undefined)" data-testid="share-qr">
       <ng-template>

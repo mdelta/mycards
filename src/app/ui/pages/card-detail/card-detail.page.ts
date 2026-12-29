@@ -58,6 +58,7 @@ import {
 import { LanguageService } from '../../language.service';
 import { LocalBalancePipe, LocalDatePipe } from '../../local-format';
 import { PhotoUrlPipe } from '../../photo-url.pipe';
+import { PhotoViewer } from '../../photo-viewer/photo-viewer';
 import { CardListFilter } from '../../state/card-list-filter';
 
 type BarcodeView = { kind: 'loading' } | { kind: 'none' } | { kind: 'error' } | { kind: 'image'; url: SafeUrl };
@@ -120,6 +121,7 @@ export class CardDetailPage implements ViewWillEnter, ViewWillLeave, AfterViewIn
   private readonly filter = inject(CardListFilter);
   private readonly nav = inject(NavController);
   private readonly gestures = inject(GestureController);
+  private readonly viewer = inject(PhotoViewer);
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly settings = inject(SETTINGS_STORE);
   private readonly share = inject(CardShareService);
@@ -282,6 +284,11 @@ export class CardDetailPage implements ViewWillEnter, ViewWillLeave, AfterViewIn
       const message = this.transloco.translate('cardDetail.shareFailed');
       await (await this.toasts.create({ message, duration: 4000 })).present();
     }
+  }
+
+  /** Opens the tapped photo full screen (F-26, ADR-0024). */
+  openPhoto(index: number): Promise<void> {
+    return this.viewer.open(this.photos(), index);
   }
 
   async openUrl(url: string): Promise<void> {

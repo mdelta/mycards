@@ -42,6 +42,14 @@
   white-space: pre-line;
 }
 
+/* The photo viewer fills the screen, also on tablets (F-26, ADR-0024). */
+ion-modal.photo-viewer {
+  --width: 100%;
+  --height: 100%;
+  --border-radius: 0;
+  --background: #000;
+}
+
 /* Keep content and floating buttons above the navigation bar with edge-to-edge (ADR-0023). */
 ion-content::part(scroll) {
   padding-bottom: calc(

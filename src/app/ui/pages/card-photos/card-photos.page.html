@@ -10,7 +10,9 @@
 
   <ion-content class="ion-padding">
     @for (photo of photos(); track photo.id) {
-    <img class="photo" data-testid="photo" [src]="photo.id | photoUrl | async" [alt]="t('photos.' + photo.role)" />
+    <button type="button" class="photo-open" (click)="openPhoto($index)">
+      <img class="photo" data-testid="photo" [src]="photo.id | photoUrl | async" [alt]="t('photos.' + photo.role)" />
+    </button>
     } @empty { @if (loaded()) {
     <ion-text color="medium"><p>{{ t(card() ? 'noPhotos' : 'notFound') }}</p></ion-text>
     } }
