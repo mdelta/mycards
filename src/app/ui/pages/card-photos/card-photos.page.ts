@@ -8,6 +8,7 @@ import type { Card } from '../../../domain/model/card';
 import { CardService } from '../../../domain/services/card-service';
 import { PRESENTATION_MODE } from '../../../infrastructure/providers';
 import { PhotoUrlPipe } from '../../photo-url.pipe';
+import { PhotoViewer } from '../../photo-viewer/photo-viewer';
 
 /**
  * Front and back photos of a card, opened from the card screen with "Show photos" (F-17,
@@ -33,6 +34,7 @@ import { PhotoUrlPipe } from '../../photo-url.pipe';
 export class CardPhotosPage implements ViewWillEnter, ViewWillLeave {
   private readonly cardService = inject(CardService);
   private readonly presentation = inject(PRESENTATION_MODE);
+  private readonly viewer = inject(PhotoViewer);
 
   /** Route parameter. */
   readonly id = input.required<string>();
@@ -45,6 +47,11 @@ export class CardPhotosPage implements ViewWillEnter, ViewWillLeave {
     void this.presentation.enter();
     this.card.set(await this.cardService.get(this.id()));
     this.loaded.set(true);
+  }
+
+  /** Opens the tapped photo full screen (F-26, ADR-0024). */
+  openPhoto(index: number): Promise<void> {
+    return this.viewer.open(this.photos(), index);
   }
 
   ionViewWillLeave(): void {

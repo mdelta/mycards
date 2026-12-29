@@ -179,11 +179,9 @@ up.
 **Idea:** tapping a front or back photo opens it full screen, where it can be zoomed and moved, for
 example to read the small print on the back of a card.
 
-**Open questions:**
-
-- Whether zoom works on the card screen, on the photo page ("Show via button", ADR-0024) or both.
-- Whether swiping switches between front and back photo in the zoomed view.
-- Pinch zoom only, or also a double tap.
+**Decided (PO 2026-12-28), see F-26 and ADR-0024:** tapping a photo on the card screen or on the
+photo page opens a full-screen viewer. Pinch or double tap zooms; without zoom, swiping switches
+between the photos, with "1 of 2".
 
 ## RM-10: App shortcuts to cards
 

@@ -1,0 +1,38 @@
+<ng-container *transloco="let t">
+  <div
+    #stage
+    class="stage"
+    data-testid="photo-viewer"
+    (pointerdown)="onPointerDown($event)"
+    (pointermove)="onPointerMove($event)"
+    (pointerup)="onPointerUp($event)"
+    (pointercancel)="onPointerCancel($event)"
+  >
+    @if (photo(); as photo) {
+      <img
+        [src]="photo.id | photoUrl | async"
+        [alt]="t('cardDetail.photos.' + photo.role)"
+        [style.transform]="transform()"
+        (load)="onLoad($event)"
+        draggable="false"
+        data-testid="viewer-photo"
+      />
+    }
+  </div>
+  <div class="bar">
+    <ion-button
+      fill="clear"
+      color="light"
+      (click)="close()"
+      [attr.aria-label]="t('photoViewer.close')"
+      data-testid="close-viewer"
+    >
+      <ion-icon slot="icon-only" name="close" />
+    </ion-button>
+    @if (list().length > 1) {
+      <span class="count" data-testid="photo-count">{{
+        t('photoViewer.count', { current: index() + 1, total: list().length })
+      }}</span>
+    }
+  </div>
+</ng-container>

@@ -1,8 +1,8 @@
 # ADR-0024: Card editor groups and card screen options
 
 - Status: accepted
-- Date: 2026-12-02, tag picker added 2026-12-06
-- arc42 reference: 1.1 (F-16, F-17, F-19), 5
+- Date: 2026-12-02, tag picker added 2026-12-06, photo viewer added 2026-12-28
+- arc42 reference: 1.1 (F-16, F-17, F-19, F-26), 5
 
 ## Context
 
@@ -58,9 +58,20 @@ Tag picker (F-19, PO 2026-12-06):
   cursor in "Tag name" (PO 2026-12-06).
 - Changes apply only on "Done"; new tags are created then, so "Cancel" leaves no unused tags.
 
+Photo viewer (F-26, RM-9, PO 2026-12-28):
+
+- Tapping a photo on the card screen or on the photo page opens a full-screen viewer on black,
+  showing all photos of the card except the icon image. ✕ or Back closes it; the card screen below
+  keeps full brightness.
+- Pinch zooms up to 5×; a double tap zooms in to 2.5× at the tapped point, or back out. While
+  zoomed, one finger moves the photo, which stops at its edges.
+- Without zoom, swiping left or right shows the next or previous photo; "1 of 2" shows where you
+  are. Swipe between cards (ADR-0021) only works on the card screen, not in the viewer.
+- Zoom and pan are written with pointer events in TypeScript; no new library.
+
 ## Consequences
 
 - No change to the data model, backup format or database.
 - The photo page is a new route under the card screen; while it is open, the screen keeps full
   brightness, as presentation mode counts `enter()`/`exit()` calls (ADR-0021).
-- The user manual describes the new groups, the star and the photo setting.
+- The user manual describes the new groups, the star, the photo setting and the photo viewer.

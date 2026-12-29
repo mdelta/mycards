@@ -411,6 +411,41 @@ test('makes a card a favorite with the star on the card screen', async ({ page }
   await expect(cardNames(page)).toHaveText(['Beta', 'Alpha']);
 });
 
+test('opens a photo full screen, switches photos by swiping and zooms with a double tap', async ({ page }) => {
+  await page.goto('/');
+  await page.getByTestId('add-card').click();
+  await field(page, 'Store name').fill('Bakery');
+  await field(page, 'Card ID').fill('2');
+  await chooseImage(page, 'photo-front');
+  await chooseImage(page, 'photo-back');
+  await page.getByRole('button', { name: 'Save' }).click();
+  await cardNames(page).filter({ hasText: 'Bakery' }).click();
+
+  await detail(page).getByAltText('Front of the card').click();
+  const viewer = page.locator('app-photo-viewer');
+  const photo = viewer.getByTestId('viewer-photo');
+  await expect(photo).toHaveAttribute('alt', 'Front of the card');
+  await expect(viewer.getByTestId('photo-count')).toHaveText('1 of 2');
+
+  const box = (await viewer.getByTestId('photo-viewer').boundingBox())!;
+  const y = box.y + box.height / 2;
+  await page.mouse.move(box.x + box.width * 0.8, y);
+  await page.mouse.down();
+  await page.mouse.move(box.x + box.width * 0.2, y, { steps: 5 });
+  await page.mouse.up();
+  await expect(photo).toHaveAttribute('alt', 'Back of the card');
+  await expect(viewer.getByTestId('photo-count')).toHaveText('2 of 2');
+
+  await photo.dblclick();
+  await expect(photo).toHaveAttribute('style', /scale\(2\.5\)/);
+  await photo.dblclick();
+  await expect(photo).toHaveAttribute('style', /scale\(1\)/);
+
+  await viewer.getByTestId('close-viewer').click();
+  await expect(viewer).toHaveCount(0);
+  await expect(detail(page).locator('ion-title')).toHaveText('Bakery');
+});
+
 test('shows front and back photos via a button when set so in Settings', async ({ page }) => {
   await page.goto('/settings');
   const photoSetting = page.getByTestId('card-photos');
@@ -442,6 +477,12 @@ test('shows front and back photos via a button when set so in Settings', async (
   await expect(photos.locator('ion-title')).toHaveText('Bakery');
   await expect(photos.getByTestId('photo')).toHaveCount(2);
   await expect(photos.getByAltText('Front of the card')).toBeVisible();
+
+  await photos.getByAltText('Back of the card').click();
+  const viewer = page.locator('app-photo-viewer');
+  await expect(viewer.getByTestId('photo-count')).toHaveText('2 of 2');
+  await viewer.getByTestId('close-viewer').click();
+  await expect(viewer).toHaveCount(0);
 
   await photos.locator('ion-back-button').click();
   await expect(detail(page).locator('ion-title')).toHaveText('Bakery');

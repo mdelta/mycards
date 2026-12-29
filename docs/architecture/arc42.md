@@ -38,6 +38,7 @@ Source: initial request by the product owner (2026-11-08).
 | F-23 | Settings → Help → "Rate MyCards" opens the app's Google Play page; no rating prompt (ADR-0019) | Should    |
 | F-24 | English and German; Settings → Appearance → "Language" (system default, English, Deutsch) sets Android's per-app language, also for the lock-screen tile; dates and balances follow the language (ADR-0027) | Must      |
 | F-25 | Tour for new users: tips that point at the real buttons, shown over a sample card that is deleted afterwards; starts by itself when there are no cards, can be ended on every tip and with Back, and starts again from Settings → Help → "Show tour" (ADR-0028) | Should    |
+| F-26 | Tapping a card photo (card screen or photo page) opens it full screen; pinch or double tap zooms, swiping switches between the card's photos (ADR-0024) | Should    |
 | F-08 | Show barcodes of cards marked "show on lock screen" without unlocking; swipe between them, in list order (favorites first) | Optional  |
 | N-01 | Android app, distributed via Google Play Store                                                        | Must      |
 | N-02 | Prefer TypeScript / web technology, avoid Java/Kotlin where possible                                  | Should    |

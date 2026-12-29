@@ -428,5 +428,9 @@
       "title": "You're ready",
       "text": "The sample card is gone again. Scan your first card, import your cards, or start with an empty list."
     }
+  },
+  "photoViewer": {
+    "close": "Close photo",
+    "count": "{{ current }} of {{ total }}"
   }
 }

@@ -22,6 +22,7 @@ import {
   cardServiceProvider,
   cardShareServiceProvider,
 } from '../../../infrastructure/providers';
+import { PhotoViewer } from '../../photo-viewer/photo-viewer';
 import { CardListFilter } from '../../state/card-list-filter';
 
 import { CardDetailPage } from './card-detail.page';
@@ -30,6 +31,7 @@ describe('CardDetailPage', () => {
   let repository: InMemoryCardRepository;
   let fixture: ComponentFixture<CardDetailPage>;
   const presentation = { enter: vi.fn(async () => undefined), exit: vi.fn(async () => undefined) };
+  const viewer = { open: vi.fn(async () => undefined) };
   let launcherResult: boolean;
   const launcher = { open: vi.fn(async () => launcherResult) };
   const toast = { present: vi.fn() };
@@ -73,6 +75,7 @@ describe('CardDetailPage', () => {
         { provide: ActionSheetController, useValue: actionSheets },
         { provide: AlertController, useValue: alerts },
         { provide: BACKUP_FILES, useValue: files },
+        { provide: PhotoViewer, useValue: viewer },
         cardShareServiceProvider(),
         {
           provide: SETTINGS_STORE,
@@ -243,6 +246,9 @@ describe('CardDetailPage', () => {
       'data:image/jpeg;base64,AQ==',
       'data:image/jpeg;base64,Ag==',
     ]);
+
+    (images[1].closest('button') as HTMLButtonElement).click();
+    expect(viewer.open).toHaveBeenCalledWith(photos.slice(1), 1);
   });
 
   describe('photo setting', () => {

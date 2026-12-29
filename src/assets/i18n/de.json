@@ -428,5 +428,9 @@
       "title": "Los geht's",
       "text": "Die Beispielkarte ist wieder weg. Scanne deine erste Karte, importiere deine Karten oder starte mit einer leeren Liste."
     }
+  },
+  "photoViewer": {
+    "close": "Foto schließen",
+    "count": "{{ current }} von {{ total }}"
   }
 }
