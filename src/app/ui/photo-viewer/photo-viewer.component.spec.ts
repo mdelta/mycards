@@ -131,6 +131,14 @@ describe('PhotoViewerComponent', () => {
     expect(count()).toBe('1 of 2');
   });
 
+  it('keeps a zoomed photo within the screen after a rotation', async () => {
+    await open(0);
+    viewer.zoom.set({ scale: 3, x: 500, y: -500 });
+
+    window.dispatchEvent(new Event('resize'));
+    expect(viewer.zoom()).toEqual({ scale: 3, x: 0, y: 0 });
+  });
+
   it('closes with the close button', async () => {
     await open(0);
 

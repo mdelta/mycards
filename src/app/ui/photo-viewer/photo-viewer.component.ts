@@ -1,6 +1,6 @@
 import { AsyncPipe } from '@angular/common';
 import type { ElementRef } from '@angular/core';
-import { Component, Input, computed, inject, signal, viewChild } from '@angular/core';
+import { Component, HostListener, Input, computed, inject, signal, viewChild } from '@angular/core';
 import { IonButton, IonIcon, ModalController } from '@ionic/angular';
 import { TranslocoDirective } from '@jsverse/transloco';
 import { addIcons } from 'ionicons';
@@ -11,7 +11,7 @@ import type { Size } from '../../domain/model/photo';
 import { PhotoUrlPipe } from '../photo-url.pipe';
 
 import type { Point, Zoom } from './photo-zoom';
-import { NO_ZOOM, fittedSize, panBy, toggleZoom, zoomAround } from './photo-zoom';
+import { NO_ZOOM, clampZoom, fittedSize, panBy, toggleZoom, zoomAround } from './photo-zoom';
 
 /** A swipe to the next photo needs this horizontal distance (px) and must be more horizontal than vertical. */
 const SWIPE_DISTANCE = 60;
@@ -69,6 +69,13 @@ export class PhotoViewerComponent {
   onLoad(event: Event): void {
     const image = event.target as HTMLImageElement;
     this.natural = { width: image.naturalWidth, height: image.naturalHeight };
+  }
+
+  /** After a rotation, keeps a zoomed photo within the new screen size. */
+  @HostListener('window:resize')
+  onResize(): void {
+    const [view, photo] = this.sizes();
+    this.zoom.set(clampZoom(this.zoom(), view, photo));
   }
 
   onPointerDown(event: PointerEvent): void {
